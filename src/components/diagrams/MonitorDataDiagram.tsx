@@ -19,7 +19,7 @@ const nodes = [
 const paths: Record<string, string> = {
   'vm-to-metrics': 'M256 50 H276 V204 H256',
   'app-to-logs': 'M18 50 H4 V204 H24',
-  'onprem-to-logs': 'M72 122 V188',
+  'onprem-to-logs': 'M92 122 V188',
   'logs-to-analyze': 'M72 220 V272',
   'metrics-to-alerts': 'M208 220 V272',
 }

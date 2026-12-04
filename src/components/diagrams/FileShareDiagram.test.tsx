@@ -35,8 +35,8 @@ const tallNotes: NotePlaces = {
     "anchor": "middle"
   },
   "pc-note": {
-    "x": 108,
-    "y": 90,
+    "x": 148,
+    "y": 22,
     "anchor": "start"
   },
   "vm-note": {
@@ -67,7 +67,7 @@ const allNodes = Object.keys(labels)
 const allPaths = ["mount-1","mount-2","mount-vm"]
 const pathEnds: Record<string, [string, string]> = {"mount-1":["pc-1","share"],"mount-2":["pc-2","share"],"mount-vm":["vm-1","share"]}
 const question = "여러 컴퓨터가 어떻게 같은 파일을 함께 쓸까?"
-const idleCaption = "회사 C의 온-프레미스 컴퓨터 둘과 Azure의 VM 1, 스토리지 계정 안의 파일 공유다. 버튼을 고르면 누가 이 파일 공유를 탑재하는지 볼 수 있다."
+const idleCaption = "회사 C의 사무실 컴퓨터 두 대와 Azure의 VM 1이 스토리지 계정 안의 같은 클래식 파일 공유를 탑재한다."
 const legend = "큰 박스는 컴퓨터와 파일 공유가 있는 곳이고, 스토리지 계정은 Azure 안에 있다. 화살표는 컴퓨터가 파일 공유를 탑재하는 방향이다. 컴퓨터 둘과 VM 하나는 예시다. 흐리게 그린 노드는 그 버튼의 설명에 들지 않는 것이다."
 const figureName = "온-프레미스의 컴퓨터와 Azure의 VM이 스토리지 계정 안의 파일 공유를 함께 탑재하는 모습"
 const svgName = "온-프레미스 안에 컴퓨터 1과 컴퓨터 2가 있고, Azure 안에 VM 1과 스토리지 계정이 있으며, 스토리지 계정 안에 파일 공유가 있다"
@@ -94,18 +94,20 @@ const expectedScenarios = [
     "label": "사무실과 Azure에서",
     "nodes": [
       "pc-1",
+      "pc-2",
       "vm-1",
       "share"
     ],
     "paths": [
       "mount-1",
+      "mount-2",
       "mount-vm"
     ],
     "notes": [
       "pc-note",
       "vm-note"
     ],
-    "caption": "온-프레미스의 컴퓨터와 Azure의 VM이 같은 파일 공유를 동시에 탑재한다. 클라우드에 있는 컴퓨터만 이 파일 공유에 닿을 수 있는 것이 아니다."
+    "caption": "사무실 컴퓨터 두 대와 Azure의 VM 1이 같은 파일 공유를 동시에 탑재한다."
   }
 ]
 
@@ -197,7 +199,7 @@ function segmentTouches(segment: SvgBox, box: SvgBox) {
   return segment.x <= box.x + box.width && box.x <= segment.x + segment.width && segment.y <= box.y + box.height && box.y <= segment.y + segment.height
 }
 
-// 경로 끝점이 노드 변 위에 있고, 어떤 선분도 다른 노드 상자 안이나 그룹 라벨 자리를 지나지 않는다. 지금 보이는 경로만 본다.
+// 보이는 경로는 노드 변에 닿고 다른 노드·그룹 라벨·곁말을 지나지 않는다.
 function expectPathGeometry() {
   for (const id of shownIds('[data-path]', 'data-path')) {
     const points = pathPoints(id)
@@ -211,6 +213,10 @@ function expectPathGeometry() {
       }
       for (const groupId of Object.keys(groupLabels)) {
         expect(segmentTouches(segment, groupLabelArea(groupId)), `${id} ↔ ${groupId} 라벨`).toBe(false)
+      }
+      for (const note of diagram().querySelectorAll('[data-note]')) {
+        const box = noteBox(note)
+        expect(segmentTouches(segment, box), `${id} ↔ ${box.id}`).toBe(false)
       }
     }
   }
@@ -315,7 +321,7 @@ async function expectPoint() {
   }
 
   await selectScenario('사무실과 Azure에서')
-  expect(opacityOf('pc-2')).toBe('0.25')
+  expect(opacityOf('pc-2')).toBe('1')
   for (const id of shownIds('[data-path]', 'data-path')) {
     const points = pathPoints(id)
     expect(onEdge(points[points.length - 1], nodeBox('share')), id).toBe(true)
@@ -333,13 +339,14 @@ describe('FileShareDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 세 컴퓨터가 같은 파일 공유로 향한다', () => {
     const { container } = render(<FileShareDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
+    expectPathGeometry()
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -361,7 +368,8 @@ describe('FileShareDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
+    expectPathGeometry()
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

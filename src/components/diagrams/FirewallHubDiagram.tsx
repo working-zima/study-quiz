@@ -68,7 +68,7 @@ export function FirewallHubDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  const visiblePaths = active ? active.paths : []
+  const visiblePaths = active?.paths ?? firewallHubScenarios[0].paths
   const shownNotes = layoutNotes.filter((note) => active !== null && scenarioNotes[active.id].includes(note.id))
 
   return (

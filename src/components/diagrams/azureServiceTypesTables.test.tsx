@@ -43,6 +43,22 @@ function comparisonTable() {
 }
 
 describe('세 서비스 유형 비교표', () => {
+  it.each([2, 4] as const)('공유 본문 h%i에서 빠른 선택표가 요약과 본문 사이에 나온다', (headingLevel) => {
+    const concept = concepts[0]
+    render(<ConceptList concepts={concepts} headingLevel={headingLevel} />)
+
+    const table = screen.getByRole('figure', { name: '서비스 유형 빠른 선택' })
+    expect(table).toHaveAttribute('id', 'service-types-review')
+    expect(table.closest('article')).toHaveAttribute('id', concept.id)
+    expect(table.previousElementSibling?.textContent).toContain(concept.summary)
+    expect(table.nextElementSibling?.textContent).toContain(concept.paragraphs[0])
+    expect(within(table).getAllByRole('rowheader').map((header) => header.textContent)).toEqual(['IaaS', 'PaaS', 'SaaS'])
+    expect(within(table).getByRole('cell', { name: /운영 체제를 직접 패치/ })).toBeInTheDocument()
+    expect(within(table).getByRole('cell', { name: /직접 만든 웹 앱/ })).toBeInTheDocument()
+    expect(within(table).getByRole('cell', { name: /Microsoft 365/ })).toBeInTheDocument()
+    expect(screen.getByRole('figure', { name: serviceTypes.label })).toHaveAttribute('id', 'service-types-table')
+  })
+
   it('주제의 시각 요소가 로더에 있고 약어 툴팁은 없다', () => {
     const visuals = visualsByTopicId[topicId]
     expect(visuals).toBeDefined()

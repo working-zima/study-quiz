@@ -14,6 +14,9 @@ tsconfig.tsbuildinfo
 phases/**/phase*-output.json
 phases/**/step*-output.json
 
+# Azure 주제별 자동화의 실행 상태와 로컬 검증 로그
+/.azure-improvement/
+
 # 원본 PDF (17MB). 추출본 docs/source/concepts-raw.md 도 아래에서 무시한다(ADR-009).
 *.pdf
 

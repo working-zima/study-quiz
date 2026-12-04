@@ -69,7 +69,7 @@ const expectedScenarios = [
     nodes: ['region-a', 'region-b'],
     paths: [],
     notes: ['a-update-note', 'b-running-note'],
-    caption: 'Microsoft는 계획된 업데이트를 짝의 두 지역에 한꺼번에 하지 않고 한 지역씩 한다. 지역 A를 업데이트하는 동안 지역 B는 계속 동작하므로, 드물게 업데이트에 문제가 있어도 두 지역이 함께 영향을 받지 않는다.',
+    caption: 'Microsoft는 짝을 이룬 두 지역에 계획된 업데이트를 시차를 두고 적용하려고 한다. 이 예에서는 지역 A를 먼저 업데이트하는 동안 지역 B가 계속 동작한다. 이렇게 하면 업데이트에 문제가 생겨도 두 지역이 함께 영향을 받을 위험이 줄어든다.',
     sources: ['azure-regions-zones.region-pairs'],
   },
 ]

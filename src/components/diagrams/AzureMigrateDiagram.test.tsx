@@ -19,7 +19,7 @@ const labels = {
 }
 const groupLabels: Record<string, string> = {
   "on-premises": "온-프레미스 데이터 센터",
-  "hub": "Azure Migrate"
+  "hub": "Azure Catalyst"
 }
 const noteLabels = {
   "assess-note": "무엇이 있고 옮길 수 있나",
@@ -41,10 +41,10 @@ const allNodes = Object.keys(labels)
 const allPaths = ["assess-flow","migrate-next","to-azure"]
 const pathEnds: Record<string, [string, string]> = {"assess-flow":["servers","assess"],"migrate-next":["assess","migrate"],"to-azure":["migrate","azure"]}
 const question = "데이터 센터를 어떻게 옮기기 시작할까?"
-const idleCaption = "회사 E의 온-프레미스 데이터 센터와 Azure Migrate다. 버튼을 고르면 평가와 이전이 어떤 순서로 이어지는지 볼 수 있다."
+const idleCaption = "회사 E는 Azure Catalyst에서 옮길 서버를 찾아 평가한다. 결과를 보고 이전을 시작한 뒤 같은 허브에서 진행 상황을 확인한다. AZ-900 학습 가이드는 이 서비스를 Azure Migrate로 부른다."
 const legend = "큰 박스는 회사 E의 데이터 센터와 허브다. 화살표는 일이 이어지는 순서이고, 서버를 예로 들었다. 데이터베이스와 웹 앱도 같은 허브에서 평가하고 옮긴다."
-const figureName = "온-프레미스 데이터 센터의 서버와 데이터베이스, 웹 앱이 Azure Migrate의 검색 및 평가와 마이그레이션을 거쳐 Azure로 가는 모습"
-const svgName = "온-프레미스 데이터 센터 안에 서버, 데이터베이스, 웹 앱이 있고, Azure Migrate 안에 검색 및 평가와 마이그레이션이 있으며, 그 밖에 Azure가 있다"
+const figureName = "온-프레미스 데이터 센터의 서버와 데이터베이스, 웹 앱이 Azure Catalyst의 검색 및 평가와 마이그레이션을 거쳐 Azure로 가는 모습"
+const svgName = "온-프레미스 데이터 센터 안에 서버, 데이터베이스, 웹 앱이 있고, Azure Catalyst 안에 검색 및 평가와 마이그레이션이 있으며, 그 밖에 Azure가 있다"
 const expectedScenarios = [
   {
     "id": "assess",
@@ -289,13 +289,13 @@ describe('AzureMigrateDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 모든 노드와 평가부터 이전까지의 경로가 보인다', () => {
     const { container } = render(<AzureMigrateDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -317,7 +317,7 @@ describe('AzureMigrateDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

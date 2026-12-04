@@ -41,7 +41,7 @@ const allNodes = Object.keys(labels)
 const allPaths = ["trusted","to-verify-in","to-verify-out","verified"]
 const pathEnds: Record<string, [string, string]> = {"trusted":["inside-device","app"],"to-verify-in":["inside-device","verify"],"to-verify-out":["outside-device","verify"],"verified":["verify","app"]}
 const question = "회사 안에서 보낸 요청도 왜 확인할까?"
-const idleCaption = "회사 네트워크 안의 사내 디바이스와 공용 네트워크의 디바이스, 요청을 확인하는 단계, 앱을 보인 그림이다. 버튼을 고르면 요청이 앱까지 어떤 길로 가는지 볼 수 있다."
+const idleCaption = "사내 기기와 공용 네트워크의 기기 모두 요청 확인을 거친다. ID, 기기 상태, 위험을 확인한 결과에 따라 앱에 들어갈 수 있다."
 const legend = "박스는 회사 네트워크다. 화살표는 요청이 가는 길이고, 화살표가 끊긴 곳에서 요청이 멈춘다."
 const figureName = "회사 네트워크 안과 밖의 디바이스가 보낸 요청을 경계 기반과 제로 트러스트가 어떻게 다루는지 보인 모습"
 const svgName = "회사 네트워크 박스 안에 사내 디바이스가 있고, 박스 밖에 공용 네트워크의 디바이스, 요청 확인, 앱이 있다"
@@ -283,13 +283,13 @@ describe('ZeroTrustDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 노드와 기본 경로가 보이고 사례별 곁말은 보이지 않는다', () => {
     const { container } = render(<ZeroTrustDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['to-verify-in', 'to-verify-out', 'verified'])
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -311,7 +311,7 @@ describe('ZeroTrustDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['to-verify-in', 'to-verify-out', 'verified'])
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })
@@ -383,7 +383,7 @@ describe('ZeroTrustDiagram', () => {
     const concepts = topics.find(({ id }) => id === topicId)!.concepts
     const body = concepts.find((concept) => concept.id === anchorConceptId)!.paragraphs.join(' ')
 
-    for (const fact of ["경계 기반","회사 네트워크","사내 디바이스","공용 네트워크의 디바이스","요청","디바이스 상태","위험이 너무 높으면","로그인을 막을","안전하다고 여겼다","확인한다","위치가 아니라"]) {
+    for (const fact of ["경계 기반","회사 네트워크","사내 디바이스","공용 네트워크의 디바이스","요청","디바이스 상태","위험이 너무 높으면","로그인을 막을","안전하다고 여겼다","확인한다","위치와 기기 상태, 위험 같은 신호를 함께 보고 접근을 결정한다"]) {
       expect(body, fact).toContain(fact)
     }
   })

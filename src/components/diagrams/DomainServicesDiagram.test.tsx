@@ -45,7 +45,7 @@ const allNodes = Object.keys(labels)
 const allPaths = ["hybrid-sync","one-way","app-auth"]
 const pathEnds: Record<string, [string, string]> = {"hybrid-sync":["on-prem-ad","entra"],"one-way":["entra","dc-1"],"app-auth":["legacy-app","dc-2"]}
 const question = "도메인 컨트롤러를 직접 두지 않고 옛 앱을 옮기려면?"
-const idleCaption = "회사 B가 옛 앱을 Azure로 옮길 때의 구성이다. 관리되는 도메인 안에 도메인 컨트롤러 둘이 있고, 밖에 온-프레미스 Active Directory와 Microsoft Entra ID, 옛 앱이 있다. 버튼을 고르면 누가 관리하는지, ID가 어느 쪽으로 가는지, 옛 앱이 어디에 닿는지 볼 수 있다."
+const idleCaption = "회사 B의 옛 앱은 Azure가 운영하는 관리 도메인에 인증을 맡긴다. Entra ID의 계정과 Kerberos·NTLM용 암호 해시가 먼저 도메인에 동기화되어야 한다. 버튼을 고르면 서버 관리, ID 동기화, 앱 인증의 흐름을 볼 수 있다."
 const legend = "큰 박스는 관리되는 도메인이다. 위쪽 화살표는 ID가 동기화되는 방향이고, 옛 앱에서 나가는 화살표는 인증을 맡기는 길이다."
 const figureName = "관리되는 도메인의 도메인 컨트롤러 둘을 Azure가 맡고, Microsoft Entra ID에서 한 방향으로 동기화하며, 옛 앱이 닿는 모습"
 const svgName = "관리되는 도메인 안에 도메인 컨트롤러 둘이 있고, 박스 밖에 온-프레미스 Active Directory, Microsoft Entra ID, 옛 앱이 있다"
@@ -66,7 +66,7 @@ const expectedScenarios = [
     "paths": ["hybrid-sync", "one-way"],
     "notes": ["connect-note", "one-way-note"],
     "sources": [anchorConceptId, "azure-identity.entra-connect"],
-    "caption": "온-프레미스 Active Directory의 ID는 Microsoft Entra Connect로 Entra ID에 가고, Entra ID에서 관리되는 도메인으로 한 방향으로 동기화된다. 관리되는 도메인에서 직접 만든 것은 돌아가지 않는다."
+    "caption": "사내 Active Directory 계정은 Entra Connect를 거쳐 Entra ID에 오며, Kerberos·NTLM용 암호 해시 동기화도 설정한다. 클라우드 전용 사용자는 관리 도메인을 켠 뒤 Entra ID에서 암호를 바꿔 해시를 만든다. 계정과 해시는 Entra ID에서 관리 도메인으로 한 방향으로 간다."
   },
   {
     "id": "legacy",
@@ -75,7 +75,7 @@ const expectedScenarios = [
     "paths": ["app-auth"],
     "notes": ["app-auth-note"],
     "sources": [anchorConceptId],
-    "caption": "옛 앱은 고쳐 쓰지 않고 그대로 옮겨 와, LDAP과 Kerberos로 관리되는 도메인의 도메인 컨트롤러에 사용자 확인을 맡긴다."
+    "caption": "옛 앱은 고쳐 쓰지 않고 옮겨 와, 관리 도메인에 LDAP과 Kerberos로 연결한다. 계정과 로그인에 필요한 해시가 도메인에 도착한 뒤에 그 계정의 로그인을 확인할 수 있다."
   }
 ]
 

@@ -182,7 +182,7 @@
         {
           "header": "Azure Resource Manager (ARM)",
           "cells": [
-            "Azure 리소스를 만들거나 바꾸는 요청을 처리하는 서비스"
+            "Azure 리소스를 만들고 바꾸고 지우는 요청을 처리한다"
           ]
         },
         {

@@ -9,6 +9,7 @@ import { ConceptList } from '../ConceptList'
 import { NsgRuleOrderDiagram, nsgRuleOrderScenarios } from './NsgRuleOrderDiagram'
 
 const conceptId = 'azure-network-protection.security-rules'
+const overviewPaths = ['web-to-100', 'allow-to-vm', 'other-to-100', 'next-to-default']
 const labels = { 'web-req': '포트 80 웹 요청', 'other-req': '다른 포트 요청', 'rule-100': '우선순위 100: 포트 80 허용', 'rule-default': '우선순위 65500: 나머지 거부', 'vm-1': 'VM 1' }
 const endpoints = {
   'web-to-100': ['web-req', 'rule-100'],
@@ -106,7 +107,7 @@ function expectGeometry(width: number, height: number) {
 }
 
 function layoutTests(width: number, height: number) {
-  it('전체에서는 노드가 모두 선명하고 경로와 곁말이 없다', () => {
+  it('전체에서는 두 요청의 평가 경로가 보이고 노드가 모두 선명하다', () => {
     render(<NsgRuleOrderDiagram />)
     expect(diagram()).toHaveAttribute('viewBox', `0 0 ${width} ${height}`)
     expect(ids('[data-node]', 'data-node')).toEqual(Object.keys(labels).sort())
@@ -115,7 +116,7 @@ function layoutTests(width: number, height: number) {
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(wording().idleCaption)).toBeInTheDocument()
     expectGeometry(width, height)
-    expectPaths([])
+    expectPaths(overviewPaths)
   })
   it.each(expected)('$label: 선명한 노드·경로·곁말·캡션이 설계와 같다', async (scenario) => {
     const { container } = render(<NsgRuleOrderDiagram />)
@@ -154,11 +155,11 @@ function layoutTests(width: number, height: number) {
       expect(onEdge(vertices[vertices.length - 1], nodeBox('vm-1'))).toBe(false)
     }
   })
-  it('시나리오를 바꾼 뒤 전체로 돌아오면 경로·곁말이 사라지고 노드가 모두 선명하다', async () => {
+  it('시나리오를 바꾼 뒤 전체로 돌아오면 두 평가 경로가 다시 보인다', async () => {
     render(<NsgRuleOrderDiagram />)
     for (const scenario of expected) await select(scenario.label)
     await select('전체')
-    expectPaths([])
+    expectPaths(overviewPaths)
     expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
   })

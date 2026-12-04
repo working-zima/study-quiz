@@ -224,7 +224,7 @@
         {
           "id": "collect",
           "label": "모은다",
-          "caption": "Azure Monitor는 Azure의 리소스와 앱에서 데이터를 모은다. 회사 데이터 센터의 서버는 Azure Arc로 연결해 Azure 리소스와 나란히 지켜보며, 성능 데이터와 일어난 일의 기록을 모을 수 있다.",
+          "caption": "회사 데이터 센터의 서버도 Azure Arc로 연결한 뒤 수집을 설정하면 Azure Monitor에서 함께 살펴볼 수 있다. 예를 들어 Azure Monitor Agent와 서버에 연결한 데이터 수집 규칙으로 운영 체제의 성능 수치와 이벤트를 모은다.",
           "sources": [
             "azure-monitoring.azure-monitor"
           ]

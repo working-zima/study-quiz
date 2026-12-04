@@ -125,7 +125,7 @@
         {
           "id": "update",
           "label": "계획된 업데이트",
-          "caption": "Microsoft는 계획된 업데이트를 짝의 두 지역에 한꺼번에 하지 않고 한 지역씩 한다. 지역 A를 업데이트하는 동안 지역 B는 계속 동작하므로, 드물게 업데이트에 문제가 있어도 두 지역이 함께 영향을 받지 않는다.",
+            "caption": "Microsoft는 짝을 이룬 두 지역에 계획된 업데이트를 시차를 두고 적용하려고 한다. 이 예에서는 지역 A를 먼저 업데이트하는 동안 지역 B가 계속 동작한다. 이렇게 하면 업데이트에 문제가 생겨도 두 지역이 함께 영향을 받을 위험이 줄어든다.",
           "sources": [
             "azure-regions-zones.region-pairs"
           ]
@@ -136,6 +136,30 @@
       ]
     }
   },
-  "tables": {},
+  "tables": {
+    "regions-review": {
+      "label": "배포 위치와 장애 범위 핵심 비교",
+      "shortcut": {
+        "id": "azure-regions-review",
+        "label": "지역·영역 핵심 비교"
+      },
+      "columns": ["용어", "역할과 판단 단서"],
+      "columnWidths": ["30%", "70%"],
+      "rows": [
+        { "header": "데이터 센터", "cells": ["서버가 있는 물리 시설. VM을 둘 센터는 Azure가 배정한다."] },
+        { "header": "지역", "cells": ["데이터 센터를 묶은 배포 위치. 데이터 상주와 거리, 서비스와 영역 지원을 확인한다."] },
+        { "header": "가용성 영역", "cells": ["지역 안에서 전원을 따로 갖춘 데이터 센터 묶음. 한 영역의 중단에 대비해 여러 영역에 나눈다."] },
+        { "header": "지역 쌍", "cells": ["Microsoft가 일부 지역에 정한 짝. 지역 전체가 멈출 때 다른 지역이 일을 이어받도록 구성한다."] },
+        { "header": "소버린 지역", "cells": ["격리된 별도 Azure의 지역. 법이나 규정이 격리를 요구할 때 쓴다."] }
+      ],
+      "sources": [
+        "azure-regions-zones.datacenter",
+        "azure-regions-zones.region",
+        "azure-regions-zones.availability-zones",
+        "azure-regions-zones.region-pairs",
+        "azure-regions-zones.sovereign-regions"
+      ]
+    }
+  },
   "glossary": []
 }

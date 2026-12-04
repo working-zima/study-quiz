@@ -62,7 +62,7 @@ const expectedScenarios = [
     id: 'compare', label: '복사본의 위치',
     nodes: ['lrs-1', 'lrs-2', 'lrs-3', 'zrs-1', 'zrs-2', 'zrs-3'],
     notes: ['lrs-compare-note', 'zrs-compare-note'],
-    caption: '어느 옵션이든 주 지역 안의 복사본은 셋이다. 다른 것은 그 셋을 두는 곳으로, LRS는 데이터 센터 한 곳 안에, ZRS는 가용성 영역 셋에 하나씩 둔다.',
+    caption: '회사 C의 예에서 복사본 셋은 LRS라면 데이터 센터 한 곳에, ZRS라면 가용성 영역 셋에 하나씩 놓인다.',
     sources: ['azure-storage.storage-redundancy'],
   },
   {

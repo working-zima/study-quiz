@@ -13,8 +13,9 @@ export function ComparisonTableFigure({ table }: ComparisonTableFigureProps) {
   return (
     <figure
       aria-label={table.label}
-      className={`-mx-5 min-w-0 space-y-3 rounded-none border border-x-0 border-disabled bg-panel p-4 break-keep break-anywhere sm:mx-0 sm:rounded-lg sm:border-x${table.shortcut ? ' scroll-mt-24' : ''}`}
+      className={`-mx-5 min-w-0 space-y-3 rounded-none border border-x-0 border-disabled bg-panel p-4 break-keep break-anywhere sm:mx-0 sm:rounded-lg sm:border-x${table.shortcut ? ' scroll-mt-24 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-neutral-400' : ''}`}
       id={table.shortcut?.id}
+      tabIndex={table.shortcut ? -1 : undefined}
     >
       <p className="text-sm text-title">{table.label}</p>
       <table className="w-full table-fixed break-keep text-left text-sm">

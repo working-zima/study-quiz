@@ -212,13 +212,15 @@ describe('SiteToSiteVpnDiagram', () => {
     expect(markerIds).toHaveLength(2)
     expect(new Set(markerIds).size).toBe(2)
   })
-  it.each([2, 4] as const)('공유 본문 h%i에서 개념 본문 바로 뒤에 도식을 붙인다', (headingLevel) => {
+  it.each([2, 4] as const)('공유 본문 h%i에서 본문, 도식, VPN 연결 유형 표가 이어진다', (headingLevel) => {
     const concept = topics.find(({ id }) => id === 'azure-virtual-networking')!.concepts.find(({ id }) => id === conceptId)!
     render(<ConceptList concepts={[concept]} headingLevel={headingLevel} />)
     const figure = screen.getByRole('figure', { name: wording().label })
     expect(figure.closest('article')).toHaveAttribute('id', conceptId)
     expect(figure.previousElementSibling?.textContent).toBe(concept.paragraphs.map(stripListMarker).join('').replace(/\*\*|`/gu, ''))
-    expect(figure.closest('article')!.lastElementChild).toBe(figure)
+    const table = screen.getByRole('figure', { name: 'VPN이 잇는 대상과 경로' })
+    expect(figure.nextElementSibling).toBe(table)
+    expect(table.closest('article')).toBe(figure.closest('article'))
     expect(within(figure).queryByRole('heading')).toBeNull()
   })
   it('개념 14·15를 잇고 본문에 그림의 예를 쓰며 문항을 연결한다', () => {

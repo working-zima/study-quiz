@@ -9,6 +9,7 @@ import { ConceptList } from '../ConceptList'
 import { FirewallHubDiagram, firewallHubScenarios } from './FirewallHubDiagram'
 
 const conceptId = 'azure-network-protection.azure-firewall'
+const overviewPaths = ['a-to-fw', 'b-to-fw', 'fw-to-internet']
 const labels = {"vm-1":"VM 1","vm-2":"VM 2","firewall":"Azure Firewall","internet":"인터넷"}
 const endpoints = {"a-to-fw":["vm-1","firewall"],"b-to-fw":["vm-2","firewall"],"fw-to-internet":["firewall","internet"],"fw-to-b":["firewall","vm-2"]} as const
 const expected = [{"id":"outbound","label":"인터넷으로 나갈 때","nodes":["vm-1","vm-2","firewall","internet"],"paths":["a-to-fw","b-to-fw","fw-to-internet"],"notes":{"outbound-note":"규칙 한 벌로 거름"}},{"id":"between","label":"가상 네트워크 사이","nodes":["vm-1","firewall","vm-2"],"paths":["a-to-fw","fw-to-b"],"notes":{"between-note":"가상 네트워크 사이도 거름"}}]
@@ -107,7 +108,7 @@ function expectGeometry(width: number, height: number) {
 }
 
 function layoutTests(width: number, height: number) {
-  it('전체에서는 노드가 모두 선명하고 시나리오 경로와 곁말이 없다', () => {
+  it('전체에서는 두 VM의 인터넷 경로가 보이고 노드가 모두 선명하다', () => {
     render(<FirewallHubDiagram />)
     expect(diagram()).toHaveAttribute('viewBox', `0 0 ${width} ${height}`)
     expect(ids('[data-node]', 'data-node')).toEqual(Object.keys(labels).sort())
@@ -117,7 +118,7 @@ function layoutTests(width: number, height: number) {
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(wording().idleCaption)).toBeInTheDocument()
     expectGeometry(width, height)
-    expectPaths([])
+    expectPaths(overviewPaths)
   })
   it.each(expected)('$label: 선명한 노드·경로·곁말·캡션이 설계와 같다', async (scenario) => {
     const { container } = render(<FirewallHubDiagram />)
@@ -153,11 +154,11 @@ function layoutTests(width: number, height: number) {
     await select('가상 네트워크 사이')
     expect(diagram().querySelector('[data-node="internet"]')).toHaveAttribute('opacity', '0.25')
   })
-  it('시나리오를 바꾼 뒤 전체로 돌아오면 경로·곁말이 사라지고 노드가 모두 선명하다', async () => {
+  it('시나리오를 바꾼 뒤 전체로 돌아오면 인터넷 경로가 다시 보인다', async () => {
     render(<FirewallHubDiagram />)
     for (const scenario of expected) await select(scenario.label)
     await select('전체')
-    expectPaths([])
+    expectPaths(overviewPaths)
     expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
   })

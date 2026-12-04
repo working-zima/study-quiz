@@ -65,7 +65,7 @@ export function PrivateEndpointDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  const visiblePaths = active ? active.paths : []
+  const visiblePaths = active ? active.paths : Object.keys(layoutPaths)
   const shownNotes = layoutNotes.filter((note) => active !== null && scenarioNote[active.id] === note.id)
 
   return (

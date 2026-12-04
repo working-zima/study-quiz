@@ -64,8 +64,7 @@ export function ConditionalAccessDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  // 신호에서 결정으로 가는 경로는 늘 보인다.
-  const visiblePaths = active ? active.paths : ['to-decision']
+  const visiblePaths = active?.paths ?? Object.keys(layoutPaths)
   const isDimmed = (id: string) => active !== null && !active.nodes.includes(id)
   const shownNotes = layoutNotes.filter((note) => note.owner !== undefined || (active !== null && note.scenario === active.id))
 

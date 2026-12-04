@@ -121,6 +121,8 @@ https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/6-desc
 - 한국어 표기: 단원 제목은 **사용량 기반 모델 설명**이고 본문은 **소비 기반 모델**이라고 쓴다. capital expenditure → CapEx(자본 지출), operational expenditure → 운영 지출(OpEx),
   operational expense → 운영 비용, pay-as-you-go → **종량제**, cloud pricing → 클라우드 가격 책정, capacity planning → 용량 계획
 
+다시 확인한 날 2026-11-29. Learn은 장비·시설에 대한 선지출과 시간에 걸친 서비스 지출을 비교한다. Azure 예약 제품 문서는 같은 서비스 할인을 선결제 또는 월별 결제할 수 있다고 설명한다. 두 자료를 대조해 CapEx·OpEx의 대표 사례를 풀 때 무엇에 지출하는지와 언제 결제하는지를 구분했다. 쓰인 곳은 `azure-cloud-computing.capex-opex`, 첫 복습표, az002다.
+
 쓰인 곳: `azure-cloud-computing.capex-opex`, `azure-cloud-computing.consumption-based-model`, `azure-cloud-computing.pay-as-you-go`, `CapacityPlanningDiagram`(용량 계획), D2·D3·D4·D5·D6·D8, G1·G8
 
 ## (phase 100) Learn 「Describe cloud computing」 — 5 Define cloud models (비교표의 한 칸만)
@@ -156,6 +158,12 @@ https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/5-defi
 쓰인 곳: D3
 쓰인 곳(phase 100 step 7이 더한 줄): `azure-cloud-models.cloud-models`, `azure-cloud-models.public-cloud`, `azure-cloud-models.private-cloud`, `azure-cloud-models.hybrid-cloud`, `azure-cloud-models.multicloud`,
 `PublicPrivateCloudDiagram`, `HybridCloudDiagram`, `CloudModelsTable`, D11·D12·D13·D14·D15, G9
+
+2026-11-29 재확인. AZ-900 학습 가이드(2026-07-20 적용)는 퍼블릭·프라이빗·하이브리드의 정의와 쓰임을 명시하고, Learn 단원 5는 퍼블릭 공급자 둘 이상을 쓰는 다중 클라우드도 다룬다. 프라이빗 여부는 한 조직 전용인지로 판단한다. 장비 구매와 유지 관리는 조직이 직접 구축한 경우에 해당하며, 제3자도 전용 환경을 호스트할 수 있다. 퍼블릭 클라우드의 요금은 종량제 외에 Azure 예약처럼 기간 약정이 있는 방식도 있다.
+
+- AZ-900 학습 가이드: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900
+- 프라이빗 클라우드의 호스팅: https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-a-private-cloud
+- Azure 예약: https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/save-compute-costs-reservations
 
 ## (phase 100) Learn 「Describe the core architectural components of Azure」 — 5 Describe Azure physical infrastructure
 https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/5-describe-azure-physical-infrastructure
@@ -455,7 +463,7 @@ https://learn.microsoft.com/en-us/training/modules/describe-cost-management-azur
 - 리소스를 갖추면 Azure가 리소스마다 쓴 양을 재고 그 양에 따라 요금을 매긴다 — 「Resource type」
 - **종량제**는 한 청구 주기 동안 쓴 리소스에 대해 내는 결제 모델이다. 이번 주기에 많이 쓰면 많이 내고 적게 쓰면 적게 낸다 — 「Consumption」 첫 문단
 - 쓰는 양을 예측할 수 있는 작업에는 할인 방식이 있다. **예약**은 특정 리소스를 1년이나 3년 동안 쓰겠다고 약정해 비용을 줄이고, VM·데이터베이스·스토리지 같은 서비스에 쓸 수 있다 — 「Consumption」 둘째 문단
-- 컴퓨팅용 **절약 플랜(savings plan for compute)** 도 있다 — VM 종류를 정하지 않고 1년이나 3년 동안 시간당 쓸 금액을 약정한다 — 「Consumption」 셋째 문단. **이 주제의 개념에는 넣지 않았다**(phase 100 개념 표에 없다)
+- 컴퓨팅용 **저축 플랜(savings plan for compute)** 도 있다 — VM 종류를 정하지 않고 1년이나 3년 동안 시간당 쓸 금액을 약정한다 — 「Consumption」 셋째 문단. **이 주제의 개념에는 넣지 않았다**(phase 100 개념 표에 없다)
 - 일괄 데이터 처리처럼 중간에 멈춰도 되는 작업에는 **Azure 스폿 가상 머신**이 비용을 더 줄인다 — 쓰이지 않는 Azure 용량을 낮은 가격에 쓰지만, Azure가 그 용량을 다시 필요로 하면 작업이 내보내진다 — 「Consumption」 넷째 문단
 - 대역폭(Azure 데이터 센터를 드나드는 데이터)은 들어오는 전송 일부가 무료이고, 나가는 전송은 지역을 묶은 청구 영역에 따라 값이 매겨진다 — 「Network traffic」. 그래서 「VM을 드나드는 모든 데이터에 고정 요금」은 틀린 말이다([덤프 NO.10·387] 첫 진술의 「아니요」와 맞는다)
 - 한국어 표기: 단원은 「소비 기반 접근 방식」, pay-as-you-go → 종량제, Reservations → 예약, savings plan for compute → 컴퓨팅에 대한 Azure 절감 계획, Azure Spot Virtual Machines → Azure Spot Virtual Machines(이름 그대로), billing cycle → 청구 주기
@@ -542,6 +550,8 @@ https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms
 - 한국어 표기: Azure Spot Virtual Machines → **Azure 스폿 가상 머신**(제목), 본문 일부는 영문 이름 그대로. evict / eviction → **제거**, eviction policy → 제거 정책, Deallocate → 할당 취소, Delete → 삭제,
   unused capacity → 사용되지 않은 용량, batch processing jobs → 일괄 처리 작업, dev/test → 개발/테스트
   (한국어판은 「할당 취소된 VM은 할당량에 계산되지 않는다」고 쓰지만 영문판은 계산된다고 쓴다 — 기계 번역의 오류이고, 이 주제에서는 쓰지 않는다)
+
+다시 확인한 날 2026-11-29, Last updated 2026-11-06. 「Eviction policy」에서는 Azure Scheduled Events를 선택해야 VM 안에서 회수 알림을 받을 수 있고, Azure가 회수 최대 30초 전에 전송을 시도한다고 명시한다. 위의 30초 요약은 이 조건을 적용해 읽는다. 영문판의 용량·최고 가격에 따른 회수와 SLA 조건, 한국어판의 제품명도 다시 확인했다. 쓰인 곳은 `azure-cloud-computing.spot-vm`, az007이다.
 
 쓰인 곳: `azure-cloud-computing.spot-vm`, `PricingModelsTable`(스폿 행), G4
 쓰인 곳(phase 106): `azure-cost-factors.hybrid-benefit`(회수를 받아들이고 남는 용량을 쓴다), `CostSavingOptionsTable`(스폿 행), az140
@@ -645,6 +655,19 @@ https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale
   그래서 「이벤트가 없으면 요금이 없다」는 서버리스 요금제(그것도 늘 준비해 둔 인스턴스를 두지 않을 때)에만 맞다. 도식·표에서 Functions의 요금을 그릴 때는 「서버리스 요금제에서」라는 한정을 같이 쓴다 (phase 103)
 
 쓰인 곳(phase 103 step 4): `azure-compute.functions`(요금의 한정), `FunctionTriggerDiagram`(이벤트가 없을 때의 요금 캡션 — 곁말에는 쓰지 않았다), G30. `HostingOptionsTable`에는 요금을 쓰지 않았다
+
+## Azure Functions — 주문형 실행과 상시 준비 인스턴스의 요금
+https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan
+https://azure.microsoft.com/en-us/pricing/details/functions/
+
+확인한 날 2026-11-29. Flex Consumption 및 호스팅 옵션 문서 최종 변경일 2026-11-17.
+
+- Flex Consumption 주문형 실행은 실행 횟수와 함수 실행 중 제공된 메모리의 GB-초를 기준으로 과금한다. 요청이 없어도 유지하는 상시 준비 인스턴스를 설정한 경우에는 실행이 없는 동안에도 메모리 기본 요금이 붙는다 — 「Billing」.
+- 실행 수요가 없으면 주문형 인스턴스 수가 0까지 줄 수 있다. Functions 앱의 스토리지와 네트워킹에는 각 리소스 요금이 별도로 붙을 수 있다 — Flex Consumption 비교표와 Functions 가격 페이지의 Consumption 주석.
+
+쓰인 곳: `azure-cloud-computing.serverless`, 첫 복습표, az008
+
+다시 확인한 날 2026-11-30. 주문형 인스턴스의 실행 요금, 상시 준비 인스턴스의 기본 요금, 실행 수요가 없을 때 주문형 인스턴스 수를 0까지 줄이는 조건을 `azure-compute.functions` 본문과 FunctionTriggerDiagram에 적용했다.
 
 ## (phase 100) Azure Virtual Machines — States and billing status of Azure Virtual Machines
 https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing
@@ -1202,6 +1225,15 @@ phase 101 step 6이 `azure-service-types` 주제를 위해 덧붙인 줄:
 | agility | 민첩성 | 탄력성 사전 한국어판 |
 | geographic distribution | (이점 이름으로 쓰지 않는다) | 「Azure 안정성」 한국어판은 「지리적 배포」로 옮긴다. 덤프의 「지리적 분산(geo-distribution)」은 공식 문서의 이점 이름이 아니다 — D20 |
 
+### 클라우드의 이점 빠른 구분표와 확장 도식 재확인
+
+확인한 날 2026-11-29. 영문 공식 문서를 기준으로 확인했다.
+
+- [AZ-900 공식 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)의 2026-07-20 적용 범위에는 고가용성·확장성, 안정성·예측 가능성, 보안·거버넌스, 관리 효율성이 있다. 탄력성은 확장성과 함께 복습하는 용어로 다뤘다.
+- [고가용성과 확장성](https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud)에서 가동 시간 보장은 서비스별 SLA에 있고, 처리 용량은 리소스 한 개의 크기나 리소스 수를 바꿔 조정한다. 수평 조정은 수동 또는 자동으로 할 수 있다.
+- [안정성과 예측 가능성](https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/3-reliability-predictability-cloud)과 [안정성 설계 원칙](https://learn.microsoft.com/en-us/azure/well-architected/reliability/principles)은 가동 시간 유지, 장애를 견디는 동안의 동작, 장애 이후 복구를 구분한다. 다른 지역에서 서비스를 이어 가려면 배포와 장애 조치 설계가 필요하다. [지역 쌍 제품 문서](https://learn.microsoft.com/en-us/azure/reliability/regions-paired)도 이 조건을 명시한다.
+- [탄력성 사전](https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-elastic-computing)은 수요가 바뀔 때 용량을 빠르게 자동으로 늘리고 줄이는 데 초점을 둔다. [Azure Monitor 자동 크기 조정 개요](https://learn.microsoft.com/en-us/azure/azure-monitor/autoscale/autoscale-overview)의 제품 기능은 설정한 범위 안에서 인스턴스 수를 조정한다. 확장 도식의 수직·수평 장면은 조정 대상의 차이를 보여 준다.
+
 ## (phase 101) Well-Architected Framework — Architecture strategies for defining reliability targets
 https://learn.microsoft.com/en-us/azure/well-architected/reliability/metrics
 
@@ -1347,6 +1379,14 @@ Microsoft Entra 제품의 로드맵 표에서 열을 설명한 것이다. Azure 
 
 쓰인 곳(phase 101 step 5): (표기 근거) `azure-sla-lifecycle.preview`(「공개 미리 보기」), `azure-sla-lifecycle.general-availability`(「일반 공급(GA)」)
 
+## 다시 확인한 내용 — `azure-sla-lifecycle` (2026-11-30)
+
+- [AZ-900 영문 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)의 2026-07-20 평가 항목은 고가용성을 명시한다. SLA·서비스 크레딧·복합 SLA·수명 주기 정책은 별도 평가 항목으로 열거하지 않는다. [고가용성 Learn 단원](https://learn.microsoft.com/en-us/training/modules/describe-benefits-use-cloud-services/2-high-availability-scalability-cloud)은 서비스별 SLA를 설명한다. 학습 가이드는 주로 GA 기능을 다루며 널리 쓰이는 미리 보기 기능을 물을 수도 있다고 안내한다.
+- [SLA 읽는 법](https://learn.microsoft.com/en-us/azure/reliability/concept-service-level-agreements)과 [Azure 비용 관리](https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/plan-manage-costs#request-a-service-level-agreement-credit-for-a-service-incident)에서 측정 범위·배포 조건·제외 조건, 월 서비스 요금 일부의 크레딧 자격과 청구 절차를 확인했다. [VM 안정성 문서](https://learn.microsoft.com/en-us/azure/reliability/reliability-virtual-machines#service-level-agreement)의 중복 배포 조건과 [Azure 스폿 가상 머신](https://learn.microsoft.com/en-us/azure/virtual-machines/spot-vms)의 SLA 제외가 서비스·배포 조건의 예다. 서비스별 약관 수치와 청구 기한은 싣지 않는다. [영문 SLA 약관 목록](https://www.microsoft.com/licensing/docs/view/Service-Level-Agreements-SLA-for-Online-Services)은 열렸고 2026년 11월 DOCX는 열람 도구의 파일 형식 제한으로 본문을 읽지 못했다.
+- [Cloud Adoption Framework](https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/manage/protect#define-reliability-requirements)는 앱을 멈추게 하는 필수 경로만 골라 곱하는 예를 든다. SLA 읽는 법은 장애 독립성 가정과 계약별 조건 생략 때문에 계산 결과가 대략의 상한일 뿐이라고 짚는다. 회사 A의 99.9%·99.95%는 가상의 입력값이다.
+- [인프라 수명 주기 FAQ](https://learn.microsoft.com/en-us/lifecycle/faq/azure-infrastructure)에서 초대받은 고객의 비공개 평가, 구독·지역 등 조건이 붙을 수 있는 공개 평가, GA의 운영 지원을 확인했다. FAQ에 나온 순서를 출시 흐름의 예로 썼다. [미리 보기 약관](https://azure.microsoft.com/en-us/support/legal/preview-supplemental-terms/)의 2026년 11월 판에서도 비공개 미리 보기를 포함한 조기 액세스의 내부 평가 한정과 운영 사용 금지, 기밀 유지를 확인했다. [FAQ 한국어판](https://learn.microsoft.com/ko-kr/lifecycle/faq/azure-infrastructure)은 이름 표기에만 사용했다.
+- [최신 수명 주기 정책](https://learn.microsoft.com/en-us/lifecycle/policies/modern)과 [Azure 플랫폼 수명 주기 FAQ](https://learn.microsoft.com/en-us/lifecycle/faq/azure)에서 지원을 유지하는 세 조건, 조치가 필요한 변경 30일과 후속 제품 없이 지원 종료 12개월의 통지 기준, 무료·미리 보기 제외와 일부 제품의 최대 3년, Azure VM 위에서 지원되는 Microsoft 소프트웨어의 고정 정책을 재확인했다.
+
 ## (phase 101) Microsoft Entra — New name for Azure Active Directory
 https://learn.microsoft.com/en-us/entra/fundamentals/new-name
 
@@ -1419,6 +1459,12 @@ https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibil
 
 쓰인 곳(phase 101 step 8): `azure-service-types.paas`(App Service·SQL Database가 PaaS의 예 — Functions·Storage는 쓰지 않았다, IaaS에서는 VM과 운영 체제를 고객이 관리하고 PaaS에서는 VM이나 운영 체제를 관리하지 않고 앱을 실행한다, 애플리케이션·네트워크 제어의 나뉨), `azure-service-types.saas`(Microsoft 365가 SaaS의 예 — Dynamics 365는 쓰지 않았다, 장치 보호는 고객), `ServiceTypesTable`(세 행의 「고객이 맡는 것」), az036·az037 해설, D31·D33·D34·D37·G18(위 두 개념이 고친 쪽을 따랐다)
 
+### `azure-service-types` 페이지 재검토 (2026-11-30)
+
+- 책임 표 10행을 도식의 세 묶음과 네 시나리오에 다시 대조했다. 클라우드에서 물리 장비 관리는 공급자가, 고객 데이터와 설정·계정 관리는 고객이 맡는다. SaaS 장치 관리 기능의 일부를 공급자가 제공해도 접속 장치 보호는 고객 책임이다. [영문 책임 표](https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility#responsibility-matrix) [한국어 용어 표기](https://learn.microsoft.com/ko-kr/azure/security/fundamentals/shared-responsibility)
+- 2026-07-20 적용 AZ-900 범위는 공유 책임 모델과 세 서비스 유형의 정의·사용 사례를 포함한다. 첫 선택표는 VM의 운영 체제를 직접 관리하는 상황, 직접 만든 웹 앱의 실행 환경 관리를 맡기는 상황, 완성된 앱을 사용하는 상황을 견준다. [학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900) [IaaS](https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/2-describe-infrastructure-service) [PaaS](https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/3-describe-platform-service) [SaaS](https://learn.microsoft.com/en-us/training/modules/describe-cloud-service-types/4-describe-software-service)
+- 기존 사례에서 VM에 직접 설치한 데이터베이스의 패치·업데이트 책임은 고객에게 있고, Azure SQL Database는 엔진의 패치와 백업을 관리한다. App Service는 하위 인프라 관리 없이 웹 앱을 실행할 수 있고 계획 계층을 올려 CPU·메모리를 늘릴 수 있다. [공유 책임 Learn 단원](https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/4-describe-shared-responsibility-model) [SQL Database](https://learn.microsoft.com/en-us/azure/azure-sql/database/sql-database-paas-overview?view=azuresql) [App Service](https://learn.microsoft.com/en-us/azure/app-service/overview) [App Service 규모 확장](https://learn.microsoft.com/en-us/azure/app-service/manage-scale-up)
+
 ## (phase 101) Azure 클라우드 컴퓨팅 사전 — What is infrastructure as a service (IaaS)?
 https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-iaas
 
@@ -1487,6 +1533,10 @@ https://learn.microsoft.com/en-us/azure/app-service/overview
 - 같은 문서의 Managed Instance(설치 스크립트로 운영 체제 수준 기능을 구성하는 선택지)는 확인만 했다. 쓰지 않는다 (phase 103)
 
 쓰인 곳(phase 103 step 4): `azure-compute.app-service`(Windows·Linux, 여러 언어, 운영 체제는 플랫폼이 맡는다, 지속적 배포), `HostingOptionsTable`(App Service 행), D53·D55
+
+다시 확인한 날 2026-11-30. 컨테이너로 묶은 웹앱을 App Service에 배포할 수 있다는 점을 `azure-compute.app-service` 본문에 적용했다. HTTP 요청도 함수의 실행 계기가 될 수 있으므로 관리형 웹 호스팅과 이벤트에 반응하는 코드 실행은 워크로드를 기준으로 구분한다. 트리거의 근거는 아래 「Azure Functions triggers and bindings」와 다음 HTTP 트리거 문서다.
+
+https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-http-webhook-trigger
 
 ## (phase 101) Azure App Service — Scale up an app in Azure App Service
 https://learn.microsoft.com/en-us/azure/app-service/manage-scale-up
@@ -1591,6 +1641,16 @@ https://learn.microsoft.com/en-us/azure/reliability/regions-paired
 - 계획된 업데이트에 시차를 두는 까닭: 드물게 업데이트에 결함이 있을 때 그 영향을 줄이고, 짝의 두 지역을 함께 쓰도록 설계한 솔루션이 멈추지 않게 하려는 것이다 — 「Paired regions」 Sequential updating (Learn 단원 5도 중단 시간과 애플리케이션 중단 위험을 줄이려는 것이라 한다) (phase 102 step 3)
 
 쓰인 곳(phase 102 step 3): `azure-regions-zones.region-pairs`(Microsoft가 짝짓는다, 짝 없는 지역이 많다, 지역 중복 스토리지(GRS)가 짝 지역에 복제한다, 이점 셋과 업데이트에 시차를 두는 까닭, 저절로 장애 조치되지 않고 대비 계획은 고객이 세운다, 고객은 지역이나 그 짝에 묶이지 않는다, 비대칭 짝, 짝의 예), az045·az046 해설, `RegionPairDiagram`(지역 재해 때 고객이 구성해 둔 장애 조치, 계획된 업데이트는 한 지역씩), G21
+
+### `azure-regions-zones` 재확인 (2026-11-30)
+
+- 지리는 데이터 상주 경계이고 지역은 데이터 센터 하나 이상을 포함한다. 소버린 클라우드의 지역은 공용 Azure와 별도 환경에 속하며 사용 가능한 서비스가 다를 수 있다. 문서 갱신 2026-06-29. [Azure 지역 개요](https://learn.microsoft.com/en-us/azure/reliability/regions-overview#understand-azure-regions-and-geographies)
+- 영역 사용에는 지역과 개별 서비스·요금제·리소스 크기의 지원 조건이 적용된다. 서비스가 기본으로 영역 중복을 제공할 수도 있다. 같은 지역의 영역 사이 데이터 전송은 무료다. 문서 갱신 2026-11-26 및 2026-10-13. [가용성 영역 개요](https://learn.microsoft.com/en-us/azure/reliability/availability-zones-overview), [Azure 지역 목록](https://learn.microsoft.com/en-us/azure/reliability/regions-list)
+- 영역 중복 구성을 지원하는 지역과 요금제가 정해져 있다. 지원되는 배포에서 영역 중복을 구성하면 SQL Database가 영역 장애를 감지하고 조치한다. 문서 갱신 2026-05-27. [Azure SQL Database 안정성](https://learn.microsoft.com/en-us/azure/reliability/reliability-sql-database#resilience-to-availability-zone-failures)
+- 짝은 보통 같은 지리에 있다. 브라질 남부의 짝은 브라질 밖의 미국 중남부이고, 미국 중남부에는 별도의 짝이 있다. 계획된 업데이트에 시차를 두어 두 지역에 영향이 겹칠 위험을 줄인다. 문서 갱신 2026-10-15. [지역 쌍](https://learn.microsoft.com/en-us/azure/reliability/regions-paired#paired-regions)
+- 2026-07-20 적용 범위에서 데이터 센터, 지역, 가용성 영역, 지역 쌍, 소버린 지역을 Azure의 핵심 아키텍처 구성 요소로 다룬다. 문서 갱신 2026-06-22. [AZ-900 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900#describe-the-core-architectural-components-of-azure)
+
+쓰인 곳: `azure-regions-zones`의 첫 요약 표, 지역·가용성 영역·가용성 영역 지원 유형·지역 쌍·소버린 지역 본문, `RegionPairDiagram`, az043~az047 해설.
 
 ## (phase 102) Azure reliability — Azure nonregional services
 https://learn.microsoft.com/en-us/azure/reliability/regions-nonregional-services
@@ -2350,7 +2410,7 @@ https://learn.microsoft.com/en-us/training/modules/describe-azure-networking-ser
 - ExpressRoute는 BGP로 온-프레미스 네트워크와 Azure의 리소스 사이에 경로를 주고받는다 — 「Dynamic routing」
 - 연결 공급자는 중복된 장치를 쓰고, 회로를 여러 개 둘 수도 있다 — 「Built-in redundancy」
 - 고르는 때 — 프라이빗하고 고른 연결이 필요할 때, 규정 준수나 데이터 전송 요건이 엄격할 때, 예측할 수 있는 대기 시간과 높은 처리량이 필요할 때, 중요한 트래픽을 공용 인터넷에 보내지 않으려 할 때 — 「Connectivity model options」
-- ExpressRoute가 있어도 DNS 쿼리, 인증서 해지 목록 확인, Azure CDN 요청은 공용 인터넷으로 간다 — 「Security considerations」
+- ExpressRoute 회로를 추가해도 공용 DNS 서버, 인증서 해지 목록, Azure CDN 같은 인터넷 경로가 저절로 회로로 옮겨지지 않는다 — 「Security considerations」. 2026-11-30 영문 제품 문서로 조건을 다시 확인했다. 사설 DNS는 별도 구성으로 온-프레미스와 Azure 사이의 질의를 ExpressRoute로 보낼 수 있다 — [Resolve Azure and on-premises domains](https://learn.microsoft.com/en-us/azure/dns/private-resolver-hybrid-dns) 「Hybrid DNS resolution」. 본문의 예외와 az077의 공용 DNS 상황에 반영했다.
 - 연결 모델 셋(IP VPN·지점 간 이더넷·코로케이션)은 **쓰지 않는다** — 이 단원도 그 수준에서는 고르는 때에 집중하라고 한다(guide 「배경」)
 - 한국어 표기: ExpressRoute 회로, 연결 공급자, 프라이빗 연결, 지정학적 지역, Global Reach, BGP(Border Gateway Protocol), 동적 라우팅, 피어링 위치, 대기 시간, 인증서 해지 목록
 
@@ -2531,6 +2591,7 @@ https://learn.microsoft.com/en-us/azure/storage/common/storage-private-endpoints
 - 스토리지 계정의 프라이빗 엔드포인트는 가상 네트워크의 주소 공간에서 받은 IP 주소를 쓰고, 가상 네트워크의 클라이언트와 스토리지 계정 사이 트래픽은 Microsoft 백본 네트워크의 private link로 다녀 공용 인터넷에 드러나지 않는다 — 첫 문단
 - **프라이빗 엔드포인트를 만들어도 퍼블릭 엔드포인트의 연결이 저절로 막히지는 않는다.** 프라이빗 엔드포인트로만 받으려면 스토리지 방화벽으로 퍼블릭 엔드포인트를 막는다 — 첫 문단 다음 목록과 「Conceptual overview」
 - 가상 네트워크 밖에서 스토리지 주소를 찾으면 퍼블릭 엔드포인트로, 프라이빗 엔드포인트가 있는 가상 네트워크 안에서 찾으면 그 프라이빗 엔드포인트의 IP 주소로 이어진다 — DNS 절
+- 2026-11-30 영문 제품 문서 재확인. 예제의 퍼블릭 경로는 스토리지 방화벽이 해당 클라이언트의 공용 접근을 허용할 때 쓸 수 있다. VM이 계정 이름으로 프라이빗 경로를 쓰려면 DNS가 그 이름을 프라이빗 엔드포인트의 개인 IP 주소로 확인해야 한다 — 「Conceptual overview」·「Connecting to a private endpoint」·「DNS changes for private endpoints」. 엔드포인트 본문·도식·빠른 선택표 및 az072에 반영했다.
 - 한국어 표기: 프라이빗 엔드포인트, 퍼블릭 엔드포인트(이 문서 한국어판에도 그대로), 스토리지 계정, 스토리지 방화벽
 
 쓰인 곳(phase 103 step 7): `azure-virtual-networking.endpoints`, `PrivateEndpointDiagram`
@@ -2637,6 +2698,8 @@ https://learn.microsoft.com/en-us/azure/expressroute/expressroute-circuit-peerin
 - 받은 문서에는 ExpressRoute 트래픽이 암호화된다는 말도, 되지 않는다는 말도 없다. **그래서 암호화 여부를 쓰지 않고 「보안이 높다」는 공용 인터넷을 지나지 않는다는 데서만 쓴다**
 
 쓰인 곳(phase 103 step 9): `azure-virtual-networking.expressroute`(연결 공급자를 푸는 한 줄), `ExpressRouteDiagram`, G37
+
+2026-12-04 확인. 지점 간 이더넷은 사무실이나 데이터 센터를 연결한다. Any-to-any IPVPN에서는 지점과 데이터 센터를 잇는 WAN에 Microsoft 클라우드를 연결해 여러 사업장에서 회로를 공유할 수 있다. [ExpressRoute 연결 모델](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-connectivity-models)
 
 ## (phase 103) Azure Resource Manager — Lock your Azure resources (한 줄 풀이만)
 https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
@@ -2965,6 +3028,16 @@ https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-faq
 
 쓰인 곳(phase 103 step 12): `azure-network-protection.ddos-protection`, `DdosProtectionDiagram`, D62, G39
 
+## (페이지 개선) 네트워크 보호의 연결과 평가 순서
+
+확인한 날 2026-11-30. 현재 영문 Microsoft Learn과 기존 phase 103 설명을 대조했다.
+
+- NSG는 서브넷이나 네트워크 인터페이스에 연결한다. 한 VM에 두 NSG가 적용되면 인바운드는 서브넷부터, 아웃바운드는 네트워크 인터페이스부터 평가한다. 먼저 만난 NSG가 거부하면 다음 평가를 하지 않는다. 각 NSG 안에서는 번호가 작은 규칙부터 보고 처음 일치한 규칙에서 평가를 끝낸다. 우선순위 65000의 기본 허용은 원본과 대상이 모두 `VirtualNetwork` 서비스 태그에 해당할 때 적용한다. [NSG 트래픽 필터링](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-group-how-it-works) [NSG 기본 규칙](https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview#default-security-rules)
+- Azure Firewall에서 여러 가상 네트워크의 트래픽을 검사하려면 검사할 경로가 방화벽을 지나야 한다. 피어링은 네트워크를 잇는 연결이다. 규칙은 들어오는 주소를 바꾸는 DNAT 규칙, 네트워크 규칙, 애플리케이션 규칙 순서로 평가한다. 규칙에 일치하면 평가를 끝낸다. 2026-12-04 추가 확인. 애플리케이션 규칙에도 일치하지 않으면 Azure 플랫폼용 도메인 이름의 기본 인프라 허용 규칙을 적용한 뒤 최종 거부를 결정한다. Basic의 규모는 고정이며 Standard와 Premium의 자동 확장에는 처리량 상한이 있다. [Firewall FAQ](https://learn.microsoft.com/en-us/azure/firewall/firewall-faq) [규칙 평가](https://learn.microsoft.com/en-us/azure/firewall/rule-processing) [제품 개요](https://learn.microsoft.com/en-us/azure/firewall/overview) [SKU별 기능](https://learn.microsoft.com/en-us/azure/firewall/features-by-sku)
+- DDoS Protection은 지원되는 공용 IP 주소로 몰리는 네트워크 공격을 완화한다. VM의 공용 IP 주소는 네트워크 인터페이스에 연결하는 별도 리소스다. 무료 인프라 보호와 유료 IP·네트워크 보호 계층을 구분한다. 수동 IP 허용·차단 목록은 지원하지 않으며 웹 앱 계층 보호에는 WAF를 추가한다. [공용 IP 주소](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses) [공격 유형](https://learn.microsoft.com/en-us/azure/ddos-protection/types-of-attacks) [보호 계층](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-protection-sku-comparison) [DDoS FAQ](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-faq)
+- DDoS 공격 탐지 기준은 기본적으로 자동 조정된다. 2026-11-18 갱신 문서는 지원되는 공용 IP에 사용자 지정 정책을 연결해 들어오는 트래픽의 탐지 기준을 정할 수 있다고 설명한다. 단일 VM은 공격 완화가 시작되기 전에 서비스가 중단될 수 있다. [사용자 지정 정책](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-custom-policy-overview) [단일 VM 지원](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-faq#is-a-single-vm-deployment-behind-public-ip-supported)
+- AZ-900의 2026-07-20 기준 학습 가이드는 가상 네트워킹과 심층 방어를 명시한다. 세 제품과 규칙 세부는 이 과목의 보충 학습으로 다룬다. [AZ-900 영문 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)
+
 ## (phase 103) Azure networking — DDoS protection for Azure networks
 https://learn.microsoft.com/en-us/azure/networking/design-guide/ddos
 
@@ -3238,7 +3311,7 @@ https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
 - 장애 조치 전에는 보조 지역을 읽거나 쓸 수 없고, 장애 조치 중에는 데이터에 닿을 수 없으며, 끝나면 보조 지역이 주 지역이 되어 읽고 쓴다 — 같은 곳·「Read access to data in the secondary region」
 - 보조 지역은 쓰기가 보통 주 지역보다 뒤처져 있어 재해 때 일부 데이터를 잃을 수 있다 — 「Plan for data loss」
 - 장애 표(무엇이 남는가): 노드 하나가 멈추면 네 옵션 모두 남는다. 데이터 센터 전체가 멈추면 LRS는 안 되고 ZRS·GZRS는 그대로이며 GRS는 **장애 조치를 거치면** 된다. 주 지역 전체가 멈추면 GRS·GZRS만 되고 장애 조치가 필요하다 — 「Durability and availability by outage scenario」. **「LRS·ZRS·GRS 모두」처럼 묶어 쓸 때 이 표를 따른다**
-- 서비스마다의 지원: Blob·Queue·Table은 여섯 옵션 모두. **Azure Files는 LRS·ZRS·GRS·GZRS이고 RA-GRS·RA-GZRS를 지원하지 않는다.** 관리 디스크는 LRS·ZRS다 — 「Supported Azure Storage services」. **표준 범용 v2 칸의 「여섯 옵션」은 계정 기준으로 맞지만, Files까지 여섯이라고 쓰지 않는다**
+- 서비스마다의 지원: Blob·Queue·Table은 여섯 옵션 모두. **Azure 파일 공유는 LRS·ZRS·GRS·GZRS를 지원한다. 종량제 RA-GRS·RA-GZRS 계정에도 파일 공유를 둘 수 있으며, 보조 지역 읽기는 지원하지 않고 각각 GRS·GZRS로 과금된다.** 관리 디스크는 LRS·ZRS다 — 「Supported Azure Storage services」. **표준 범용 v2 칸의 「여섯 옵션」은 계정 기준으로 맞지만, Files까지 여섯이라고 쓰지 않는다**
 - 계정 유형 표: 표준 범용 v2는 여섯, 프리미엄 블록 Blob과 파일 공유(이 문서 이름은 SSD file shares)는 LRS·ZRS, 프리미엄 페이지 Blob은 LRS — 「Supported storage account types」. 지역에 따라 못 쓰는 옵션이 있다
 - 보관 계층은 LRS·GRS·RA-GRS에서만 된다 — 같은 절. 위 「Access tiers」 항목과 같다
 - GZRS는 지역이 가용성 영역을 지원하고 지역 쌍이 있어야 쓸 수 있다 — 「Geo-zone-redundant storage」
@@ -3327,7 +3400,16 @@ https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create
 - **계정 유형 넷**: **표준 범용 v2**, **프리미엄 블록 Blob**, **프리미엄 파일 공유**, **프리미엄 페이지 Blob** — 계정 개요·Learn 단원 2 한국어판. 「SSD file shares」는 중복성 문서만의 이름이라 쓰지 않는다
 - **낱말**: 스토리지, 스토리지 계정, 네임스페이스(guide의 잠정 「이름공간」 대신 — 계정 개요·Blob 소개 한국어판. 처음 쓸 때 뜻을 푼다), 엔드포인트, 컨테이너, 블록 Blob, 페이지 Blob, 탑재, 온-프레미스, 주 지역, 보조 지역, 지역 쌍, 가용성 영역, 장애 조치(failover), 복제, 동기, 비동기, 트랜잭션, 대기 시간, 조기 삭제, 비정형 데이터, NoSQL, SMB(서버 메시지 블록), NFS(네트워크 파일 시스템)
 
-**쓰지 않는 이름**: 스마트 계층, Data Lake Storage Gen2, 옛 계정 유형(범용 v1, 레거시 Blob Storage), 비관리 디스크, 추가 Blob(표 밖에서 풀 일이 없다), Azure Elastic SAN, Azure NetApp Files, 수명 주기 관리, 일시 삭제.
+**쓰지 않는 이름**: Data Lake Storage Gen2, 옛 계정 유형(범용 v1, 레거시 Blob Storage), 비관리 디스크, 추가 Blob(표 밖에서 풀 일이 없다), Azure Elastic SAN, Azure NetApp Files, 수명 주기 관리, 일시 삭제.
+
+## 스토리지 선택 기준 재확인 — `azure-storage`
+
+확인한 날 2026-11-30. AZ-900 학습 가이드의 2026-07-20 적용 범위에서 서비스 비교, 계층, 중복성, 계정 옵션을 확인했다. [AZ-900 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900#describe-azure-storage-services)
+
+- Blob은 객체를 컨테이너에 저장하며 HTTP(S) 접근에는 네트워크와 권한 설정이 적용된다. 회사 C의 계정 예시는 표준 범용 v2의 Blob·클래식 파일 공유·큐·테이블이다. 관리 디스크는 VM에 붙이는 블록 볼륨으로, 사용자가 별도 계정을 만들 필요 없다. [Blob 개요](https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-introduction) [계정 개요](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview) [관리 디스크](https://learn.microsoft.com/en-us/azure/virtual-machines/managed-disks-overview)
+- 쿨 30일·콜드 90일의 조기 삭제 요금 조건은 표준 범용 v2 기준이다. 보관은 180일이며 읽기 전에 온라인으로 되돌린다. 영역 중복을 쓰는 지원 지역의 표준 범용 v2는 기본값으로 스마트 계층을 지정해 블록 Blob을 핫·쿨·콜드 사이에서 자동으로 옮길 수 있다. 이 때문에 az090 해설과 계층 도식의 기본값 설명을 함께 갱신했다. Turbo 미리 보기는 기본 비교에서 제외했다. [Blob 액세스 계층](https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-overview) [스마트 계층](https://learn.microsoft.com/en-us/azure/storage/blobs/access-tiers-smart) [리하이드레이션](https://learn.microsoft.com/en-us/azure/storage/blobs/archive-rehydrate-overview)
+- ZRS와 GZRS는 주 지역의 가용성 영역 셋 이상에 분산하며, 도식은 영역 셋을 쓰는 예다. 주 지역에서 보조 지역으로의 복제는 비동기다. 장애 조치 전 앱의 읽기 요청은 RA 옵션에서 가능하며 RA 계정의 Azure 파일 공유는 보조 지역에서 읽지 못한다. 보관 계층은 LRS·GRS·RA-GRS를 지원한다. 계정 개요의 프리미엄 페이지 Blob ZRS 표기는 계정 생성 SKU 표, 중복성 지원표 및 중복성 전환표와 상충한다. 생성 가능한 SKU와 두 지원표가 일치하는 LRS를 유지했다. [계정 개요](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview#types-of-storage-accounts) [계정 생성](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create#storage-account-type-parameters) [중복성](https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy#supported-storage-account-types) [중복성 전환](https://learn.microsoft.com/en-us/azure/storage/common/redundancy-migration)
+- 사무실 PC와 Azure VM이 같은 클래식 파일 공유를 탑재한다. 독립 파일 공유는 NFS만 지원한다. 계정 내 프리미엄 파일 공유 설명과 az100은 일반 공급되는 SSD 방식에 해당한다. HDD의 NFS는 별도 FileStorage 설정의 미리 보기이며 표준 범용 v2에는 해당하지 않는다. [Azure Files 관리 모델](https://learn.microsoft.com/en-us/azure/storage/files/files-management-concepts) [클래식 파일 공유 만들기](https://learn.microsoft.com/en-us/azure/storage/files/create-classic-file-share#nfs-on-hdd-preview)
 
 ## (phase 104) Learn 「Describe Azure storage services」 — 6 Identify Azure data migration options
 https://learn.microsoft.com/en-us/training/modules/describe-azure-storage-services/6-identify-azure-data-migration-options
@@ -3472,6 +3554,11 @@ https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview
 다시 확인한 날 2026-11-04. 영문 사본을 다시 받았다. (phase 107)
 - Azure Migrate는 Azure로 이전할 대상을 평가하고 이전을 계획·실행하게 돕는다. Azure 밖의 서버를 그 위치에 두고 연결해 관리하는 Arc와 견주는 한 줄에 쓴다 — 「첫 문단」, 「Benefits of Azure Migrate」 (phase 107)
 쓰인 곳(phase 107 step 7): `azure-management-tools.azure-arc`(Azure Migrate를 푸는 한 줄 — 옮길 수 있는지 평가하고 이전을 계획하고 실행하게 돕는다, Arc는 옮기지 않는다는 차이), az172·az173 해설
+
+다시 확인한 날 2026-11-29. 영문 제품 문서는 2026-11-24 갱신본에서 Azure Catalyst(이전 이름 Azure Migrate)로 안내한다. [영문 제품 개요](https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview?view=migrate)
+
+- AZ-900 영문 학습 가이드의 2026-07-20 기준 범위는 Azure Migrate를 사용한다. 2026-11-29에 확인한 한국어 제품 개요도 Azure Migrate로 표기한다. 이 주제에서는 학습 가이드의 이름을 유지하고 본문에 Azure Catalyst를 함께 적는다. [AZ-900 영문 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900) · [한국어 제품 개요](https://learn.microsoft.com/ko-kr/azure/migrate/migrate-services-overview?view=migrate)
+- 제품 개요는 이전 계획이 포함된 일반 절차를 결정·계획·실행으로 설명한다. 이 페이지의 도식은 회사 E가 평가 결과를 보고 이전을 시작하는 작업 순서에 초점을 맞춘다. Data Box는 오프라인 데이터 이동에 쓰는 통합 도구로 계속 안내된다.
 
 ## (phase 104) Azure Data Box — What is Azure Data Box?
 https://learn.microsoft.com/en-us/azure/databox/data-box-overview
@@ -3761,6 +3848,10 @@ https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authenti
 
 쓰인 곳(phase 105 step 3): `azure-identity.passwordless`, `SignInMethodsTable`
 
+2026-11-29 영문 제품 문서 재확인.
+
+- 디바이스의 생체 신호나 PIN으로 여는 FIDO2 패스키는 암호 없이 다단계 인증 요구를 충족할 수 있다. 비즈니스용 Windows Hello와 FIDO2 패스키는 피싱에 강한 방법이다. Learn 단원의 보안·편의 그림은 거기서 비교한 조합의 예로 읽는다. MFA는 서로 다른 요소 수, 암호 없는 인증은 암호 사용 여부를 기준으로 설명한다. `azure-identity.multifactor-authentication`, `azure-identity.passwordless`, 로그인 비교표와 az111·az116 해설에 반영했다. [패스키(FIDO2), 수정 2026-11-17](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passkeys-fido2) · [인증 개요, 수정 2026-11-17](https://learn.microsoft.com/en-us/entra/identity/authentication/overview-authentication)
+
 ## (phase 105) Learn 「Describe Azure identity, access, and security」 — 4 Describe Azure external identities
 https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-access-security/4-external-identities
 
@@ -3809,6 +3900,11 @@ https://learn.microsoft.com/en-us/training/modules/describe-azure-identity-acces
 https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
 
 확인한 날 2026-11-01. 「Last updated on」 2026-04-27(규정 준수 정책 2026-03-24, Intune 준수 설정 2026-09-17). 사본: `docs-entra-conditional-access.md`, `docs-entra-conditional-compliant.md`, `docs-intune-device-compliance-windows.md`와 `ko-` 판.
+
+2026-11-29 영문 제품 문서 재확인.
+
+- 첫 인증 요소를 확인한 뒤 정책을 적용한다. 접근 허용 조건으로 MFA를 요구할 수 있다. 이전 인증 방법이 정책 요건을 충족하면 같은 인증을 다시 요구하지 않는 예가 있다. [조건부 액세스 개요, 수정 2026-04-27](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview) · [인증 강도 적용 방식, 수정 2025-10-24](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strength-how-it-works)
+- 2026-06-30부터 승인된 클라이언트 앱 제어를 쓰는 정책은 새로 만들거나 편집할 수 없다. 활성 기존 정책은 계속 적용된다. 새 조건부 액세스 정책의 메일 앱 예에는 앱 보호 정책 요구를 쓴다. [승인된 클라이언트 앱 제어 이전 안내, 수정 2026-05-30](https://learn.microsoft.com/en-us/entra/identity/conditional-access/migrate-approved-client-app)
 
 - 정책은 만약-그러면 문장이다 — 어떤 사용자가 어떤 리소스에 닿으려면 어떤 행동을 마쳐야 한다 — 「Overview」
 - **첫째 인증을 마친 뒤에** 적용된다. 그래서 서비스 거부 공격을 막는 맨 앞의 방어로 쓰는 도구가 아니다 — 같은 절 Important
@@ -3922,6 +4018,8 @@ https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignmen
 - 한국어 표기: Access control (IAM) → 액세스 제어(IAM), Add role assignment → 역할 할당 추가, custom role → 사용자 지정 역할, group → 그룹
 
 쓰인 곳(phase 105 step 6): `azure-security-model.rbac`, D81, D84, az121 해설
+
+2026-12-04 확인. 빠른 복습표의 예는 사용자에게 기여자 역할을 주고 VM 한 대를 범위로 지정한다. [Azure RBAC 역할 할당](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments)
 
 ## (phase 105) Azure RBAC — 역할의 작업과 데이터 작업, 거부 할당
 https://learn.microsoft.com/en-us/azure/role-based-access-control/role-definitions
@@ -4062,6 +4160,16 @@ https://learn.microsoft.com/en-us/azure/sentinel/overview
 
 쓰인 곳(phase 105 step 8): `azure-security-model.sentinel`, `SentinelFlowDiagram`, `SecurityToolsTable`, `az130`, D85, G55
 
+### 접근 제어와 보안 도구 — 관계와 적용 조건 재확인
+
+확인한 날 2026-11-29. Microsoft Learn 영문 제품 문서와 AZ-900 학습 가이드를 대조했다.
+
+- 제로 트러스트는 사용자와 기기, 위치, 위험 등 요청의 신호를 함께 보고 접근을 결정한다. [제로 트러스트 원칙](https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview)
+- Defender for Cloud는 자동 평가가 가능한 규정 준수 항목을 계속 점검한다. 직접 평가하는 항목은 담당자가 결과와 근거를 남긴다. [규정 준수 표준](https://learn.microsoft.com/en-us/azure/defender-for-cloud/concept-regulatory-compliance-standards) · [규정 준수 대시보드](https://learn.microsoft.com/en-us/azure/defender-for-cloud/regulatory-compliance-dashboard)
+- Key Vault 요청은 Microsoft Entra ID로 인증한다. 보관소의 데이터 접근을 Azure RBAC로 관리하도록 설정한 경우 읽기 등 데이터 작업을 역할로 허용한다. 데이터 접근 정책도 별도 모델로 제공된다. [Key Vault 개요](https://learn.microsoft.com/en-us/azure/key-vault/general/overview) · [Key Vault의 Azure RBAC](https://learn.microsoft.com/en-us/azure/key-vault/general/rbac-guide)
+- Defender for Cloud 커넥터를 구성하면 Defender for Cloud의 보안 경고가 Sentinel에 수집된다. Sentinel에서 다른 원본의 기록과 함께 조사하고 대응할 수 있다. [Defender for Cloud 경고 수집](https://learn.microsoft.com/en-us/azure/sentinel/connect-defender-for-cloud)
+- 2026-07-20 기준 AZ-900 측정 항목에는 Azure RBAC, 제로 트러스트, 심층 방어 및 Defender for Cloud의 목적이 명시되어 있다. Key Vault와 Sentinel은 기존 학습 자료에서 보충 개념으로 다룬다. [AZ-900 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)
+
 ## (phase 105) 낱말을 푸는 근거 — TLS와 인증서
 https://learn.microsoft.com/en-us/azure/app-service/overview-tls
 
@@ -4185,6 +4293,8 @@ https://azure.microsoft.com/en-us/pricing/details/bandwidth/
 - 한국어 표기: 이 쪽의 한국어판은 받지 않았다. 대역폭·청구 영역은 Learn 단원 2의 한국어판 표기를 따른다
 
 쓰인 곳(phase 106): `azure-cost-factors.data-transfer-costs`, `DataTransferCostsDiagram`, D90, D91, D97
+
+2026-12-04 확인. 인터넷 송신은 월간 무료 제공량을 넘긴 양에 요금이 붙는다. az133·az134에 무료 제공량을 다 쓴 조건을 넣고, 방향별 도식과 본문에도 무료 구간을 반영했다. [대역폭 가격](https://azure.microsoft.com/en-us/pricing/details/bandwidth/)
 
 ## (phase 106) Azure 가격 — VPN Gateway pricing, ExpressRoute pricing, Virtual Network pricing
 https://azure.microsoft.com/en-us/pricing/details/vpn-gateway/
@@ -5633,7 +5743,7 @@ https://learn.microsoft.com/en-us/azure/advisor/advisor-cost-recommendations
 
 - Advisor는 가상 머신·가상 머신 확장 집합의 사용률이 낮은 것을 찾아, 끄거나(종료) 더 작은 크기로 바꾸라(크기 조정)고 권한다 — 제목과 첫 절
 - 두 권장 작업에 대해 줄어들 것으로 어림한 비용을 보여 준다 — 같은 절. **이것은 이미 있는 리소스에서 아낄 금액의 어림이지, 새로 만들 솔루션의 비용을 미리 어림하는 일(가격 계산기)이 아니다**(D123)
-- 예약 인스턴스·절약 플랜 구매를 반영하지 않으므로 보이는 절감액이 실제보다 클 수 있다 — 같은 절. **쓰지 않는다**(학습 가이드 밖)
+- 예약 인스턴스·저축 플랜 구매를 반영하지 않으므로 보이는 절감액이 실제보다 클 수 있다 — 같은 절. **쓰지 않는다**(학습 가이드 밖)
 - **쓰지 않는 것**: 기계 학습으로 판단한다는 설명, CPU 사용률 기준 값, 판단에 쓰는 기간
 
 쓰인 곳: `azure-monitoring.azure-advisor`의 비용 범주 예(사용률이 낮은 VM을 끄거나 줄이라고 권한다), `AdvisorRecommendationDiagram`, `az180`, `az181`, D123, G69
@@ -5974,3 +6084,69 @@ https://learn.microsoft.com/en-us/entra/identity/monitoring-health/howto-integra
 - 리소스·구독·리소스 그룹·VM·웹 앱·지역·Azure 포털·CPU 사용률·작업 그룹은 이 주제의 앞 개념(1·2)이 이미 풀었다(2026-11-06 확인). 대시보드는 「Advisor 대시보드」로만 풀렸다. 쿼리·온-프레미스·다중 클라우드·Azure Arc·SDK·키 자격 증명 모음·데이터베이스는 이 주제에서 아직 풀리지 않았다 — 처음 쓰는 개념에서 푼다.
 
 쓰인 곳(step 4): `azure-monitoring.azure-monitor`, `azure-monitoring.activity-log`의 `name`과 본문 표기, `MonitorDataDiagram`·`ActivityLogDiagram`의 라벨. 쓰인 곳(step 5): `azure-monitoring.log-analytics`, `azure-monitoring.monitor-alerts`, `azure-monitoring.application-insights`의 `name`과 본문 표기, `AlertRuleDiagram`·`AppInsightsDiagram`·`MonitorFeaturesTable`의 라벨
+
+## (페이지 개선) 리소스 계층의 청구 경계와 적용 범위
+
+확인한 날 2026-11-30. 영문 Microsoft Learn에서 아래 항목을 대조했다.
+
+- [Describe Azure management infrastructure](https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/6-describe-azure-management-infrastructure)의 구독은 비용과 액세스를 나누는 단위다. 단원의 구독별 청구서 설명은 계약에 따라 달라진다. [View and download your Azure invoice](https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/download-azure-invoice)에서 기존 종량제 청구 계정(MOSP)은 Azure 서비스 요금을 구독별로 청구하는 것을 확인했다. [Get started with your Microsoft Customer Agreement billing account](https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/mca-overview)의 Microsoft 고객 계약은 청구 프로필별로 청구서가 나오며, 같은 프로필에는 여러 구독의 비용이 포함될 수 있다. `subscription-boundaries` 본문·예시, 구독 경계 도식과 az052에 계약 조건을 반영했다.
+- [Azure Resource Manager 개요](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview)의 관리 범위와 리소스 그룹 항목을 확인했다. 다른 리소스 그룹의 웹앱과 데이터베이스가 연결될 수 있으며, 태그 자체는 상위 범위에서 자동으로 내려오지 않는다. [Microsoft Entra 테넌트에 구독 연결](https://learn.microsoft.com/en-us/entra/fundamentals/how-subscriptions-associated-directory)은 구독 하나가 테넌트 하나를 신뢰하는 관계를 설명한다. [구독 간 리소스 이동](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription)은 원본 구독의 같은 리소스 그룹에 의존 리소스를 모아 함께 옮기는 조건을 명시한다.
+- [관리 그룹](https://learn.microsoft.com/en-us/azure/governance/management-groups/overview), [Azure RBAC 범위](https://learn.microsoft.com/en-us/azure/role-based-access-control/scope-overview), [Azure Policy 개요](https://learn.microsoft.com/en-us/azure/governance/policy/overview)를 대조했다. 범위는 정책과 역할 할당이 미치는 위치를 정한다. 허용 지역을 제한하는 정책과 팀에 VM 관리 권한을 주는 역할 할당은 같은 계층에서 서로 다른 조건을 다룬다. [AZ-900 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)의 2026-07-20 시험 범위에서 리소스·리소스 그룹·구독·관리 그룹과 그 계층을 확인했다.
+
+## (통합 검증) Purview, 인터넷 인입, 확장 집합, 중복성, 복합 SLA
+
+확인한 날 2026-11-30. 영문 Microsoft Learn에서 아래 항목을 대조했다.
+
+- 신규 Purview 데이터 거버넌스 계정 생성은 종료됐다. 기존 Data Map과 Unified Catalog 등은 2027-11-12까지 유지보수되며, Microsoft는 신규 데이터 거버넌스에 Microsoft Fabric의 OneLake 카탈로그를 안내한다. Purview 데이터 보안과 규정 준수 기능은 계속 제공되고 Purview의 목적은 현행 AZ-900 학습 범위에 있다. `azure-governance.purview`와 도구 선택표, Data Map 도식, az153에 반영했다. [Data Map 개요](https://learn.microsoft.com/en-us/purview/data-map) [2026-11-12 공지](https://learn.microsoft.com/en-us/partner-center/announcements/2026-november#update-on-the-microsoft-data-governance-strategy) [AZ-900 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)
+- 인터넷 사용자에게 웹사이트를 공개할 때는 공용 진입점이 필요하다. Front Door Premium이 Private Link로 내부 Load Balancer에 연결되어 공용 IP가 없는 VM으로 웹 요청을 전달할 수 있다. 본문과 az069에 이 경로를 VM의 개인 IP 주소로 직접 접속하는 경우와 구분했다. [인터넷 인입 설계](https://learn.microsoft.com/en-us/azure/networking/design-guide/internet-ingress#pattern-4-front-door-with-locked-down-private-origins)
+- 확장 집합은 여러 VM을 함께 관리한다. Uniform은 같은 VM 구성을 배포하며, Flexible은 지원 조건에 따라 여러 VM 유형을 섞을 수 있다. VM 수는 수동으로 바꿀 수 있고, 자동으로 바꾸려면 추가할 VM 구성과 일정이나 메트릭 조건 등 자동 크기 조정을 설정한다. 가용성 집합은 VM을 장애·업데이트 도메인으로 나눠 동시 중단을 줄인다. [확장 집합 오케스트레이션 모드](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes) [확장 집합 자동 크기 조정](https://learn.microsoft.com/en-us/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-autoscale-overview) [가용성 집합](https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overview)
+- 계정에서 고를 수 있는 중복성과 서비스별 지원 범위가 다르다. 종량제 RA-GRS·RA-GZRS 계정에 둔 Azure 파일 공유는 보조 지역에서 읽지 못하며 각각 GRS·GZRS 요금이 적용된다. [서비스별 중복성 지원](https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy#summary-of-redundancy-options)
+- 필수 서비스의 장애를 독립으로 놓는 곱셈은 계산 예시다. 실제 운영 목표를 정할 때는 서비스별 SLA가 적용되는 조건, 중단을 세는 기준, 여러 서비스에 함께 영향을 주는 장애를 살핀다. [SLA 읽는 법](https://learn.microsoft.com/en-us/azure/reliability/concept-service-level-agreements)
+
+## (통합 검증) 지역 장애 전환, 앱 호스팅, 프라이빗 클라우드
+
+확인한 날 2026-12-04.
+
+- 다른 지역에서 앱을 이어 가려면 필수 구성 요소와 데이터가 준비돼 있어야 하며, 장애 때 정상 지역으로 요청을 돌려야 한다. 복합 SLA 본문의 중복 배포 예시에 반영했다. [중복 설계](https://learn.microsoft.com/en-us/azure/well-architected/reliability/redundancy)
+- az066은 예약 WebJobs를 지원하는 환경과 Always On 설정을 명시했다. az067은 Function이 HTTP 요청에도 응답한다는 점을 반영하고 웹사이트 전체의 관리형 호스팅이 필요한 상황으로 선택을 구분했다. Functions의 실행 제한과 확장 방식은 플랜별로 다르다. Flex Consumption은 이벤트를 기준으로 확장하며 전용 플랜에서는 수동 조정이나 Autoscale을 쓴다. 호스팅 비교표와 서버리스 본문에는 이벤트에 반응해 실행하는 용도를 적었다. [예약 WebJobs](https://learn.microsoft.com/en-us/azure/app-service/quickstart-webjobs) [Functions 호스팅](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)
+- 프라이빗 클라우드는 인터넷이나 사설 네트워크로 한 조직에 서비스를 제공할 수 있다. [Azure 클라우드 용어집](https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary#what-is-a-private-cloud)
+
+- VNet 피어링만으로는 연결이 다른 피어링까지 이어지지 않는다. 허브에 중계 장치를 두고 사용자 정의 경로와 전달을 구성하면 직접 피어링 없이도 통신할 수 있다. 본문과 az071에 반영했다. [VNet 서비스 체이닝](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-network-peering-overview#service-chaining)
+
+## (통합 재검증) 클라우드 컴퓨팅의 정의와 관리되는 도메인의 첫 로그인
+
+확인한 날 2026-12-01.
+
+- 클라우드 컴퓨팅은 인터넷으로 VM·저장소·네트워크 같은 컴퓨팅 서비스를 이용하는 방식이다. 웹사이트 운영은 그 용례로 본문에 둔다. [클라우드 컴퓨팅 정의](https://learn.microsoft.com/en-us/training/modules/describe-cloud-compute/3-what-cloud-compute)
+- Entra ID에서 Domain Services 관리 도메인으로 계정, 그룹 정보와 Kerberos·NTLM 호환 암호 해시가 단방향으로 동기화된다. 클라우드 전용 사용자는 관리 도메인을 켠 뒤 암호를 변경해야 필요한 해시가 생성된다. 하이브리드 사용자는 Entra Connect에서 호환 해시 동기화가 필요하다. 계정과 해시가 도착한 뒤 관리 도메인으로 인증할 수 있다. [Microsoft Entra Domain Services 동기화](https://learn.microsoft.com/en-us/entra/identity/domain-services/synchronization)
+- Azure Migrate의 현재 제품명은 Azure Catalyst다. 현행 AZ-900 가이드는 Azure Migrate를 사용한다. 본문 첫 요약, 선택표 두 개, 도식과 az104에 두 이름의 관계를 표시했다. [Azure Catalyst 제품 개요](https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview) [AZ-900 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)
+- 기존 레거시 GPv1 또는 Blob Storage 계정은 기존 계정을 표준 GPv2로 업그레이드할 수 있다. 프리미엄 페이지 Blob은 생성 안내 표에 `StorageV2`와 `Premium_LRS`로 나오며, 계정 개요와 REST SKU 표는 `StorageV2`의 `Premium_ZRS`도 안내한다. 실제 생성은 대상 지역과 생성 방법의 SKU 지원을 확인한다. [GPv2 업그레이드](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-upgrade) [생성 옵션](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-create) [계정 개요](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-overview) [REST SKU 유형](https://learn.microsoft.com/en-us/rest/api/storagerp/srp_sku_types)
+- NSG 인바운드 기본 규칙 65001에서 `AzureLoadBalancer` 서비스 태그는 상태 프로브를 허용한다. 공용 Load Balancer의 사용자 요청에는 백엔드 NSG의 별도 허용 규칙이 필요하다. [Azure 서비스 태그](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview) [Load Balancer 상태 프로브](https://learn.microsoft.com/en-us/azure/load-balancer/load-balancer-custom-probe-overview)
+- 사내 서버를 Azure Arc에 연결한 뒤 운영 체제의 성능 수치와 이벤트를 수집하도록 설정한다. Azure Monitor Agent는 서버에 연결된 데이터 수집 규칙(DCR)에 따라 정해진 데이터를 수집해 지정한 대상으로 보낸다. 본문, 수집 도식, az185에 반영했다. [Azure Monitor Agent 설치](https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-manage) [Azure Monitor Agent 개요](https://learn.microsoft.com/en-us/azure/azure-monitor/agents/azure-monitor-agent-overview)
+- 사용량 감소에 따른 비용 절감은 종량제 VM 컴퓨팅에 한정해 설명한다. Azure 예약의 미사용 할인 시간은 이월되지 않으며, Azure 저축 플랜에는 시간당 지출 약정이 있다. 남겨 둔 리소스의 요금은 계속 발생할 수 있다. [Azure 예약 할인 적용](https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/reservation-discount-application) [Azure 저축 플랜](https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview)
+- 두 지역에 배치한 앱이 장애 뒤 요청을 처리하려면 데이터를 복제하고, 전환할 지역에 필수 구성 요소를 준비하고, 트래픽을 그 지역으로 전환할 수 있어야 한다. [지역 및 가용성 영역 설계](https://learn.microsoft.com/en-us/azure/well-architected/design-guides/regions-availability-zones#deployment-approach-4-multi-region-deployments)
+- 새 스토리지 계정은 기본적으로 보안 전송이 필요하다. 이 설정이 켜져 있으면 Blob REST 요청은 HTTPS를 사용한다. [Azure Storage 보안 전송](https://learn.microsoft.com/en-us/azure/storage/common/storage-require-secure-transfer)
+
+확인한 날 2026-12-02.
+
+- FIDO2 패스키를 기기 PIN으로 열면 등록된 보안 키의 소유와 PIN을 아는 지식으로 본인을 확인한다. 이 경우 온라인 암호 없이 MFA를 충족한다. ID 복습표와 상세 로그인 표에서 확인 요소와 온라인 암호 입력을 구분했다. [Microsoft Entra ID의 FIDO2 패스키](https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-passkeys-fido2)
+- ExpressRoute에서 Azure VNet은 Azure 프라이빗 피어링으로 연결한다. Microsoft 365의 지원되는 트래픽을 같은 회로로 보내려면 Microsoft의 승인과 Microsoft 피어링 구성이 필요하다. 본문과 도식에 조건을 명시했다. [Microsoft 365용 ExpressRoute](https://learn.microsoft.com/en-us/microsoft-365/enterprise/azure-expressroute?view=o365-worldwide) [Microsoft 피어링 경로 필터](https://learn.microsoft.com/en-us/azure/expressroute/how-to-routefilter-portal)
+- VM처럼 리소스 그룹에 배포하는 항목과 구독·관리 그룹·테넌트에 직접 배포할 수 있는 특정 리소스 유형을 구분했다. [Azure Resource Manager의 리소스 그룹](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/overview#what-is-a-resource-group)
+- Azure RBAC 역할 정의는 관리 작업을 `Actions`, 지원 서비스의 데이터 작업을 `DataActions`로 구분한다. [Azure 역할 정의의 관리·데이터 작업](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-definitions#control-and-data-actions)
+- RA-GRS·RA-GZRS의 보조 지역 읽기는 Blob 등 지원되는 서비스에 적용된다. 종량제 RA 계정에 파일 공유도 만들 수 있다. 파일 공유의 읽기와 과금은 각각 GRS·GZRS와 같다. [서비스별 스토리지 중복성 지원](https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy#summary-of-redundancy-options)
+- Azure File Sync의 클라우드 끝점은 Azure Files의 SMB 파일 공유다. 선택표, 상세표와 도식에 반영했다. [Azure File Sync 배포 계획](https://learn.microsoft.com/en-us/azure/storage/file-sync/file-sync-planning)
+- Cost Management에서 비용 조회와 예산 편집에는 각각 조회 및 관리 권한이 필요하다. 청구 계정의 계약에 따라 비용 공개 설정과 지원되는 범위도 확인한다. 태그는 비용을 분류하며, MCA 청구서는 청구 프로필 단위로 여러 구독을 포함할 수 있다. [Cost Management 범위와 역할](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-work-scopes#roles-used-in-cost-management-on-rbac-scopes) [비용 데이터 접근 권한](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/assign-access-acm-data) [MCA 청구 프로필](https://learn.microsoft.com/en-us/azure/cost-management-billing/understand/mca-overview#billing-profiles)
+- 사용자 액세스 관리자는 리소스 조회와 역할 할당에 더해 관리 잠금을 만들고 지울 수 있다. RBAC 본문·상세표와 관련 문항을 맞췄다. [사용자 액세스 관리자](https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles/privileged#user-access-administrator) [관리 잠금 권한](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources#who-can-create-or-delete-locks)
+- az143의 종량제 사례에서는 비용 조회 권한과 청구 계정의 비용 공개 조건을 명시했다. [비용 데이터 접근 권한](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/assign-access-acm-data)
+- Azure Arc 비교와 관련 해설에서 현행 시험 가이드의 Azure Migrate와 제품 문서의 Azure Catalyst를 함께 표시했다. [Azure Catalyst 제품 개요](https://learn.microsoft.com/en-us/azure/migrate/migrate-services-overview) [AZ-900 학습 가이드](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900)
+- Azure Monitor의 메트릭·로그 검색·활동 로그는 이 주제에서 살피는 대표 경고 유형이다. 스마트 감지와 Prometheus도 경고 유형에 포함된다. [Azure Monitor 경고 유형](https://learn.microsoft.com/en-us/azure/azure-monitor/alerts/alerts-types)
+- 서버리스의 공통점은 공급자가 기반 서버를 운영하는 것이다. 이벤트 실행과 0개까지 축소는 Azure Functions 주문형의 용례로 두었다. Azure Container Apps는 최소 복제본을 1 이상으로 설정해 인스턴스를 유지할 수 있다. [Azure Container Apps 개요](https://learn.microsoft.com/en-us/azure/container-apps/overview) [크기 조정과 최소 복제본](https://learn.microsoft.com/en-us/azure/container-apps/scale-app#scale-definition)
+- 컨테이너는 호스트 운영 체제의 커널을 공유하고 고객이 앱과 이미지를 관리한다. AKS에서 Azure는 제어 평면을 관리하며, 고객은 워크로드와 노드 구성을 관리한다. [AKS의 공동 책임](https://learn.microsoft.com/en-us/azure/aks/support-policies#shared-responsibility)
+- az139에서 옮긴 VM의 사용량이 할인 범위에 들고 이전 뒤에도 약정이 유효하다고 명시했다. 컴퓨팅 저축 플랜의 지역 변경과 약정 만료를 구분했다. [Azure 저축 플랜](https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview)
+
+확인한 날 2026-12-03.
+
+- App Service의 트래픽 기반 자동 확장은 지원되는 Premium v2~v4 플랜에서 기능과 인스턴스 설정을 구성해 사용한다. 일정과 메트릭을 쓰는 Autoscale 규칙과 구분했다. [App Service 자동 확장](https://learn.microsoft.com/en-us/azure/app-service/manage-automatic-scaling)
+- Azure Functions의 서버리스 Flex Consumption은 VNet 통합과 인바운드 프라이빗 엔드포인트를 지원한다. 확장 책임과 네트워크 지원을 플랜별로 확인한다. [Functions 호스팅 및 네트워킹](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale#networking-features)
+- 종량제 RA-GRS·RA-GZRS 계정의 Azure 파일 공유는 각각 GRS·GZRS로 과금되며 보조 지역에서 읽을 수 없다. [Azure Files 중복성](https://learn.microsoft.com/en-us/azure/storage/files/storage-files-planning#redundancy)
+- Azure 미리 보기 기능은 제품별로 등록 또는 승인이 필요할 수 있다. 공개와 비공개 출시 단계의 차이와 각 기능의 이용 조건을 구분했다. [Azure 미리 보기 기능 등록](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/preview-features)

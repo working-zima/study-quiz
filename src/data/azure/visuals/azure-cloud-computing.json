@@ -55,8 +55,63 @@
     }
   },
   "tables": {
+    "cloud-computing-review": {
+      "label": "클라우드 비용과 실행 방식 빠르게 고르기",
+      "columns": [
+        "상황",
+        "판단 단서"
+      ],
+      "columnWidths": [
+        "33%",
+        "67%"
+      ],
+      "sources": [
+        "azure-cloud-computing.capex-opex",
+        "azure-cloud-computing.consumption-based-model",
+        "azure-cloud-computing.pay-as-you-go",
+        "azure-cloud-computing.reservations",
+        "azure-cloud-computing.spot-vm",
+        "azure-cloud-computing.serverless"
+      ],
+      "rows": [
+        {
+          "header": "서버 구입·이용",
+          "cells": [
+            "장비 구입비는 자본 지출(CapEx), 서비스 사용료는 운영 지출(OpEx)이다."
+          ]
+        },
+        {
+          "header": "수요가 바뀔 때",
+          "cells": [
+            "사용량 기반 모델은 쓴 만큼 내는 원리다. 종량제는 기간 약정 없이 이 원리를 적용한다."
+          ]
+        },
+        {
+          "header": "꾸준히 쓸 때",
+          "cells": [
+            "Azure 예약은 1년·3년 약정으로 받는 청구 할인이다. 실행 용량 보장은 별개다."
+          ]
+        },
+        {
+          "header": "중단 후 재실행 가능",
+          "cells": [
+            "Azure 스폿 가상 머신은 남는 용량을 할인받아 쓰며, 용량이 필요해지면 회수될 수 있다."
+          ]
+        },
+        {
+          "header": "파일이 올라올 때만 실행",
+          "cells": [
+            "서버리스에서는 공급자가 서버를 관리한다. Azure Functions의 이 예에서는 이벤트가 코드를 실행하며, 주문형 요금은 실행 횟수·시간·메모리를 기준으로 한다."
+          ]
+        }
+      ]
+    },
     "pricing-models": {
       "label": "종량제·Azure 예약·Azure 스폿 가상 머신 견주기",
+      "shortcut": {
+        "id": "pricing-models-table",
+        "label": "클라우드 가격 모델 비교표로 바로 가기"
+      },
       "columns": [
         "가격 모델",
         "가격과 조건",

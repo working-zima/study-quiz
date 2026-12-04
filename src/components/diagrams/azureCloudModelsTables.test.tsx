@@ -25,9 +25,9 @@ const cloudModels = {
     'azure-cloud-models.multicloud',
   ],
   rows: [
-    { header: '퍼블릭 클라우드', cells: ['클라우드 공급자', '하드웨어를 사지 않고 리소스를 빨리 만들어 쓰고, 쓴 만큼 내고 싶을 때'] },
-    { header: '프라이빗 클라우드', cells: ['그 조직. 데이터 센터는 사업장 안에도 밖에도 둘 수 있다', '리소스와 보안을 직접 통제해야 할 때'] },
-    { header: '하이브리드 클라우드', cells: ['프라이빗 쪽은 조직이, 퍼블릭 쪽은 클라우드 공급자가', '서비스마다 둘 곳을 고르거나, 잠시 늘어난 수요를 퍼블릭 쪽에 맡기고 싶을 때'] },
+    { header: '퍼블릭 클라우드', cells: ['클라우드 공급자', '하드웨어를 사지 않고 리소스를 빨리 만들고, 종량제로 쓰고 싶을 때'] },
+    { header: '프라이빗 클라우드', cells: ['직접 구축 시 그 조직. 데이터 센터는 사업장 안팎에 둘 수 있다', '리소스와 보안을 직접 통제해야 할 때'] },
+    { header: '하이브리드 클라우드', cells: ['직접 구축한 프라이빗은 조직이, 퍼블릭은 공급자가', '서비스마다 둘 곳을 고르거나, 잠시 늘어난 수요를 퍼블릭 쪽에 맡기고 싶을 때'] },
     { header: '다중 클라우드', cells: ['둘 이상의 공급자가 각자 자기 클라우드를', '공급자마다 다른 기능을 쓰거나, 다른 공급자로 옮겨 가는 중일 때'] },
   ],
 }
@@ -86,6 +86,20 @@ describe('네 클라우드 모델 비교표', () => {
 
     const widths = Array.from(screen.getByRole('table').querySelectorAll('colgroup col'), (col) => (col as HTMLElement).style.width)
     expect(widths).toEqual(cloudModels.columnWidths)
+  })
+
+  it.each([2, 4] as const)('공유 본문 h%i에서 빠른 구분 표가 요약과 본문 사이에 나온다', (headingLevel) => {
+    const concept = concepts[0]
+    render(<ConceptList concepts={[concept]} headingLevel={headingLevel} />)
+
+    const figure = screen.getByRole('figure', { name: '클라우드 배포 모델 빠른 구분' })
+    expect(screen.getAllByRole('figure')).toEqual([figure])
+    expect(figure.closest('article')).toHaveAttribute('id', concept.id)
+    expect(figure.previousElementSibling).toContainElement(screen.getByText(concept.summary))
+    expect(figure.nextElementSibling).toContainElement(screen.getByText(concept.paragraphs[0]))
+    expect(within(figure).getAllByRole('rowheader').map((header) => header.textContent)).toEqual(
+      cloudModels.rows.map(({ header }) => header),
+    )
   })
 
   // 네 모델을 다 읽은 자리인 다중 클라우드 개념에 붙는다. 이 개념은 정의형이라 도식이 없다(사용자 결정 2026-10-30).

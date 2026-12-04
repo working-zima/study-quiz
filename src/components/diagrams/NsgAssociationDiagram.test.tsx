@@ -10,7 +10,7 @@ import { NsgAssociationDiagram, nsgAssociationScenarios } from './NsgAssociation
 
 const conceptId = 'azure-network-protection.network-security-groups'
 const labels = { 'nsg-a': 'NSG A', 'vm-1': 'VM 1', 'vm-2': 'VM 2', 'vm-3': 'VM 3', 'nic-3': '네트워크 인터페이스', 'nsg-b': 'NSG B' }
-const connections = { 'link-nic': ['vm-3', 'nic-3'], 'link-nsg-b': ['nic-3', 'nsg-b'] } as const
+const connections = { 'link-nsg-a': ['nsg-a', 'subnet-web'], 'link-nic': ['vm-3', 'nic-3'], 'link-nsg-b': ['nic-3', 'nsg-b'] } as const
 const expected = [
   { id: 'subnet', label: '서브넷에 연결', nodes: ['nsg-a', 'vm-1', 'vm-2'], notes: ['subnet-note'], note: '웹 서브넷의 VM 모두에 적용' },
   { id: 'nic', label: '네트워크 인터페이스에 연결', nodes: ['nsg-b', 'nic-3', 'vm-3'], notes: ['nic-note'], note: 'VM 3에만 적용' },
@@ -67,9 +67,10 @@ function expectLinks() {
     const vertices = points(path.getAttribute('d')!)
     const [from, to] = connections[id]
     expect(onEdge(vertices[0], nodeBox(from)), id).toBe(true)
-    expect(onEdge(vertices[vertices.length - 1], nodeBox(to)), id).toBe(true)
-    // NSG A는 선이 아니라 서브넷 상자 안의 위치로 소속을 보인다.
-    for (const vertex of vertices) expect(onEdge(vertex, nodeBox('nsg-a')), id).toBe(false)
+    const target = to === 'subnet-web' ? groupBox(to) : nodeBox(to)
+    expect(onEdge(vertices[vertices.length - 1], target), id).toBe(true)
+    if (id === 'link-nic') expect(path).not.toHaveAttribute('stroke-dasharray')
+    else expect(path).toHaveAttribute('stroke-dasharray')
     for (let i = 1; i < vertices.length; i++) {
       for (const area of areas) expect(crosses(vertices[i - 1], vertices[i], area), `${id} ↔ ${area.id}`).toBe(false)
     }
@@ -139,8 +140,9 @@ function layoutTests(width: number, height: number) {
     expect(inside(groupBox('subnet-web'), groupBox('vnet'))).toBe(true)
     expect(inside(groupBox('subnet-db'), groupBox('vnet'))).toBe(true)
     expect(overlaps(groupBox('subnet-web'), groupBox('subnet-db'))).toBe(false)
-    for (const node of ['nsg-a', 'vm-1', 'vm-2']) expect(inside(nodeBox(node), groupBox('subnet-web')), node).toBe(true)
-    for (const node of ['vm-3', 'nic-3', 'nsg-b']) expect(inside(nodeBox(node), groupBox('subnet-db')), node).toBe(true)
+    for (const node of ['vm-1', 'vm-2']) expect(inside(nodeBox(node), groupBox('subnet-web')), node).toBe(true)
+    for (const node of ['vm-3', 'nic-3']) expect(inside(nodeBox(node), groupBox('subnet-db')), node).toBe(true)
+    for (const node of ['nsg-a', 'nsg-b']) expect(overlaps(nodeBox(node), groupBox('vnet')), node).toBe(false)
     for (const rect of diagram().querySelectorAll('[data-group]')) {
       expect(rect.closest('[opacity]')).toBeNull()
       const label = diagram().querySelector(`[data-group-label="${rect.getAttribute('data-group')}"]`)!
@@ -187,7 +189,7 @@ describe('NsgAssociationDiagram', () => {
     expect(diagram().parentElement).toHaveClass('-mx-4', 'w-full', 'max-w-[380px]', 'max-sm:w-[calc(100%+2rem)]', 'sm:mx-0')
     expect(diagram().parentElement).not.toHaveClass('mx-auto')
   })
-  layoutTests(280, 272)
+  layoutTests(280, 316)
   it.each([2, 4] as const)('공유 본문 h%i에서 개념 본문 바로 뒤에 도식을 붙인다', (headingLevel) => {
     const concept = topics.find(({ id }) => id === 'azure-network-protection')!.concepts.find(({ id }) => id === conceptId)!
     render(<ConceptList concepts={[concept]} headingLevel={headingLevel} />)
@@ -220,7 +222,7 @@ describe('NsgAssociationDiagram', () => {
     }
     beforeEach(() => { mediaMock(true) })
     afterEach(() => { vi.unstubAllGlobals() })
-    layoutTests(440, 188)
+    layoutTests(440, 200)
     it('가로형은 w-full 래퍼와 SVG 하나뿐이다', () => {
       render(<NsgAssociationDiagram />)
       expect(screen.getAllByRole('img')).toHaveLength(1)
@@ -233,7 +235,7 @@ describe('NsgAssociationDiagram', () => {
       const before = { nodes: ids('[data-node]', 'data-node'), groups: ids('[data-group]', 'data-group'), links: ids('[data-link]', 'data-link'), caption: container.querySelector('figcaption')!.textContent }
       for (const wide of [true, false]) {
         act(() => change(wide))
-        expect(diagram()).toHaveAttribute('viewBox', wide ? '0 0 440 188' : '0 0 280 272')
+        expect(diagram()).toHaveAttribute('viewBox', wide ? '0 0 440 200' : '0 0 280 316')
         expect(ids('[data-node]', 'data-node')).toEqual(before.nodes)
         expect(ids('[data-group]', 'data-group')).toEqual(before.groups)
         expect(ids('[data-link]', 'data-link')).toEqual(before.links)

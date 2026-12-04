@@ -22,7 +22,7 @@ const infrastructureRoles = {
     `${topicId}.resource-manager`, `${topicId}.infrastructure-as-code`, `${topicId}.arm-templates`, `${topicId}.bicep`,
   ],
   rows: [
-    { header: 'Azure Resource Manager (ARM)', cells: ['Azure 리소스를 만들거나 바꾸는 요청을 처리하는 서비스'] },
+    { header: 'Azure Resource Manager (ARM)', cells: ['Azure 리소스를 만들고 바꾸고 지우는 요청을 처리한다'] },
     { header: '코드형 인프라 (IaC)', cells: ['서버나 네트워크의 구성을 코드로 적어 배포하는 방식'] },
     { header: 'ARM 템플릿', cells: ['만들 리소스와 설정을 적어 ARM에 넘기는 JSON 파일'] },
     { header: 'Bicep', cells: ['리소스와 설정을 적는 언어. 배포할 때 ARM 템플릿으로 바뀌어 ARM에 넘어간다'] },

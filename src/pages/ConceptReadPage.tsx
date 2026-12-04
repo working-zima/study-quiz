@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ConceptList } from '../components/ConceptList'
 import { useProgress } from '../hooks/useProgress'
 import { useSubject } from '../hooks/useSubject'
-import { adjacentTopics } from '../lib/navigation'
+import { adjacentTopics, followReadLink, tableShortcutButtonId, tableShortcutListId } from '../lib/navigation'
 import type { Question, Topic } from '../types/content'
 
 interface ConceptReadPageProps {
@@ -26,7 +26,7 @@ const nextIcon = (
 
 const primaryButtonClass = 'inline-flex min-h-[44px] items-center rounded-md bg-neutral-100 px-4 py-2 text-neutral-900 transition-colors hover:bg-white'
 
-const ghostLinkClass = 'inline-flex min-h-[44px] items-center rounded-md px-4 py-2 text-neutral-400 transition-colors hover:text-neutral-100'
+const ghostLinkClass = 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 py-2 text-neutral-400 transition-colors hover:text-neutral-100 sm:px-4'
 
 // 감싼 줄의 -ml-4가 px-4를 상쇄해 첫 링크 글이 제목과 같은 세로선에 선다(UI_GUIDE 「돌아가기」와 같은 셈).
 const shortcutLinkClass = 'inline-flex min-h-[44px] items-center rounded-md px-4 py-2 text-sm text-neutral-400 transition-colors hover:text-neutral-100'
@@ -41,7 +41,9 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
   const topics = providedTopics ?? subject.topics
   const questions = providedQuestions ?? subject.questions
   const { topicId } = useParams()
-  const { hash, key } = useLocation()
+  const { hash, key, state } = useLocation()
+  const navigate = useNavigate()
+  const fromMobileShortcutList = hash === `#${tableShortcutListId}` && state?.readOrigin?.focusId === tableShortcutButtonId
   const { markRead: storedMarkRead } = useProgress()
   const markRead = providedMarkRead ?? storedMarkRead
   const topic = topics.find((candidate) => candidate.id === topicId)
@@ -52,14 +54,22 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
   }, [markRead, topic, topicId])
 
   // 검색 결과가 개념 하나를 지목해 들어오는 경로와, 주제 머리의 표 바로 가기가 같은 화면의 표를 지목하는 경로다(ADR-020).
-  // `Layout`은 해시가 있으면 맨 위로 되돌리지 않으므로 여기가 스크롤 주인이다.
-  // 같은 바로 가기를 다시 누르면 react-router가 같은 주소로 replace해 해시는 그대로이고 key만 바뀐다. 그때도 다시 옮긴다.
+  // `Layout`은 해시가 있으면 맨 위로 되돌리지 않으므로 여기서 스크롤과 초점을 함께 옮긴다.
+  // 같은 바로 가기를 다시 누르면 해시는 그대로이고 key만 바뀐다. 그때도 다시 옮긴다.
   useEffect(() => {
     if (!hash) return
 
     // 개념 id는 `aws-core-services.ec2`처럼 점을 품는다. CSS 선택자로 읽으면
     // 점이 클래스 구분자로 해석되므로 getElementById로 찾는다.
-    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
+    let id: string
+    try {
+      id = decodeURIComponent(hash.slice(1))
+    } catch {
+      return
+    }
+    const target = document.getElementById(id)
+    target?.scrollIntoView()
+    target?.focus({ preventScroll: true })
   }, [hash, key])
 
   // iOS 26 Safari는 툴바가 접혀도 하단 sticky 요소를 따라 내리지 않아 바 밑에 본문이 비친다(ADR-052).
@@ -105,20 +115,35 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
     : onward
 
   return (
-    <section className="max-w-2xl space-y-8 break-keep break-anywhere">
-      <header className="space-y-3">
+    <section className="max-w-2xl space-y-4 break-keep break-anywhere sm:space-y-8">
+      <header className="space-y-1 sm:space-y-3">
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold text-title">{topic.title}</h1>
           {importance && <span className={`shrink-0 text-sm ${importance.className}`}>{importance.label}</span>}
         </div>
         {shortcuts.length > 0 && (
-          <div className="-ml-4 flex flex-wrap">
-            {shortcuts.map((shortcut) => (
-              <Link className={shortcutLinkClass} key={shortcut.id} to={{ pathname: `/${subject.id}/topic/${topic.id}`, hash: `#${shortcut.id}` }}>
-                {shortcut.label}
-              </Link>
-            ))}
-          </div>
+          <nav aria-label="표 바로 가기" className="-ml-4 flex scroll-mt-24 flex-wrap" id={tableShortcutListId} tabIndex={-1}>
+            {shortcuts.map((shortcut) => {
+              const shortcutHash = `#${shortcut.id}`
+              const to = `/${subject.id}/topic/${topic.id}${shortcutHash}`
+              const keepOrigin = fromMobileShortcutList || hash === shortcutHash
+              return (
+                <Link
+                  className={shortcutLinkClass}
+                  id={`table-shortcut-${shortcut.id}`}
+                  key={shortcut.id}
+                  onClick={(event) => {
+                    if (!keepOrigin) followReadLink(event, navigate, to, key)
+                  }}
+                  replace={keepOrigin}
+                  state={keepOrigin ? state : undefined}
+                  to={to}
+                >
+                  {shortcut.label}
+                </Link>
+              )
+            })}
+          </nav>
         )}
       </header>
 
@@ -139,7 +164,14 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
               {previousIcon}
             </span>
           )}
-          <Link className={primaryButtonClass} to={primaryAction.to}>
+          <Link
+            className={primaryButtonClass}
+            id={hasQuestions ? 'read-quiz-link' : undefined}
+            onClick={(event) => {
+              if (hasQuestions) followReadLink(event, navigate, primaryAction.to, key)
+            }}
+            to={primaryAction.to}
+          >
             {primaryAction.label}
           </Link>
           {next ? (

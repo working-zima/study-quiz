@@ -288,13 +288,13 @@ describe('AuthVsAuthzDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로가 없으며 늘 보이는 물음 둘과 선택 안내가 나온다', () => {
+  it('처음에는 노드와 전체 경로, 단계별 물음이 보인다', () => {
     const { container } = render(<AuthVsAuthzDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(shownIds('[data-note]', 'data-note').sort()).toEqual([...alwaysNotes].sort())
     for (const id of alwaysNotes) expect(diagram().querySelector(`[data-note="${id}"]`)).toHaveAttribute('opacity', '1')
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
@@ -317,7 +317,7 @@ describe('AuthVsAuthzDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note').sort()).toEqual([...alwaysNotes].sort())
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

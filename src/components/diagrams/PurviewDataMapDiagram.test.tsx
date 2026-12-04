@@ -13,7 +13,7 @@ const labels = {
   "on-prem": "온-프레미스",
   "other-cloud": "다른 클라우드",
   "saas": "SaaS",
-  "purview": "Microsoft Purview"
+  "purview": "Purview Data Map"
 }
 const groupLabels: Record<string, string> = {"company-data": "회사 A의 데이터"}
 const noteLabels = {
@@ -62,11 +62,11 @@ const wideNotes: NotePlaces = {
 const allNodes = Object.keys(labels)
 const pathEnds: Record<string, [string, string]> = {"on-prem-to-purview": ["on-prem", "purview"], "cloud-to-purview": ["other-cloud", "purview"], "saas-to-purview": ["saas", "purview"], "lineage": ["on-prem", "other-cloud"]}
 const allPaths = Object.keys(pathEnds)
-const question = "여러 곳에 흩어진 데이터를 어떻게 한곳에서 볼까?"
-const idleCaption = "Microsoft Purview는 온-프레미스, 다른 클라우드, SaaS에 흩어진 데이터를 찾고 어떤 데이터가 어디 있는지 알려 주는 정보를 모은다. 회사 A가 데이터를 옮긴 길은 데이터 계보로 볼 수 있다."
-const legend = "실선 화살표는 데이터에 관한 정보가 Purview로 모이는 방향이다. 점선 화살표는 회사 A가 데이터를 옮긴 길이다."
-const figureName = "회사 A의 데이터가 있는 세 곳에서 Microsoft Purview로 정보가 모이고, 온-프레미스에서 다른 클라우드로 데이터가 옮겨 간 길을 계보로 보는 모습"
-const svgName = "온-프레미스, 다른 클라우드, SaaS에서 Microsoft Purview로 데이터에 관한 정보가 모이고, 온-프레미스에서 다른 클라우드로 데이터가 이동한 길을 점선으로 표시한다"
+const question = "기존 Purview Data Map에는 어떤 정보가 모일까?"
+const idleCaption = "기존 데이터 거버넌스 고객인 회사 A는 Data Map으로 연결한 원본의 위치·분류·계보를 본다. 새 Purview 데이터 거버넌스 계정 생성은 종료됐으며 기존 Data Map은 2027년 11월 12일까지 유지보수된다."
+const legend = "실선 화살표는 데이터에 관한 정보가 Data Map으로 모이는 방향이다. 점선 화살표는 회사 A가 데이터를 옮긴 길이다."
+const figureName = "회사 A의 기존 Purview Data Map에 세 곳의 정보가 모이고, 온-프레미스에서 다른 클라우드로 데이터가 옮겨 간 길을 계보로 보는 모습"
+const svgName = "온-프레미스, 다른 클라우드, SaaS에서 기존 Purview Data Map으로 데이터에 관한 정보가 모이고, 온-프레미스에서 다른 클라우드로 데이터가 이동한 길을 점선으로 표시한다"
 const expectedScenarios = [
   {
     "id": "discover",
@@ -85,7 +85,7 @@ const expectedScenarios = [
     "notes": [
       "discover-note"
     ],
-    "caption": "회사 A가 세 곳을 Purview에 연결하면 Purview가 각 곳의 데이터를 자동으로 찾는다. 데이터는 원래 있던 곳에 그대로 있고, 어떤 데이터가 어디 있는지 알려 주는 정보만 Purview에 모인다.",
+    "caption": "회사 A는 기존 Data Map에 연결해 둔 원본 세 곳을 검사해 데이터를 찾는다. 데이터는 원래 있던 곳에 그대로 있고, 어떤 데이터가 어디 있는지 알려 주는 정보만 Data Map에 모인다.",
     "sources": [
       anchorConceptId
     ]
@@ -103,7 +103,7 @@ const expectedScenarios = [
     "notes": [
       "classify-note"
     ],
-    "caption": "찾은 데이터 가운데 신용카드 번호가 든 것처럼 민감한 데이터를 분류해 표시하므로, 민감한 데이터가 어디 있는지 알 수 있다. 이 장면은 온-프레미스 한 곳을 예로 그렸다.",
+    "caption": "회사 A의 기존 Data Map은 신용카드 번호가 든 데이터처럼 민감한 데이터를 분류해 표시한다. 이 장면은 온-프레미스 원본에서 민감한 데이터의 위치를 찾는 예다.",
     "sources": [
       anchorConceptId
     ]
@@ -122,7 +122,7 @@ const expectedScenarios = [
     "notes": [
       "lineage-note"
     ],
-    "caption": "회사 A가 온-프레미스의 데이터를 다른 클라우드로 옮겨 처리했다면, 그 데이터가 어디서 와서 어디로 갔는지를 Purview에서 데이터 계보로 따라간다. 데이터를 옮긴 것은 회사 A다.",
+    "caption": "회사 A가 온-프레미스의 데이터를 다른 클라우드로 옮겨 처리했다면, 기존 Data Map에 수집된 데이터 계보로 어디서 와서 어디로 갔는지 따라갈 수 있다.",
     "sources": [
       anchorConceptId
     ]

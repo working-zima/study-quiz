@@ -2,10 +2,10 @@
   "diagrams": {
     "cloud-scaling": {
       "label": "수직 크기 조정과 수평 크기 조정을 견주는 도식",
-      "svgLabel": "회사 A의 웹사이트를 실행하는 VM 1, VM 2, VM 3을 한 줄에 나란히 놓은 모습",
+      "svgLabel": "회사 A 웹사이트의 요청 수요와 처리 용량, 수직·수평 크기 조정",
       "question": "VM 한 대로 수요를 감당하지 못하면, 어떻게 늘릴 수 있을까?",
-      "idleCaption": "회사 A의 웹사이트를 VM 1 한 대로 실행하다가 사용자가 늘어 VM 1로는 감당하지 못하게 된 상황이다. VM 대수는 예로 든 것이다. 버튼을 고르면 수직 크기 조정과 수평 크기 조정이 각각 무엇을 늘리는지 볼 수 있다.",
-      "legend": "상자 하나가 VM 한 대다. VM 2와 VM 3은 수평 크기 조정에서 더하는 VM이다. 흐린 상자는 그 방식에서 쓰지 않는 VM이고, 상자 아래 글은 그 VM에 하는 일이다.",
+      "idleCaption": "회사 A의 웹사이트에 요청이 몰려 VM 1 한 대로는 부족하다. 처리 용량을 늘리려면 VM 1을 키우거나 VM 2와 VM 3을 더할 수 있다. 수요가 줄면 VM의 크기나 대수를 줄일 수 있다. VM 대수는 예시다.",
+      "legend": "실선은 사용 중인 VM, 점선은 수평 크기 조정에서 추가할 VM이다. 장면을 고르면 그 방식에서 쓰지 않는 VM이 흐려진다.",
       "nodes": {
         "vm-1": "VM 1",
         "vm-2": "VM 2",
@@ -15,9 +15,10 @@
         "vms": "회사 A의 웹사이트를 실행하는 VM"
       },
       "notes": {
+        "demand": "요청 증가 → 더 많은 처리 용량 필요",
         "vm-1-note": "CPU와 RAM을 더한다",
-        "vm-2-note": "더한 VM",
-        "vm-3-note": "더한 VM"
+        "vm-2-note": "VM 추가",
+        "vm-3-note": "VM 추가"
       },
       "scenarios": [
         {
@@ -42,6 +43,36 @@
       ]
     }
   },
-  "tables": {},
+  "tables": {
+    "cloud-benefits-review": {
+      "label": "클라우드의 이점 빠른 구분",
+      "columns": ["개념", "판단 단서"],
+      "columnWidths": ["26%", "74%"],
+      "sources": [
+        "azure-cloud-benefits.high-availability",
+        "azure-cloud-benefits.reliability",
+        "azure-cloud-benefits.scalability",
+        "azure-cloud-benefits.elasticity"
+      ],
+      "rows": [
+        {
+          "header": "고가용성",
+          "cells": ["가동 시간을 지킨다. 서비스별 보장은 서비스 수준 계약(SLA)에 있다."]
+        },
+        {
+          "header": "안정성",
+          "cells": ["장애에서 회복해 서비스를 이어 간다. 지역 장애 후 복제와 전환을 준비한 지역에서 재개."]
+        },
+        {
+          "header": "확장성",
+          "cells": ["수요에 맞게 처리 용량을 바꾼다. 가상 머신의 크기나 대수를 조정한다."]
+        },
+        {
+          "header": "탄력성",
+          "cells": ["수요 변화에 맞춰 용량을 빠르게 자동 조정한다. 행사 때 자동 증가, 끝나면 자동 감소."]
+        }
+      ]
+    }
+  },
   "glossary": []
 }

@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, useLocation } from 'react-router-dom'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App, { AppRoutes } from './App'
 import { awsSubject, questions } from './data/aws'
@@ -10,6 +10,11 @@ import type { Subject } from './types/subject'
 function CurrentPath() {
   const { pathname, search, hash } = useLocation()
   return <output aria-label="현재 경로">{`${pathname}${search}${hash}`}</output>
+}
+
+function Back() {
+  const navigate = useNavigate()
+  return <button onClick={() => navigate(-1)} type="button">브라우저 뒤로</button>
 }
 
 function renderAt(path: string, subjects?: Subject[]) {
@@ -186,12 +191,88 @@ describe('App routes', () => {
 
   // HashRouter의 첫 해시는 주제 경로를, 뒤의 해시는 같은 화면의 비교표를 가리킨다(ADR-020).
   describe('HashRouter 위의 표 바로 가기', () => {
+    it.each([
+      ['/azure/topic/azure-monitoring', '모니터링'],
+      ['/aws/topic/vpc-networking', 'VPC'],
+      ['/network/topic/network-basics', '네트워크'],
+    ])('%s에 잘못 인코딩된 해시가 있어도 주제를 읽을 수 있다', (path, title) => {
+      window.history.replaceState(null, '', `#${path}#%ZZ`)
+      render(<App />)
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
+      expect(screen.getAllByRole('article').length).toBeGreaterThan(0)
+    })
+
     afterEach(() => {
       window.history.replaceState(null, '', '/')
       localStorage.clear()
     })
 
     it.each([
+      {
+        topicId: 'azure-cloud-computing',
+        title: '클라우드 컴퓨팅과 비용 모델',
+        anchor: 'pricing-models-table',
+        linkName: '클라우드 가격 모델 비교표로 바로 가기',
+        tableName: '종량제·Azure 예약·Azure 스폿 가상 머신 견주기',
+        conceptId: 'azure-cloud-computing.spot-vm',
+      },
+      {
+        topicId: 'azure-cloud-models',
+        title: '클라우드 배포 모델',
+        anchor: 'cloud-models-table',
+        linkName: '배포 모델 상세 비교표 바로 가기',
+        tableName: '네 클라우드 모델 견주기',
+        conceptId: 'azure-cloud-models.multicloud',
+      },
+      {
+        topicId: 'azure-network-protection',
+        title: '네트워크 보호',
+        anchor: 'network-protection-review',
+        linkName: '네트워크 보호 빠른 비교',
+        tableName: '네트워크 보호 빠른 비교',
+        conceptId: 'azure-network-protection.network-security-groups',
+      },
+      {
+        topicId: 'azure-service-types',
+        title: '서비스 유형과 공유 책임',
+        anchor: 'service-types-review',
+        linkName: '유형 빠른 선택',
+        tableName: '서비스 유형 빠른 선택',
+        conceptId: 'azure-service-types.shared-responsibility-model',
+      },
+      {
+        topicId: 'azure-service-types',
+        title: '서비스 유형과 공유 책임',
+        anchor: 'service-types-table',
+        linkName: '상세 책임 비교',
+        tableName: '세 서비스 유형 견주기',
+        conceptId: 'azure-service-types.saas',
+      },
+      {
+        topicId: 'azure-sla-lifecycle',
+        title: 'SLA와 서비스 수명 주기',
+        anchor: 'azure-release-stage-comparison',
+        linkName: '미리 보기·GA 비교',
+        tableName: '미리 보기·GA 비교',
+        conceptId: 'azure-sla-lifecycle.general-availability',
+      },
+      {
+        topicId: 'azure-sla-lifecycle',
+        title: 'SLA와 서비스 수명 주기',
+        anchor: 'azure-sla-lifecycle-review',
+        linkName: 'SLA 복습',
+        tableName: 'SLA와 수명 주기 핵심 판단',
+        conceptId: 'azure-sla-lifecycle.sla',
+      },
+      {
+        topicId: 'azure-regions-zones',
+        title: '지역과 가용성 영역',
+        anchor: 'azure-regions-review',
+        linkName: '지역·영역 핵심 비교',
+        tableName: '배포 위치와 장애 범위 핵심 비교',
+        conceptId: 'azure-regions-zones.datacenter',
+      },
       {
         topicId: 'azure-governance',
         title: '거버넌스와 규정 준수',
@@ -240,6 +321,78 @@ describe('App routes', () => {
         tableName: '할인 방식 넷 견주기',
         conceptId: 'azure-cost-factors.hybrid-benefit',
       },
+      {
+        topicId: 'azure-security-model',
+        title: '접근 제어와 보안 도구',
+        anchor: 'rbac-roles-table',
+        linkName: 'RBAC 역할 비교표로 바로 가기',
+        tableName: '자주 보는 기본 제공 역할 넷 견주기',
+        conceptId: 'azure-security-model.rbac',
+      },
+      {
+        topicId: 'azure-security-model',
+        title: '접근 제어와 보안 도구',
+        anchor: 'security-tools-table',
+        linkName: '보안 도구 비교표로 바로 가기',
+        tableName: '보안 도구 셋 견주기',
+        conceptId: 'azure-security-model.sentinel',
+      },
+      {
+        topicId: 'azure-identity',
+        title: 'ID와 인증',
+        anchor: 'sign-in-methods-table',
+        linkName: '로그인 방식 비교표로 바로 가기',
+        tableName: '로그인 방식 셋 견주기',
+        conceptId: 'azure-identity.passwordless',
+      },
+      {
+        topicId: 'azure-data-movement',
+        title: '데이터 이동과 마이그레이션',
+        anchor: 'data-move-options-table',
+        linkName: '데이터 이동 도구 비교표로 바로 가기',
+        tableName: '데이터를 옮기는 도구 다섯 견주기',
+        conceptId: 'azure-data-movement.data-box',
+      },
+      {
+        topicId: 'azure-resource-hierarchy',
+        title: '리소스 계층',
+        anchor: 'resource-scope-table',
+        linkName: '리소스 계층과 적용 범위',
+        tableName: '리소스 계층과 적용 범위',
+        conceptId: 'azure-resource-hierarchy.resource',
+      },
+      {
+        topicId: 'azure-compute',
+        title: '컴퓨팅과 앱 호스팅',
+        anchor: 'hosting-options-table',
+        linkName: '앱 호스팅 상세 비교',
+        tableName: '앱을 실행할 네 곳 견주기',
+        conceptId: 'azure-compute.app-service',
+      },
+      {
+        topicId: 'azure-virtual-networking',
+        title: '가상 네트워크와 연결',
+        anchor: 'vpn-connection-types-table',
+        linkName: 'VPN 연결 유형 상세 비교',
+        tableName: 'VPN이 잇는 대상과 경로',
+        conceptId: 'azure-virtual-networking.vpn-gateway',
+      },
+      {
+        topicId: 'azure-storage',
+        title: '스토리지',
+        anchor: 'storage-redundancy-options-table',
+        linkName: '중복성 비교',
+        tableName: '중복성 옵션 여섯 견주기',
+        conceptId: 'azure-storage.geo-redundancy',
+      },
+      {
+        topicId: 'azure-storage',
+        title: '스토리지',
+        anchor: 'storage-account-types-table',
+        linkName: '계정 유형 비교',
+        tableName: '스토리지 계정 유형 넷 견주기',
+        conceptId: 'azure-storage.account-types',
+      },
     ])('$title 주제의 바로 가기는 같은 화면에서 비교표로 옮긴다', async ({ topicId, title, anchor, linkName, tableName, conceptId }) => {
       const scrollIntoView = vi.fn()
       vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
@@ -261,6 +414,176 @@ describe('App routes', () => {
       expect(scrollIntoView).toHaveBeenCalledOnce()
       expect(scrollIntoView.mock.instances[0]).toBe(table)
       expect(table.closest('article')).toHaveAttribute('id', conceptId)
+    })
+
+    it('네트워크 보호는 첫 요약과 본문 사이에서 서비스 선택과 규칙 판단을 비교한다', () => {
+      window.history.replaceState(null, '', '#/azure/topic/azure-network-protection')
+      render(<App />)
+
+      const review = screen.getByRole('figure', { name: '네트워크 보호 빠른 비교' })
+      expect(within(review.previousElementSibling as HTMLElement).getByRole('heading', { name: '네트워크 보안 그룹' })).toBeInTheDocument()
+      expect(review.nextElementSibling?.firstElementChild).toHaveTextContent(/^네트워크 보안 그룹\(NSG, Network Security Group\)/)
+    })
+
+    it('리소스 계층은 첫 개념의 요약과 본문 사이에 적용 범위 표를 보여 준다', () => {
+      window.history.replaceState(null, '', '#/azure/topic/azure-resource-hierarchy')
+      render(<App />)
+
+      const table = screen.getByRole('figure', { name: '리소스 계층과 적용 범위' })
+      expect(within(table.previousElementSibling as HTMLElement).getByRole('heading', { name: '리소스' })).toBeInTheDocument()
+      expect(table.nextElementSibling?.firstElementChild).toHaveTextContent(/^리소스\(resource\)는 Azure를 이루는 기본 단위다\./)
+    })
+
+    it('가상 네트워크는 첫 요약 뒤에 선택 기준을, VPN 도식 뒤에 유형별 경로를 보여 준다', () => {
+      window.history.replaceState(null, '', '#/azure/topic/azure-virtual-networking')
+      render(<App />)
+
+      const review = screen.getByRole('figure', { name: '가상 네트워크 빠른 선택' })
+      expect(within(review.previousElementSibling as HTMLElement).getByRole('heading', { name: '가상 네트워크' })).toBeInTheDocument()
+      expect(review.nextElementSibling?.firstElementChild).toHaveTextContent(/^가상 네트워크\(Azure Virtual Network\)/)
+      expect(within(review).getAllByRole('rowheader').map((row) => row.textContent)).toEqual([
+        'VNet / 서브넷', '피어링', 'VPN 게이트웨이', 'ExpressRoute', '퍼블릭 엔드포인트', '프라이빗 엔드포인트', 'Azure DNS',
+      ])
+
+      const detail = screen.getByRole('figure', { name: 'VPN이 잇는 대상과 경로' })
+      expect(detail.previousElementSibling?.querySelector('svg[role="img"]')).toBeInTheDocument()
+      expect(within(detail).getAllByRole('rowheader').map((row) => row.textContent)).toEqual([
+        '사이트 간 (S2S)', '지점 및 사이트 간 (P2S)', 'VNet 간',
+      ])
+    })
+
+    it('모바일 헤더에서 표 바로 가기 목록으로 이동한 뒤 Tab으로 첫 표 링크에 닿는다', async () => {
+      const user = userEvent.setup()
+      renderAt('/azure/topic/azure-monitoring')
+
+      const nav = screen.getByRole('navigation', { name: '주요 내비게이션' })
+      const button = within(nav).getByRole('button', { name: '표 바로 가기 목록' })
+      const shortcuts = screen.getByRole('navigation', { name: '표 바로 가기' })
+      await user.click(button)
+      expect(shortcuts).toHaveFocus()
+      expect(currentPath()).toBe('/azure/topic/azure-monitoring#table-shortcuts')
+      await user.tab()
+      expect(within(shortcuts).getByRole('link')).toHaveFocus()
+    })
+
+    it('상세 해시에서 표를 다시 열고 뒤로 가면 바로 가기 링크와 스크롤 위치로 돌아온다', async () => {
+      const user = userEvent.setup()
+      const path = '/azure/topic/azure-storage'
+      const origin = `${path}#azure-storage.access-tiers`
+      render(
+        <MemoryRouter initialEntries={[origin]}>
+          <AppRoutes />
+          <CurrentPath />
+          <Back />
+        </MemoryRouter>,
+      )
+      const links = within(screen.getByRole('navigation', { name: '표 바로 가기' })).getAllByRole('link')
+      const [link, nextLink] = links
+      const oldScroll = window.scrollY
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 160 })
+      try {
+        await user.click(link)
+        await user.click(link)
+        expect(currentPath()).toBe(link.getAttribute('href'))
+
+        await user.click(screen.getByRole('button', { name: '브라우저 뒤로' }))
+        expect(currentPath()).toBe(origin)
+        expect(link).toHaveFocus()
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 160)
+        await user.tab()
+        expect(nextLink).toHaveFocus()
+      } finally {
+        Object.defineProperty(window, 'scrollY', { configurable: true, value: oldScroll })
+      }
+    })
+
+    it('모바일 헤더로 표를 연달아 열고 검색을 방문해도 뒤로 갈 때 읽기 위치와 헤더 버튼 초점을 복원한다', async () => {
+      const user = userEvent.setup()
+      const origin = '/azure/topic/azure-monitoring#azure-monitoring.activity-log'
+      render(
+        <MemoryRouter initialEntries={[origin]}>
+          <AppRoutes />
+          <CurrentPath />
+          <Back />
+        </MemoryRouter>,
+      )
+      const oldScroll = window.scrollY
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 1480 })
+      try {
+        const button = screen.getByRole('button', { name: '표 바로 가기 목록' })
+        const back = screen.getByRole('button', { name: '브라우저 뒤로' })
+        const tableLink = within(screen.getByRole('navigation', { name: '표 바로 가기' })).getByRole('link')
+        await user.click(button)
+        await user.click(tableLink)
+        expect(currentPath()).toBe('/azure/topic/azure-monitoring#monitor-features-table')
+
+        Object.defineProperty(window, 'scrollY', { configurable: true, value: 2460 })
+        await user.click(button)
+        await user.click(tableLink)
+
+        await user.click(screen.getByRole('link', { name: '검색' }))
+        expect(currentPath()).toBe('/azure/search')
+        await user.click(back)
+        expect(currentPath()).toBe('/azure/topic/azure-monitoring#monitor-features-table')
+        expect(screen.getByRole('link', { name: '검색' })).toHaveFocus()
+
+        await user.click(back)
+        expect(currentPath()).toBe('/azure/topic/azure-monitoring#monitor-features-table')
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 2460)
+        expect(screen.getByRole('button', { name: '표 바로 가기 목록' })).toHaveFocus()
+
+        await user.click(back)
+        expect(currentPath()).toBe(origin)
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 1480)
+        expect(screen.getByRole('button', { name: '표 바로 가기 목록' })).toHaveFocus()
+
+        Object.defineProperty(window, 'scrollY', { configurable: true, value: 3820 })
+        await user.click(screen.getByRole('link', { name: '검색' }))
+        await user.type(screen.getByRole('textbox', { name: '개념·주제 검색' }), '모니터링')
+        await user.click(back)
+        expect(currentPath()).toBe(origin)
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 3820)
+        expect(screen.getByRole('link', { name: '검색' })).toHaveFocus()
+        await user.tab()
+        expect(screen.getByRole('link', { name: '복습' })).toHaveFocus()
+      } finally {
+        Object.defineProperty(window, 'scrollY', { configurable: true, value: oldScroll })
+      }
+    })
+
+    it.each([
+      ['복습', '/azure/review', '중복성 비교'],
+      ['확인 문제 풀기', '/azure/topic/azure-storage/quiz', '다음 주제'],
+    ])('%s에서 뒤로 가면 최신 읽기 위치와 링크 초점으로 돌아온다', async (name, destination, nextFocus) => {
+      const user = userEvent.setup()
+      const origin = '/azure/topic/azure-storage#azure-storage.access-tiers'
+      render(
+        <MemoryRouter initialEntries={[origin]}>
+          <AppRoutes />
+          <CurrentPath />
+          <Back />
+        </MemoryRouter>,
+      )
+      const oldScroll = window.scrollY
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 3820 })
+      try {
+        await user.click(screen.getByRole('link', { name }))
+        expect(currentPath()).toBe(destination)
+        await user.click(screen.getByRole('button', { name: '브라우저 뒤로' }))
+        expect(currentPath()).toBe(origin)
+        expect(window.scrollTo).toHaveBeenLastCalledWith(0, 3820)
+        expect(screen.getByRole('link', { name })).toHaveFocus()
+        await user.tab()
+        expect(screen.getByRole('link', { name: nextFocus })).toHaveFocus()
+      } finally {
+        Object.defineProperty(window, 'scrollY', { configurable: true, value: oldScroll })
+      }
+    })
+
+    it.each(['/azure/topic/azure-cloud-benefits', '/azure/topic/azure-monitoring/quiz'])('%s의 헤더에는 표 버튼을 두지 않는다', (path) => {
+      renderAt(path)
+      const nav = screen.getByRole('navigation', { name: '주요 내비게이션' })
+      expect(within(nav).queryByRole('button', { name: '표 바로 가기 목록' })).toBeNull()
     })
   })
 

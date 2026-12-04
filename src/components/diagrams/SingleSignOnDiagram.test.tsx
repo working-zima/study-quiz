@@ -66,8 +66,8 @@ const allNodes = Object.keys(labels)
 const allPaths: string[] = ["sign-in","to-app-1","to-app-2","to-app-3"]
 const pathEnds: Record<string, [string, string]> = {"sign-in":["user","entra"],"to-app-1":["entra","app-1"],"to-app-2":["entra","app-2"],"to-app-3":["entra","app-3"]}
 const question = "한 번 로그인으로 어떻게 여러 앱에 닿을까?"
-const idleCaption = "회사 A의 직원과 Microsoft Entra ID, 예로 든 앱 셋이다. 버튼을 고르면 처음 로그인과 그다음 앱을 여는 길, 처음 인증이 약할 때를 볼 수 있다."
-const legend = "화살표는 직원의 로그인이 이어지는 길이다. 앱 셋은 예로 든 수다."
+const idleCaption = "회사 A 직원이 Microsoft Entra ID에 한 번 로그인하면 앱 1, 앱 2, 앱 3이 그 인증 결과를 이용한다. 처음 인증이 약하면 이어지는 앱 접근도 그만큼 약해진다."
+const legend = "첫 화살표는 직원의 로그인 방향이다. Entra ID에서 앱으로 가는 화살표는 앱에 인증 결과를 알려 주는 방향이다."
 const figureName = "직원이 Microsoft Entra ID에 한 번 로그인해 앱 셋에 닿는 길과, 처음 인증이 약할 때를 보인 모습"
 const svgName = "직원에서 Microsoft Entra ID로, Microsoft Entra ID에서 앱 1, 앱 2, 앱 3으로 이어진다"
 const expectedScenarios: { id: string, label: string, nodes: string[], paths: string[], notes: string[], sources: string[], caption: string }[] = [
@@ -304,13 +304,13 @@ describe('SingleSignOnDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 노드와 전체 경로가 보인다', () => {
     const { container } = render(<SingleSignOnDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(shownIds('[data-note]', 'data-note').sort()).toEqual([...alwaysNotes].sort())
     for (const id of alwaysNotes) expect(diagram().querySelector(`[data-note="${id}"]`)).toHaveAttribute('opacity', '1')
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
@@ -333,7 +333,7 @@ describe('SingleSignOnDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note').sort()).toEqual([...alwaysNotes].sort())
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

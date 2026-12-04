@@ -47,7 +47,7 @@ const pathEnds: Record<string, [string, string]> = {
   'read-secondary': ['report-app', 'secondary-lrs'],
 }
 const question = '지역 전체가 멈출 때를 어떻게 대비할까?'
-const idleCaption = '주 지역에서 복사본을 두는 두 방식과 보조 지역의 복사본, 보조 지역을 읽는 앱이다. 버튼을 고르면 GRS와 GZRS가 어떻게 복제하는지, 장애 조치 전에 보조 지역을 어떻게 읽는지 볼 수 있다.'
+const idleCaption = '계정은 GRS와 GZRS 중 한 방식을 써서 주 지역에서 보조 지역으로 비동기 복제한다. 점선은 RA 옵션에서 앱이 장애 조치 전에 보조 지역을 읽는 요청이다.'
 const legend = '큰 박스 둘은 주 지역과 보조 지역이다. 주 지역 안의 두 노드는 복사본을 두는 두 방식이고 계정 하나는 그중 하나를 쓴다. 화살표는 데이터를 복제하는 방향과 앱이 읽는 방향이다. 흐리게 그린 노드는 그 버튼의 설명에 들지 않는 것이다.'
 const figureName = '주 지역에서 보조 지역으로 복제하는 GRS와 GZRS, 장애 조치 전에 보조 지역을 읽는 RA-GRS'
 const svgName = '주 지역 안에 데이터 센터 한 곳에 셋 두는 방식과 영역 셋에 하나씩 두는 방식이 있고, 보조 지역 안에 데이터 센터 한 곳에 셋 두는 복사본이 있으며, 두 지역 밖에 읽는 앱이 있다'
@@ -66,7 +66,7 @@ const expectedScenarios = [
     nodes: ['primary-zrs', 'secondary-lrs'],
     paths: ['replicate-gzrs'],
     notes: ['gzrs-note'],
-    caption: 'GZRS는 주 지역에서는 가용성 영역 셋에 복사본을 하나씩 두고, 보조 지역에는 데이터 센터 한 곳에 셋을 둔다. 복사본은 모두 여섯이고, GRS와 다른 것은 주 지역 안에서 두는 방식이다.',
+    caption: 'GZRS는 주 지역의 가용성 영역 셋 이상에 복제하고, 보조 지역에는 데이터 센터 한 곳에 복사본 셋을 둔다. 그림처럼 주 지역에 셋을 두면 모두 여섯이다.',
   },
   {
     id: 'read-access',
@@ -300,13 +300,15 @@ describe('GeoRedundancyDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 두 복제 경로와 RA 읽기 요청을 구분해서 보인다', () => {
     const { container } = render(<GeoRedundancyDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['replicate-grs', 'replicate-gzrs', 'read-secondary'])
+    expect(diagram().querySelector('[data-path="read-secondary"]')).toHaveAttribute('stroke-dasharray', '4 3')
+    expectPathGeometry()
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -328,7 +330,9 @@ describe('GeoRedundancyDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['replicate-grs', 'replicate-gzrs', 'read-secondary'])
+    expect(diagram().querySelector('[data-path="read-secondary"]')).toHaveAttribute('stroke-dasharray', '4 3')
+    expectPathGeometry()
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

@@ -22,28 +22,28 @@ const groupLabels: Record<string, string> = {
 }
 const noteLabels: Record<string, string> = {
   'vm-1-note': 'CPU와 RAM을 더한다',
-  'vm-2-note': '더한 VM',
-  'vm-3-note': '더한 VM',
+  'vm-2-note': 'VM 추가',
+  'vm-3-note': 'VM 추가',
 }
 
 type Group = { x: number, y: number, width: number, height: number }
 type Note = { x: number, y: number }
-const tallGroup: Group = { x: 6, y: 4, width: 268, height: 80 }
-const wideGroup: Group = { x: 14, y: 4, width: 412, height: 80 }
+const tallGroup: Group = { x: 6, y: 24, width: 268, height: 80 }
+const wideGroup: Group = { x: 14, y: 24, width: 412, height: 80 }
 const tallNotes: Record<string, Note> = {
-  'vm-1-note': { x: 62, y: 74 },
-  'vm-2-note': { x: 140, y: 74 },
-  'vm-3-note': { x: 218, y: 74 },
+  'vm-1-note': { x: 62, y: 94 },
+  'vm-2-note': { x: 140, y: 94 },
+  'vm-3-note': { x: 218, y: 94 },
 }
 const wideNotes: Record<string, Note> = {
-  'vm-1-note': { x: 100, y: 74 },
-  'vm-2-note': { x: 220, y: 74 },
-  'vm-3-note': { x: 340, y: 74 },
+  'vm-1-note': { x: 100, y: 94 },
+  'vm-2-note': { x: 220, y: 94 },
+  'vm-3-note': { x: 340, y: 94 },
 }
 
 const question = 'VM 한 대로 수요를 감당하지 못하면, 어떻게 늘릴 수 있을까?'
-const idleCaption = '회사 A의 웹사이트를 VM 1 한 대로 실행하다가 사용자가 늘어 VM 1로는 감당하지 못하게 된 상황이다. VM 대수는 예로 든 것이다. 버튼을 고르면 수직 크기 조정과 수평 크기 조정이 각각 무엇을 늘리는지 볼 수 있다.'
-const legend = '상자 하나가 VM 한 대다. VM 2와 VM 3은 수평 크기 조정에서 더하는 VM이다. 흐린 상자는 그 방식에서 쓰지 않는 VM이고, 상자 아래 글은 그 VM에 하는 일이다.'
+const idleCaption = '회사 A의 웹사이트에 요청이 몰려 VM 1 한 대로는 부족하다. 처리 용량을 늘리려면 VM 1을 키우거나 VM 2와 VM 3을 더할 수 있다. 수요가 줄면 VM의 크기나 대수를 줄일 수 있다. VM 대수는 예시다.'
+const legend = '실선은 사용 중인 VM, 점선은 수평 크기 조정에서 추가할 VM이다. 장면을 고르면 그 방식에서 쓰지 않는 VM이 흐려진다.'
 const expectedScenarios = [
   {
     id: 'vertical', label: '수직 크기 조정',
@@ -60,7 +60,7 @@ const expectedScenarios = [
 ]
 
 function diagram() {
-  return screen.getByRole('img', { name: '회사 A의 웹사이트를 실행하는 VM 1, VM 2, VM 3을 한 줄에 나란히 놓은 모습' })
+  return screen.getByRole('img', { name: '회사 A 웹사이트의 요청 수요와 처리 용량, 수직·수평 크기 조정' })
 }
 
 async function selectScenario(label: string) {
@@ -248,18 +248,23 @@ describe('CloudScalingDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 VM 셋이 모두 선명하고 곁말 없이 선택 안내가 나온다', () => {
+  it('전체에서 수요 증가와 필요한 처리 용량을 읽고 기존 VM과 추가 후보를 구분한다', () => {
     const { container } = render(<CloudScalingDiagram />)
 
     expect(shownIds('[data-node]', 'data-node')).toEqual(nodeIds)
     expect(shownIds('[data-group]', 'data-group')).toEqual(groupIds)
     for (const element of diagram().querySelectorAll('[data-node]')) expect(element).toHaveAttribute('opacity', '1')
-    expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
+    expect(diagram().querySelector('[data-demand]')).toHaveTextContent('요청 증가 → 더 많은 처리 용량 필요')
+    expect(diagram().querySelector('[data-node="vm-1"] rect')).not.toHaveAttribute('stroke-dasharray')
+    for (const id of ['vm-2', 'vm-3']) {
+      expect(diagram().querySelector(`[data-node="${id}"] rect`)).toHaveAttribute('stroke-dasharray')
+    }
+    expectNotes(Object.keys(noteLabels), tallNotes, tallGroup, 280, 108)
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
   })
 
-  it('경로·화살표가 없다', async () => {
+  it('VM 사이를 잇는 경로는 그리지 않는다', async () => {
     render(<CloudScalingDiagram />)
     expect(diagram().querySelectorAll('path, marker, [data-path], [data-link]')).toHaveLength(0)
     for (const { label } of expectedScenarios) {
@@ -270,7 +275,7 @@ describe('CloudScalingDiagram', () => {
 
   it.each(expectedScenarios)('$label: 지정한 노드만 선명하고 지정한 곁말과 캡션이 보인다', async (scenario) => {
     const { container } = render(<CloudScalingDiagram />)
-    await expectScenario(scenario, tallNotes, tallGroup, 280, 88, container)
+    await expectScenario(scenario, tallNotes, tallGroup, 280, 108, container)
   })
 
   it('시나리오를 바꾸면 선명한 VM과 곁말이 바뀌고 전체를 누르면 처음으로 돌아온다', async () => {
@@ -283,17 +288,22 @@ describe('CloudScalingDiagram', () => {
     await selectScenario('전체')
 
     for (const element of diagram().querySelectorAll('[data-node]')) expect(element).toHaveAttribute('opacity', '1')
-    expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
+    expect(diagram().querySelector('[data-demand]')).toHaveTextContent('요청 증가 → 더 많은 처리 용량 필요')
+    expect(diagram().querySelector('[data-node="vm-1"] rect')).not.toHaveAttribute('stroke-dasharray')
+    for (const id of ['vm-2', 'vm-3']) {
+      expect(diagram().querySelector(`[data-node="${id}"] rect`)).toHaveAttribute('stroke-dasharray')
+    }
+    expectNotes(Object.keys(noteLabels), tallNotes, tallGroup, 280, 108)
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
   })
 
-  it('노드와 그룹 박스가 280×88 viewBox 안에 있고 모바일 너비 보정을 유지한다', () => {
+  it('노드와 그룹 박스가 280×108 viewBox 안에 있고 모바일 너비 보정을 유지한다', () => {
     render(<CloudScalingDiagram />)
 
-    expect(diagram()).toHaveAttribute('viewBox', '0 0 280 88')
+    expect(diagram()).toHaveAttribute('viewBox', '0 0 280 108')
     expect(diagram().parentElement).toHaveClass('-mx-4', 'w-full', 'max-w-[380px]', 'max-sm:w-[calc(100%+2rem)]', 'sm:mx-0')
     expect(diagram().parentElement).not.toHaveClass('mx-auto')
-    expectFits([0, 0, 280, 88], tallGroup)
+    expectFits([0, 0, 280, 108], tallGroup)
   })
 
   it('수직 크기 조정은 VM 1 한 대에 CPU와 RAM을 더하고, 수평 크기 조정은 VM 2·VM 3을 더한다', async () => {
@@ -311,7 +321,7 @@ describe('CloudScalingDiagram', () => {
     expect(ids).toEqual(text.scenarios.map(({ id }) => id).sort())
     expect(text.nodes).toEqual(labels)
     expect(text.groups).toEqual(groupLabels)
-    expect(text.notes).toEqual(noteLabels)
+    expect(text.notes).toEqual({ ...noteLabels, demand: '요청 증가 → 더 많은 처리 용량 필요' })
     expect(text.question).toBe(question)
     expect(text.idleCaption).toBe(idleCaption)
     expect(text.legend).toBe(legend)
@@ -386,11 +396,11 @@ describe('CloudScalingDiagram', () => {
       vi.unstubAllGlobals()
     })
 
-    it('440×88 viewBox를 w-full 래퍼 하나로 그린다', () => {
+    it('440×108 viewBox를 w-full 래퍼 하나로 그린다', () => {
       render(<CloudScalingDiagram />)
 
       expect(screen.getAllByRole('img')).toHaveLength(1)
-      expect(diagram()).toHaveAttribute('viewBox', '0 0 440 88')
+      expect(diagram()).toHaveAttribute('viewBox', '0 0 440 108')
       expect(diagram()).toHaveAttribute('class', 'block h-auto w-full')
       expect(diagram().parentElement).toHaveAttribute('class', 'w-full')
       expect(diagram().parentElement).not.toHaveClass('max-w-[380px]', '-mx-4')
@@ -399,7 +409,7 @@ describe('CloudScalingDiagram', () => {
     it('노드·그룹·곁말 id 집합이 세로형과 같다', async () => {
       const { change } = mockMatchMedia(false)
       render(<CloudScalingDiagram />)
-      expect(diagram()).toHaveAttribute('viewBox', '0 0 280 88')
+      expect(diagram()).toHaveAttribute('viewBox', '0 0 280 108')
       const tallNodeIds = shownIds('[data-node]', 'data-node')
       const tallGroupIds = shownIds('[data-group]', 'data-group')
       await selectScenario('수평 크기 조정')
@@ -407,21 +417,21 @@ describe('CloudScalingDiagram', () => {
 
       act(() => change(true))
 
-      expect(diagram()).toHaveAttribute('viewBox', '0 0 440 88')
+      expect(diagram()).toHaveAttribute('viewBox', '0 0 440 108')
       expect(shownIds('[data-node]', 'data-node')).toEqual(tallNodeIds)
       expect(shownIds('[data-group]', 'data-group')).toEqual(tallGroupIds)
       expect(shownIds('[data-note]', 'data-note')).toEqual(tallNoteIds)
       expect(diagram().querySelectorAll('path')).toHaveLength(0)
     })
 
-    it('노드와 그룹 박스가 440×88 viewBox 안에 있고 라벨이 자기 상자 안에 들어간다', () => {
+    it('노드와 그룹 박스가 440×108 viewBox 안에 있고 라벨이 자기 상자 안에 들어간다', () => {
       render(<CloudScalingDiagram />)
-      expectFits([0, 0, 440, 88], wideGroup)
+      expectFits([0, 0, 440, 108], wideGroup)
     })
 
     it.each(expectedScenarios)('$label: 세로형과 같은 노드·곁말·캡션을 보인다', async (scenario) => {
       const { container } = render(<CloudScalingDiagram />)
-      await expectScenario(scenario, wideNotes, wideGroup, 440, 88, container)
+      await expectScenario(scenario, wideNotes, wideGroup, 440, 108, container)
     })
 
     it('수직 크기 조정은 VM 1 한 대에 CPU와 RAM을 더하고, 수평 크기 조정은 VM 2·VM 3을 더한다', async () => {
@@ -432,7 +442,7 @@ describe('CloudScalingDiagram', () => {
     it('세로형에서 고른 시나리오가 폭을 바꾸어도 유지된다', async () => {
       const { change } = mockMatchMedia(false)
       const { container } = render(<CloudScalingDiagram />)
-      expect(diagram()).toHaveAttribute('viewBox', '0 0 280 88')
+      expect(diagram()).toHaveAttribute('viewBox', '0 0 280 108')
       await selectScenario('수직 크기 조정')
       const caption = container.querySelector('figcaption')!.textContent
 

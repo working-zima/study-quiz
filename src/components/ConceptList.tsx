@@ -69,7 +69,13 @@ export function ConceptList({
     }
 
     return (
-      <article className="space-y-3 scroll-mt-24" id={concept.id} key={concept.id}>
+      <article
+        aria-label={headingLevel === 2 ? concept.name : undefined}
+        className="space-y-3 scroll-mt-24 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-400"
+        id={concept.id}
+        key={concept.id}
+        tabIndex={headingLevel === 2 ? -1 : undefined}
+      >
         <div className="space-y-1">
           <Heading className="text-base font-medium text-neutral-100">{concept.name}</Heading>
           <p className="text-sm text-neutral-400"><EmphasizedText glossary={glossaryAt(0)} text={concept.summary} /></p>

@@ -447,20 +447,26 @@ import { ZoneIsolationDiagram } from './ZoneIsolationDiagram'
 import { ZoneTransferDiagram } from './ZoneTransferDiagram'
 import { AnalyticsServiceTable, LogStorageTable } from './analyticsTables'
 import { ApiAccessControlTable, ApiTypeTable } from './apiGatewayTables'
-import { PricingModelsTable } from './azureCloudComputingTables'
-import { CloudModelsTable } from './azureCloudModelsTables'
-import { HostingOptionsTable } from './azureComputeTables'
+import { CloudComputingReviewTable, PricingModelsTable } from './azureCloudComputingTables'
+import { CloudModelsReviewTable, CloudModelsTable } from './azureCloudModelsTables'
+import { CloudBenefitsReviewTable } from './azureCloudBenefitsTables'
+import { ComputeReviewTable, HostingOptionsTable } from './azureComputeTables'
+import { VirtualNetworkingReviewTable, VpnConnectionTypesTable } from './azureVirtualNetworkingTables'
+import { NetworkProtectionReviewTable } from './azureNetworkProtectionTables'
 import { CostFactorsOverviewTable, CostSavingOptionsTable } from './azureCostFactorsTables'
 import { CostToolChoiceTable, CostToolsTable } from './azureCostManagementTables'
-import { DataMoveOptionsTable } from './azureDataMovementTables'
+import { DataMoveChoiceTable, DataMoveOptionsTable } from './azureDataMovementTables'
 import { GovernanceToolChoiceTable, GovernanceToolsTable } from './azureGovernanceTables'
-import { SignInMethodsTable } from './azureIdentityTables'
+import { IdentityReviewTable, SignInMethodsTable } from './azureIdentityTables'
 import { DeploymentMethodsTable, InfrastructureRolesTable } from './azureInfrastructureAsCodeTables'
 import { CommandToolsTable, ManagementToolChoiceTable } from './azureManagementToolsTables'
 import { MonitorFeaturesTable, ToolChoiceTable } from './azureMonitoringTables'
-import { RbacRolesTable, SecurityToolsTable } from './azureSecurityModelTables'
-import { ServiceTypesTable } from './azureServiceTypesTables'
-import { RedundancyOptionsTable, StorageAccountTypesTable } from './azureStorageTables'
+import { RegionsReviewTable } from './azureRegionsZonesTables'
+import { ResourceScopeTable } from './azureResourceHierarchyTables'
+import { RbacRolesTable, SecurityReviewTable, SecurityToolsTable } from './azureSecurityModelTables'
+import { ServiceTypesReviewTable, ServiceTypesTable } from './azureServiceTypesTables'
+import { ReleaseStageComparisonTable, SlaLifecycleReviewTable } from './azureSlaLifecycleTables'
+import { RedundancyOptionsTable, StorageAccountTypesTable, StorageReviewTable } from './azureStorageTables'
 import { BackupPolicyScopeTable, CopyDestinationTable, Ec2AssignmentTable } from './backupTables'
 import { ComputeChoiceTable, EksHybridTable, EksRoutingTable, OrchestrationComputeTable } from './containerTables'
 import { GovernanceToolTable } from './governanceTables'
@@ -873,7 +879,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'azure-cloud-models.multicloud': CloudModelsTable,
   'azure-cloud-benefits.scalability': CloudScalingDiagram,
   'azure-sla-lifecycle.composite-sla': CompositeSlaDiagram,
-  'azure-sla-lifecycle.general-availability': ServiceLifecycleDiagram,
+  'azure-sla-lifecycle.general-availability': [ServiceLifecycleDiagram, ReleaseStageComparisonTable],
   'azure-service-types.shared-responsibility-model': SharedResponsibilityDiagram,
   'azure-service-types.saas': ServiceTypesTable,
   'azure-regions-zones.region': AzureRegionDiagram,
@@ -891,7 +897,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'azure-virtual-networking.virtual-network': VnetIsolationDiagram,
   'azure-virtual-networking.peering': VnetPeeringDiagram,
   'azure-virtual-networking.endpoints': PrivateEndpointDiagram,
-  'azure-virtual-networking.vpn-gateway': SiteToSiteVpnDiagram,
+  'azure-virtual-networking.vpn-gateway': [SiteToSiteVpnDiagram, VpnConnectionTypesTable],
   'azure-virtual-networking.expressroute': ExpressRouteDiagram,
   'azure-network-protection.network-security-groups': NsgAssociationDiagram,
   'azure-network-protection.security-rules': NsgRuleOrderDiagram,
@@ -961,6 +967,20 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
 // 개념 id → 그 개념의 한 줄 요약 바로 아래, 본문보다 앞에 붙는 표(UI_GUIDE 「비교표」의 예외).
 // 본문 뒤의 도식·표와 달리, 주제 첫머리에서 무엇을 고를지 먼저 보인다.
 export const summaryFiguresByConceptId: Record<string, ComponentType> = {
+  'azure-cloud-computing.cloud-computing': CloudComputingReviewTable,
+  'azure-cloud-models.cloud-models': CloudModelsReviewTable,
+  'azure-cloud-benefits.high-availability': CloudBenefitsReviewTable,
+  'azure-service-types.shared-responsibility-model': ServiceTypesReviewTable,
+  'azure-sla-lifecycle.sla': SlaLifecycleReviewTable,
+  'azure-regions-zones.datacenter': RegionsReviewTable,
+  'azure-resource-hierarchy.resource': ResourceScopeTable,
+  'azure-compute.virtual-machines': ComputeReviewTable,
+  'azure-virtual-networking.virtual-network': VirtualNetworkingReviewTable,
+  'azure-network-protection.network-security-groups': NetworkProtectionReviewTable,
+  'azure-storage.storage-services': StorageReviewTable,
+  'azure-data-movement.azcopy': DataMoveChoiceTable,
+  'azure-identity.entra-id': IdentityReviewTable,
+  'azure-security-model.rbac': SecurityReviewTable,
   'azure-governance.purview': GovernanceToolChoiceTable,
   'azure-management-tools.management-tools': ManagementToolChoiceTable,
   'azure-infrastructure-as-code.resource-manager': InfrastructureRolesTable,

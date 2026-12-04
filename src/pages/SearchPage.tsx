@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
 import { useSubject } from '../hooks/useSubject'
 import { searchContent, splitBodyOnly, stripEmphasis } from '../lib/search'
@@ -30,6 +30,7 @@ const chevronUpIcon = (
 export function SearchPage({ topics: providedTopics }: SearchPageProps) {
   const subject = useSubject()
   const topics = providedTopics ?? subject.topics
+  const { state } = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.get('q') ?? ''
   const hasQuery = query.trim().length > 0
@@ -70,7 +71,7 @@ export function SearchPage({ topics: providedTopics }: SearchPageProps) {
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const next = event.target.value
     // replace가 없으면 글자 수만큼 히스토리가 쌓여 뒤로 가기가 한 글자씩 되감긴다.
-    setSearchParams(next === '' ? {} : { q: next }, { replace: true })
+    setSearchParams(next === '' ? {} : { q: next }, { replace: true, state })
   }
 
   return (

@@ -12,7 +12,7 @@ const anchorConceptId = `${topicId}.file-sync`
 const azcopyConceptId = `${topicId}.azcopy`
 const labels = {
   "server": "Windows 파일 서버",
-  "share": "Azure 파일 공유"
+  "share": "SMB 파일 공유"
 }
 const groupLabels: Record<string, string> = {
   "on-premises": "온-프레미스",
@@ -44,10 +44,10 @@ const allNodes = Object.keys(labels)
 const allPaths = ["azcopy-one-way","sync-up","sync-down"]
 const pathEnds: Record<string, [string, string]> = {"azcopy-one-way":["server","share"],"sync-up":["server","share"],"sync-down":["share","server"]}
 const question = "한 방향 복사와 양쪽을 맞추는 일은 어떻게 다를까?"
-const idleCaption = "회사 D의 온-프레미스에 있는 Windows 파일 서버와 Azure 파일 공유다. 버튼을 고르면 두 곳 사이에서 파일이 어느 쪽으로 가고 어디에 놓이는지 볼 수 있다."
+const idleCaption = "회사 D는 Windows 파일 서버를 등록해 Azure의 SMB 파일 공유와 양쪽의 변경을 맞춘다. AzCopy로 동기화할 때는 정한 방향으로만 복사한다."
 const legend = "큰 박스는 서버와 파일 공유가 있는 곳이다. 화살표는 파일의 변경이 가는 방향이다. AzCopy는 서버를 원본으로, 파일 공유를 대상으로 정한 예다."
-const figureName = "AzCopy의 한 방향 복사와 Azure 파일 동기화의 양방향 동기화, 클라우드 계층화를 Windows 파일 서버와 Azure 파일 공유 사이에 보인 모습"
-const svgName = "온-프레미스 안에 Windows 파일 서버가 있고, Azure 안에 Azure 파일 공유가 있다"
+const figureName = "AzCopy의 한 방향 복사와 Azure 파일 동기화의 양방향 동기화, 클라우드 계층화를 Windows 파일 서버와 Azure의 SMB 파일 공유 사이에 보인 모습"
+const svgName = "온-프레미스 안에 Windows 파일 서버가 있고, Azure 안에 SMB 파일 공유가 있다"
 const expectedScenarios = [
   {
     "id": "azcopy",
@@ -65,7 +65,7 @@ const expectedScenarios = [
     "paths": ["sync-up", "sync-down"],
     "notes": ["sync-note"],
     "sources": [anchorConceptId],
-    "caption": "서버에 에이전트를 설치하면 서버와 파일 공유의 파일이 양쪽으로 저절로 맞춰진다. 어느 쪽에서 바꾼 파일이든 다른 쪽으로 간다."
+    "caption": "서버에 에이전트를 설치하고 등록하면 서버와 Azure의 SMB 파일 공유 양쪽의 파일이 저절로 맞춰진다. 어느 쪽에서 바꾼 파일이든 다른 쪽으로 간다."
   },
   {
     "id": "cloud-tiering",
@@ -302,13 +302,13 @@ describe('FileSyncDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 두 노드와 양방향 동기화 경로가 보인다', () => {
     const { container } = render(<FileSyncDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['sync-up', 'sync-down'])
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -330,7 +330,7 @@ describe('FileSyncDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['sync-up', 'sync-down'])
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

@@ -5,51 +5,53 @@ import { DiagramFrame, type DiagramScenario } from './DiagramFrame'
 
 const text = visualsByTopicId['azure-network-protection'].diagrams['nsg-association']
 
-// 세로형은 서브넷 둘을 위아래로 쌓는다. NSG A는 웹 서브넷 상자 안의 위치로 「그 서브넷에 연결」을 보인다.
+// 서브넷을 가상 네트워크 안에 두고, 바깥의 NSG에서 연결 대상까지 점선을 긋는다.
 const groups = [
-  { id: 'vnet', x: 8, y: 8, width: 264, height: 256 },
-  { id: 'subnet-web', x: 20, y: 36, width: 240, height: 88 },
-  { id: 'subnet-db', x: 20, y: 136, width: 240, height: 116 },
+  { id: 'vnet', x: 8, y: 60, width: 264, height: 204 },
+  { id: 'subnet-web', x: 20, y: 88, width: 240, height: 78 },
+  { id: 'subnet-db', x: 20, y: 178, width: 240, height: 74 },
 ]
 const nodes = [
-  { id: 'nsg-a', x: 32, y: 60, width: 64 },
-  { id: 'vm-1', x: 108, y: 60, width: 64 },
-  { id: 'vm-2', x: 184, y: 60, width: 64 },
-  { id: 'vm-3', x: 32, y: 160, width: 64 },
-  { id: 'nic-3', x: 112, y: 160, width: 124 },
-  { id: 'nsg-b', x: 144, y: 208, width: 60 },
+  { id: 'nsg-a', x: 104, y: 8, width: 72 },
+  { id: 'vm-1', x: 57, y: 108, width: 64 },
+  { id: 'vm-2', x: 159, y: 108, width: 64 },
+  { id: 'vm-3', x: 32, y: 200, width: 64 },
+  { id: 'nic-3', x: 115, y: 200, width: 124 },
+  { id: 'nsg-b', x: 146, y: 276, width: 62 },
 ]
 // 통신 방향이 아니라 연결 관계다. 화살표 없이 모든 시나리오에서 유지한다.
 const paths: Record<string, string> = {
-  'link-nic': 'M96 176 H112',
-  'link-nsg-b': 'M174 192 V208',
+  'link-nsg-a': 'M140 40 V88',
+  'link-nic': 'M96 216 H115',
+  'link-nsg-b': 'M177 232 V276',
 }
 const notes = [
-  { id: 'subnet-note', x: 140, y: 112 },
-  { id: 'nic-note', x: 88, y: 228 },
+  { id: 'subnet-note', x: 140, y: 154 },
+  { id: 'nic-note', x: 86, y: 246 },
 ]
 
-// 가로형은 서브넷 둘을 나란히 두고, NSG를 그 서브넷의 VM 위에 놓는다.
+// 가로형에서는 두 서브넷을 나란히 두고 각 NSG를 가상 네트워크 위에 놓는다.
 const wideGroups = [
-  { id: 'vnet', x: 8, y: 8, width: 424, height: 172 },
-  { id: 'subnet-web', x: 20, y: 36, width: 172, height: 132 },
-  { id: 'subnet-db', x: 204, y: 36, width: 216, height: 132 },
+  { id: 'vnet', x: 8, y: 60, width: 424, height: 132 },
+  { id: 'subnet-web', x: 20, y: 88, width: 172, height: 92 },
+  { id: 'subnet-db', x: 204, y: 88, width: 216, height: 92 },
 ]
 const wideNodes = [
-  { id: 'nsg-a', x: 72, y: 60, width: 68 },
-  { id: 'vm-1', x: 32, y: 108, width: 68 },
-  { id: 'vm-2', x: 112, y: 108, width: 68 },
-  { id: 'vm-3', x: 216, y: 108, width: 56 },
-  { id: 'nic-3', x: 284, y: 108, width: 124 },
-  { id: 'nsg-b', x: 316, y: 60, width: 60 },
+  { id: 'nsg-a', x: 72, y: 8, width: 68 },
+  { id: 'vm-1', x: 32, y: 112, width: 68 },
+  { id: 'vm-2', x: 112, y: 112, width: 68 },
+  { id: 'vm-3', x: 216, y: 112, width: 56 },
+  { id: 'nic-3', x: 284, y: 112, width: 124 },
+  { id: 'nsg-b', x: 316, y: 8, width: 60 },
 ]
 const widePaths: Record<string, string> = {
-  'link-nic': 'M272 124 H284',
-  'link-nsg-b': 'M346 108 V92',
+  'link-nsg-a': 'M106 40 V88',
+  'link-nic': 'M272 128 H284',
+  'link-nsg-b': 'M346 112 V40',
 }
 const wideNotes = [
-  { id: 'subnet-note', x: 106, y: 156 },
-  { id: 'nic-note', x: 262, y: 80 },
+  { id: 'subnet-note', x: 106, y: 166 },
+  { id: 'nic-note', x: 270, y: 166 },
 ]
 const scenarioNote: Record<string, string> = { subnet: 'subnet-note', nic: 'nic-note' }
 
@@ -73,7 +75,7 @@ export function NsgAssociationDiagram() {
   return (
     <DiagramFrame label={text.label} question={text.question} idleCaption={text.idleCaption} legend={text.legend} scenarios={nsgAssociationScenarios} active={active} onSelect={setActive}>
       <div className={wide ? 'w-full' : '-mx-4 w-full max-w-[380px] max-sm:w-[calc(100%+2rem)] sm:mx-0'}>
-        <svg aria-label={text.svgLabel} className="block h-auto w-full" role="img" viewBox={wide ? '0 0 440 188' : '0 0 280 272'}>
+        <svg aria-label={text.svgLabel} className="block h-auto w-full" role="img" viewBox={wide ? '0 0 440 200' : '0 0 280 316'}>
           <g className="fill-none stroke-disabled" strokeWidth="1">
             {layoutGroups.map((group) => <rect key={group.id} data-group={group.id} x={group.x} y={group.y} width={group.width} height={group.height} rx="4" />)}
           </g>
@@ -81,7 +83,9 @@ export function NsgAssociationDiagram() {
             <text key={group.id} data-group-label={group.id} x={group.x + 10} y={group.y + 14} className="fill-muted" fontSize="9">{text.groups![group.id]}</text>
           ))}
           <g className="fill-none stroke-disabled" strokeWidth="1.5">
-            {Object.entries(layoutPaths).map(([id, d]) => <path key={id} data-link={id} d={d} />)}
+            {Object.entries(layoutPaths).map(([id, d]) => (
+              <path key={id} data-link={id} d={d} strokeDasharray={id === 'link-nic' ? undefined : '4 3'} />
+            ))}
           </g>
           {layoutNodes.map((node) => (
             <g key={node.id} data-node={node.id} opacity={active && !active.nodes.includes(node.id) ? 0.25 : 1}>

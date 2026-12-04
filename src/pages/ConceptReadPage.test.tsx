@@ -322,6 +322,7 @@ describe('ConceptReadPage', () => {
       expect(scrollIntoView.mock.instances[0]).toBe(
         document.getElementById('storage-topic.object-lock'),
       )
+      expect(document.getElementById('storage-topic.object-lock')).toHaveFocus()
     })
 
     // UI_GUIDE "애니메이션"이 화면 전환 애니메이션을 금지한다.
@@ -433,6 +434,7 @@ describe('ConceptReadPage', () => {
       expect(scrollIntoView.mock.calls[0][0]?.behavior).not.toBe('smooth')
       expect(table.closest('article')).toHaveAttribute('id', 'azure-monitoring.azure-monitor')
       expect(table).toHaveClass('scroll-mt-24')
+      expect(table).toHaveFocus()
 
       // 읽다가 위로 올라와 같은 링크를 다시 누르면 react-router가 같은 주소로 replace한다. 해시가 같아도 다시 옮겨야 한다.
       await user.click(screen.getByRole('link', { name: shortcutName }))
@@ -440,9 +442,25 @@ describe('ConceptReadPage', () => {
       expect(screen.getByLabelText('현재 경로')).toHaveTextContent(`${topicPath}#monitor-features-table`)
       expect(scrollIntoView).toHaveBeenCalledTimes(2)
       expect(scrollIntoView.mock.instances[1]).toBe(table)
+      expect(table).toHaveFocus()
     })
 
-    it('비교표로 들어오는 주소를 직접 열어도 그 표로 스크롤한다', () => {
+    it('Enter로 이동하면 다음 Tab은 표 뒤에서 이어진다', async () => {
+      const user = userEvent.setup()
+      renderAzurePage(topicPath)
+
+      const link = screen.getByRole('link', { name: shortcutName })
+      const table = screen.getByRole('figure', { name: featuresName })
+      await user.tab()
+      expect(link).toHaveFocus()
+      await user.keyboard('{Enter}')
+      expect(table).toHaveFocus()
+
+      await user.tab()
+      expect(table.compareDocumentPosition(document.activeElement!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('비교표로 들어오는 주소를 직접 열어도 그 표로 스크롤하고 초점을 둔다', () => {
       const scrollIntoView = vi.fn()
       vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
 
@@ -450,6 +468,7 @@ describe('ConceptReadPage', () => {
 
       expect(scrollIntoView).toHaveBeenCalledOnce()
       expect(scrollIntoView.mock.instances[0]).toBe(screen.getByRole('figure', { name: featuresName }))
+      expect(screen.getByRole('figure', { name: featuresName })).toHaveFocus()
     })
 
     it('도구 선택표는 첫 개념의 요약 바로 아래에, 비교표는 Azure Monitor 소개의 맨 끝에 하나만 있고 Application Insights 끝에는 없다', () => {
@@ -468,7 +487,7 @@ describe('ConceptReadPage', () => {
     })
 
     it('shortcut이 없는 주제의 머리에는 링크가 없다', () => {
-      const { container, unmount } = renderAzurePage('/azure/topic/azure-storage')
+      const { container, unmount } = renderAzurePage('/azure/topic/azure-cloud-benefits')
       expect(within(container.querySelector('header')!).queryAllByRole('link')).toEqual([])
       unmount()
 

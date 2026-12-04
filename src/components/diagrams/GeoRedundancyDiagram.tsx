@@ -67,7 +67,7 @@ export function GeoRedundancyDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  const visiblePaths = active ? active.paths : []
+  const visiblePaths = active?.paths ?? Object.keys(layoutPaths)
   const shownNotes = layoutNotes.filter((note) => active !== null && note.scenario === active.id)
 
   return (
@@ -99,7 +99,7 @@ export function GeoRedundancyDiagram() {
           ))}
 
           {visiblePaths.map((id) => (
-            <path key={id} data-path={id} d={layoutPaths[id]} className="fill-none stroke-title" strokeWidth="1.5" strokeLinejoin="round" markerEnd={`url(#${arrowId})`} />
+            <path key={id} data-path={id} d={layoutPaths[id]} className="fill-none stroke-title" strokeWidth="1.5" strokeDasharray={id === 'read-secondary' ? '4 3' : undefined} strokeLinejoin="round" markerEnd={`url(#${arrowId})`} />
           ))}
 
           {layoutNodes.map((node) => (
