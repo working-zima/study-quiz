@@ -1,0 +1,66 @@
+{
+  "project": "Study Quiz",
+  "phase": "84-network-retransmission-flow-congestion",
+  "steps": [
+    {
+      "step": 0,
+      "name": "retransmission-sources",
+      "status": "pending"
+    },
+    {
+      "step": 1,
+      "name": "error-control-arq",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "stop-and-wait-go-back-n",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "selective-repeat-tcp-scheme",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "name": "timeout-duplicate-ack",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "name": "fast-retransmit-review",
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "name": "flow-congestion-sources",
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "name": "flow-control-sliding-window",
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "name": "receive-window-xon-xoff",
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "name": "congestion-control-window",
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "name": "slow-start-avoidance",
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "name": "fast-recovery-review",
+      "status": "pending"
+    }
+  ]
+}
