@@ -149,6 +149,7 @@ import { FtpModesDiagram } from './FtpModesDiagram'
 import { FunctionTriggerDiagram } from './FunctionTriggerDiagram'
 import { GatewayTranslateDiagram } from './GatewayTranslateDiagram'
 import { GeoRedundancyDiagram } from './GeoRedundancyDiagram'
+import { GoBackNDiagram } from './GoBackNDiagram'
 import { GroupPolicyDiagram } from './GroupPolicyDiagram'
 import { GroupPolicyLinkDiagram } from './GroupPolicyLinkDiagram'
 import { GroupScopesDiagram } from './GroupScopesDiagram'
@@ -373,6 +374,7 @@ import { StandardDirectoriesDiagram } from './StandardDirectoriesDiagram'
 import { StandardNameDiagram } from './StandardNameDiagram'
 import { StarCenterFailureDiagram } from './StarCenterFailureDiagram'
 import { StateMachineDiagram } from './StateMachineDiagram'
+import { StopAndWaitDiagram } from './StopAndWaitDiagram'
 import { StorageAccountDiagram } from './StorageAccountDiagram'
 import { StorageAttachDiagram } from './StorageAttachDiagram'
 import { StorageMigrationDiagram } from './StorageMigrationDiagram'
@@ -697,6 +699,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-connection.time-wait': TimeWaitDiagram,
   'tcp-retransmission.error-control': ErrorControlWaysDiagram,
   'tcp-retransmission.arq': ArqLoopDiagram,
+  'tcp-retransmission.stop-and-wait-arq': StopAndWaitDiagram,
+  'tcp-retransmission.go-back-n-arq': GoBackNDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
