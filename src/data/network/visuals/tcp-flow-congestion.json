@@ -1,0 +1,362 @@
+{
+  "diagrams": {
+    "receive-buffer-overflow": {
+      "label": "받는 쪽 응용 프로그램이 데이터를 천천히 읽어 갈 때, 보내는 양을 맞추지 않으면 수신 버퍼가 넘치고 흐름 제어로 맞추면 넘치지 않는 것을 견주는 도식",
+      "svgLabel": "위 호스트 A 박스 안에 송신 버퍼와 받을 수 있는 만큼만 보냄을, 아래 호스트 B 박스 안에 데이터 세 칸과 빈자리 한 칸으로 된 수신 버퍼와 그 아래 응용 프로그램, 넘친 데이터는 버림을 놓은 그림",
+      "question": "받는 쪽이 천천히 읽으면 보내는 쪽은 어떻게 해야 할까?",
+      "idleCaption": "호스트 A가 호스트 B에게 데이터를 보내고, B의 응용 프로그램은 수신 버퍼에서 데이터를 천천히 읽어 간다. 버튼을 고르면 보내는 양을 맞추지 않을 때와 흐름 제어로 맞출 때를 견줘 볼 수 있다.",
+      "legend": "위 박스는 보내는 쪽 호스트 A, 아래 박스는 받는 쪽 호스트 B다. 수신 버퍼의 칸은 받아 두었지만 응용 프로그램이 아직 읽어 가지 않은 데이터와 빈자리다. 화살표는 데이터나 알림이 가는 방향이고, 수신 버퍼에서 응용 프로그램으로 가는 화살표는 응용 프로그램이 데이터를 읽어 가는 것이다.",
+      "nodes": {
+        "send-buffer": "송신 버퍼",
+        "send-limited": "받을 수 있는 만큼만 보냄",
+        "buf-1": "데이터",
+        "buf-2": "데이터",
+        "buf-3": "데이터",
+        "buf-free": "빈자리",
+        "app": "응용 프로그램",
+        "dropped": "넘친 데이터는 버림"
+      },
+      "groups": {
+        "sender": "호스트 A",
+        "receiver": "호스트 B",
+        "buffer": "수신 버퍼"
+      },
+      "notes": {
+        "read-slow": "천천히 읽어 감",
+        "notify-note": "빈자리를 알림"
+      },
+      "scenarios": [
+        {
+          "id": "overflow",
+          "label": "맞추지 않으면",
+          "caption": "B의 응용 프로그램이 읽어 가는 것보다 A가 빨리, 많이 보내면 수신 버퍼의 빈자리가 금방 다 찬다. 그 뒤에 온 데이터는 넣어 둘 자리가 없어 버려지고, A가 다시 보내야 한다.",
+          "sources": ["tcp-flow-congestion.flow-control"]
+        },
+        {
+          "id": "controlled",
+          "label": "흐름 제어",
+          "caption": "B가 수신 버퍼의 빈자리가 줄어든 만큼 더 받을 수 있는 양을 작게 알리고, A는 그 양을 넘겨 보내지 않는다. 그래서 B의 응용 프로그램이 천천히 읽어 가도 수신 버퍼가 넘치지 않는다.",
+          "sources": ["tcp-flow-congestion.flow-control"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.flow-control"]
+    },
+    "sliding-window": {
+      "label": "슬라이딩 윈도우에서 확인 응답이 오면 윈도우가 옮겨 가 새로 보낼 수 있는 세그먼트가 생기는 것을 보이는 도식",
+      "svgLabel": "세그먼트 1부터 9까지의 칸을 두 줄로 놓고, 위 줄은 1·2·3을 감싼 처음 윈도우, 아래 줄은 3·4·5를 감싼 옮겨 간 윈도우로 그리고, 두 줄 사이에 1·2의 확인 응답을 놓은 그림",
+      "question": "확인 응답이 오면 윈도우는 어떻게 움직일까?",
+      "idleCaption": "호스트 A가 호스트 B에게 세그먼트 1부터 9까지를 윈도우 크기 3으로 보내는 차례다. 버튼을 고르면 처음 윈도우와, 확인 응답이 온 뒤 옮겨 간 윈도우를 볼 수 있다.",
+      "legend": "칸 하나가 세그먼트 하나이고, 칸의 수는 세그먼트 번호다. 위 줄은 처음 모습, 아래 줄은 세그먼트 1과 2를 받았다는 확인 응답이 온 뒤의 모습이고, 박스가 윈도우다. 윈도우 왼쪽은 확인받은 세그먼트, 윈도우 안은 보냈지만 확인받지 못한 세그먼트와 새로 보낼 수 있는 세그먼트, 윈도우 오른쪽은 아직 보낼 수 없는 세그먼트다.",
+      "nodes": {
+        "first-1": "1",
+        "first-2": "2",
+        "first-3": "3",
+        "first-4": "4",
+        "first-5": "5",
+        "first-6": "6",
+        "first-7": "7",
+        "first-8": "8",
+        "first-9": "9",
+        "ack-1-2": "1·2의 확인 응답",
+        "after-1": "1",
+        "after-2": "2",
+        "after-3": "3",
+        "after-4": "4",
+        "after-5": "5",
+        "after-6": "6",
+        "after-7": "7",
+        "after-8": "8",
+        "after-9": "9"
+      },
+      "groups": {
+        "first-window": "처음 윈도우",
+        "after-window": "옮겨 간 윈도우"
+      },
+      "notes": {
+        "first-sent": "이어 보냄",
+        "first-outside": "윈도우 밖",
+        "after-acked": "확인받음",
+        "after-new": "새로 보냄",
+        "after-outside": "윈도우 밖"
+      },
+      "scenarios": [
+        {
+          "id": "start",
+          "label": "처음 윈도우",
+          "caption": "윈도우 크기가 3이라 처음 윈도우는 세그먼트 1·2·3을 덮는다. A는 이 셋을 확인 응답을 기다리지 않고 이어 보내고, 윈도우 밖인 4부터는 보내지 않는다.",
+          "sources": ["tcp-flow-congestion.sliding-window"]
+        },
+        {
+          "id": "slide",
+          "label": "확인 뒤",
+          "caption": "세그먼트 1과 2를 받았다는 확인 응답이 오자 윈도우가 3·4·5로 옮겨 간다. 3은 이미 보냈으므로 A는 4와 5를 새로 보내고, 6부터는 여전히 윈도우 밖이다.",
+          "sources": ["tcp-flow-congestion.sliding-window"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.sliding-window"]
+    },
+    "receive-window-calc": {
+      "label": "호스트 B의 수신 버퍼가 응용 프로그램이 읽어 가 비운 자리, 아직 남은 데이터, 처음부터 빈자리로 나뉘는 것과, 버퍼 크기에서 남은 데이터를 빼 수신 윈도우를 셈하는 차례를 보이는 도식",
+      "svgLabel": "수신 버퍼 박스 안에 읽어 가 비운 4000, 남은 데이터 6000, 처음부터 빈 6000 세 칸을 위에서 아래로 잇고, 박스 곁에 응용 프로그램과 16000 − 6000, 수신 윈도우 10000, 윈도우 칸에 적어 알림을 차례로 놓은 그림",
+      "question": "받는 쪽은 더 받을 수 있는 양을 어떻게 셀까?",
+      "idleCaption": "호스트 B의 수신 버퍼는 16000바이트이고, B는 데이터 10000바이트를 받아 둔 뒤 응용 프로그램이 그 가운데 4000바이트를 읽어 갔다. 버튼을 고르면 버퍼 안이 어떻게 나뉘는지와 B가 알릴 수신 윈도우를 셈하는 차례를 볼 수 있다.",
+      "legend": "왼쪽 박스는 호스트 B의 수신 버퍼이고, 세 칸은 위에서부터 응용 프로그램이 읽어 가 비운 자리, 받아 두었지만 아직 읽어 가지 않은 데이터, 처음부터 비어 있던 자리다. 칸의 높이는 바이트 수에 맞춘 것이 아니다. 화살표는 데이터가 가거나 셈이 이어지는 방향이다.",
+      "nodes": {
+        "freed": "읽어 가 비운 4000",
+        "remain": "남은 데이터 6000",
+        "empty": "처음부터 빈 6000",
+        "app": "응용 프로그램",
+        "formula": "16000 − 6000",
+        "result": "수신 윈도우 10000",
+        "notify": "윈도우 칸에 적어 알림"
+      },
+      "groups": {
+        "buffer": "수신 버퍼 16000바이트"
+      },
+      "notes": {
+        "formula-note": "버퍼 크기 − 남은 양",
+        "sum-note": "4000 + 6000과 같음"
+      },
+      "scenarios": [
+        {
+          "id": "buffer",
+          "label": "버퍼 안",
+          "caption": "B의 응용 프로그램이 받아 둔 10000바이트 가운데 4000바이트를 읽어 가 그 자리가 다시 비었다. 버퍼에는 아직 읽어 가지 않은 데이터 6000바이트가 남아 있고, 처음부터 비어 있던 자리 6000바이트가 있다.",
+          "sources": ["tcp-flow-congestion.receive-window"]
+        },
+        {
+          "id": "window",
+          "label": "알릴 값",
+          "caption": "버퍼 크기 16000바이트에서 아직 남은 데이터 6000바이트를 빼면 B가 더 받을 수 있는 양 10000바이트가 된다. B는 이 값을 다음 확인 응답의 윈도우 칸에 적어 A에게 알린다.",
+          "sources": ["tcp-flow-congestion.receive-window"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.receive-window"]
+    },
+    "xon-xoff": {
+      "label": "컴퓨터가 터미널로 글자를 보내는 중에, 터미널이 멈춤 문자 XOFF로 컴퓨터의 출력을 멈추게 하고 시작 문자 XON으로 다시 잇게 하는 차례를 보이는 도식",
+      "svgLabel": "왼쪽 컴퓨터 기둥과 오른쪽 터미널 기둥 사이에 글자, XOFF(멈춤 문자), XON(시작 문자), 이어 보낸 글자를 위에서 아래로 차례대로 놓은 그림",
+      "question": "받는 쪽은 어떻게 보내는 쪽을 잠시 멈출까?",
+      "idleCaption": "컴퓨터가 터미널로 글자를 보내고, 컴퓨터에는 출력 쪽 XON/XOFF가 켜져 있다. 버튼을 고르면 터미널이 컴퓨터의 출력을 멈추게 하는 차례와 다시 잇게 하는 차례를 볼 수 있다.",
+      "legend": "왼쪽 기둥은 보내는 쪽 컴퓨터, 오른쪽 기둥은 받는 쪽 터미널이다. 두 기둥 사이의 노드는 위에서 아래로 일어나는 차례이고, 노드 양옆의 화살표는 그것이 가는 방향이다. XOFF와 XON은 글자가 오가는 바로 그 통로로 가는 글자다.",
+      "nodes": {
+        "data-1": "글자",
+        "xoff": "XOFF(멈춤 문자)",
+        "xon": "XON(시작 문자)",
+        "data-2": "이어 보낸 글자"
+      },
+      "groups": {
+        "sender": "컴퓨터",
+        "receiver": "터미널"
+      },
+      "notes": {
+        "full": "터미널이 더 받을 수 없음",
+        "stopped": "컴퓨터가 출력을 멈춤",
+        "ready": "터미널이 다시 받을 수 있음"
+      },
+      "scenarios": [
+        {
+          "id": "stop",
+          "label": "멈추게 하기",
+          "caption": "컴퓨터가 터미널로 글자를 보내다가, 터미널이 잠시 더 받을 수 없게 되면 멈춤 문자 XOFF를 컴퓨터로 보낸다. 컴퓨터는 이 글자를 알아보고 터미널로 보내던 출력을 멈춘다.",
+          "sources": ["tcp-flow-congestion.xon-xoff"]
+        },
+        {
+          "id": "resume",
+          "label": "다시 잇기",
+          "caption": "터미널이 다시 받을 수 있게 되면 시작 문자 XON을 컴퓨터로 보낸다. 이 글자를 받은 컴퓨터는 멈췄던 출력을 터미널로 이어 보낸다.",
+          "sources": ["tcp-flow-congestion.xon-xoff"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.xon-xoff"]
+    },
+    "congestion-loop": {
+      "label": "두 호스트가 같은 라우터를 지나 패킷을 보낼 때, 혼잡 제어가 없으면 버려진 패킷을 다시 보내 더 몰리는 고리가 생기고 혼잡 제어가 있으면 보내는 쪽이 보내는 양을 줄여 그 고리를 끊는 것을 견주는 도식",
+      "svgLabel": "보내는 쪽 박스 안의 호스트 A와 호스트 C가 라우터를 거쳐 호스트 B로 가는 길과, 그 아래 혼잡 제어가 있으면 박스의 보내는 양을 줄임과 라우터가 처리할 만큼, 혼잡 제어가 없으면 박스의 패킷이 버려짐과 다시 보냄과 더 몰림을 놓은 그림",
+      "question": "여럿이 한 라우터로 몰리면 무슨 일이 생길까?",
+      "idleCaption": "호스트 A와 호스트 C가 보낸 패킷이 같은 라우터를 지나 호스트 B로 간다. B는 받은 데이터를 바로 읽어 가 수신 버퍼가 넉넉하다. 버튼을 고르면 혼잡 제어가 없을 때와 있을 때 라우터 앞에서 무슨 일이 생기는지 볼 수 있다.",
+      "legend": "위 왼쪽 박스는 보내는 쪽인 호스트 A와 호스트 C다. 아래 두 박스는 혼잡 제어가 있을 때와 없을 때 이어지는 일이다. 화살표는 패킷이 가는 길이나 일이 이어지는 차례다.",
+      "nodes": {
+        "host-a": "호스트 A",
+        "host-c": "호스트 C",
+        "router": "라우터",
+        "host-b": "호스트 B",
+        "reduce": "보내는 양을 줄임",
+        "fit": "라우터가 처리할 만큼",
+        "drop": "패킷이 버려짐",
+        "resend": "다시 보냄",
+        "more": "더 몰림"
+      },
+      "groups": {
+        "senders": "보내는 쪽",
+        "with-control": "혼잡 제어가 있으면",
+        "no-control": "혼잡 제어가 없으면"
+      },
+      "scenarios": [
+        {
+          "id": "loop",
+          "label": "그대로 두면",
+          "caption": "A와 C가 함께 보내는 패킷이 라우터가 내보낼 수 있는 것보다 많아 버퍼가 차고 패킷이 버려진다. A와 C가 버려진 데이터를 다시 보내면 라우터에는 패킷이 더 몰리고, 또 버려지는 고리가 되풀이된다.",
+          "sources": ["tcp-flow-congestion.congestion-control"]
+        },
+        {
+          "id": "control",
+          "label": "혼잡 제어",
+          "caption": "A와 C는 세그먼트를 잃은 것을 네트워크가 붐빈다는 신호로 보고 저마다 보내는 양을 줄인다. 둘이 함께 보내는 양이 라우터가 처리할 수 있는 만큼으로 내려가면 버려지는 패킷이 줄고, 다시 보내던 고리가 끊긴다.",
+          "sources": ["tcp-flow-congestion.congestion-control"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.congestion-control"]
+    },
+    "send-limit": {
+      "label": "보내는 쪽이 확인받지 않은 채 내보낼 수 있는 양이, 받는 쪽이 알려 온 수신 윈도우와 보내는 쪽이 정한 혼잡 윈도우 가운데 작은 쪽으로 정해지는 것을 보이는 도식",
+      "svgLabel": "왼쪽 받는 쪽이 알려 온 값 박스의 수신 윈도우 10000과 오른쪽 보내는 쪽이 정한 값 박스의 혼잡 윈도우 6000, 혼잡 윈도우 12000이 가운데 작은 쪽으로 모이고, 그 아래에 10000바이트까지와 6000바이트까지를 놓은 그림",
+      "question": "두 윈도우 가운데 무엇이 보내는 양을 정할까?",
+      "idleCaption": "호스트 B가 알려 온 수신 윈도우는 10000바이트다. 호스트 A의 혼잡 윈도우가 6000바이트일 때와 12000바이트일 때, A가 확인받지 않은 채 내보낼 수 있는 양이 어떻게 정해지는지 버튼을 골라 볼 수 있다.",
+      "legend": "왼쪽 박스는 받는 쪽인 호스트 B가 윈도우 칸으로 알려 온 값이고, 오른쪽 박스는 보내는 쪽인 호스트 A가 스스로 정해 들고 있는 값이다. 값은 모두 바이트 수다. 화살표는 두 값을 견주어 작은 쪽을 고르는 차례다.",
+      "nodes": {
+        "rwnd": "수신 윈도우 10000",
+        "cwnd-small": "혼잡 윈도우 6000",
+        "cwnd-large": "혼잡 윈도우 12000",
+        "min": "작은 쪽",
+        "result-rwnd": "10000바이트까지",
+        "result-small": "6000바이트까지"
+      },
+      "groups": {
+        "receiver": "받는 쪽이 알려 온 값",
+        "sender": "보내는 쪽이 정한 값"
+      },
+      "scenarios": [
+        {
+          "id": "cwnd-smaller",
+          "label": "혼잡 윈도우가 작을 때",
+          "caption": "혼잡 윈도우 6000바이트가 수신 윈도우 10000바이트보다 작으므로 A는 6000바이트까지 보낸다. B는 더 받을 수 있지만, 네트워크 쪽 한도인 혼잡 윈도우가 보내는 양을 정한다.",
+          "sources": ["tcp-flow-congestion.congestion-window"]
+        },
+        {
+          "id": "rwnd-smaller",
+          "label": "수신 윈도우가 작을 때",
+          "caption": "혼잡 윈도우가 12000바이트로 커져도 수신 윈도우 10000바이트가 더 작으므로 A는 10000바이트까지 보낸다. 이번에는 받는 쪽 한도인 수신 윈도우가 보내는 양을 정한다.",
+          "sources": ["tcp-flow-congestion.congestion-window"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.congestion-window"]
+    },
+    "slow-start-growth": {
+      "label": "느린 시작에서 혼잡 윈도우가 확인 응답 하나마다 1씩, RTT 하나마다 두 배로 커져 ssthresh에 이르는 차례를 보이는 도식",
+      "svgLabel": "처음: 2, ACK 1: 3, ACK 2: 4, RTT 1 뒤: 4, RTT 2 뒤: 8, 혼잡 회피로 넘어감을 놓은 그림",
+      "question": "느린 시작에서 혼잡 윈도우는 얼마나 빨리 커질까?",
+      "idleCaption": "호스트 A가 혼잡 윈도우 2에서 느린 시작을 하고, ssthresh는 8로 정해 둔 장면이다. 버튼을 고르면 혼잡 윈도우가 확인 응답 하나마다, 그리고 RTT 하나마다 어떻게 커지는지 볼 수 있다.",
+      "legend": "노드의 수는 그때의 혼잡 윈도우를 꽉 찬 세그먼트 개수로 센 값이고, 화살표는 앞의 값에서 뒤의 값으로 바뀌는 차례다. ACK 1: 3은 첫째 확인 응답을 받은 뒤 혼잡 윈도우가 3이 되었다는 뜻이다. 곁말은 값이 늘어나는 폭을 적는다.",
+      "nodes": {
+        "start": "처음: 2",
+        "ack1": "ACK 1: 3",
+        "ack2": "ACK 2: 4",
+        "rtt1": "RTT 1 뒤: 4",
+        "rtt2": "RTT 2 뒤: 8",
+        "to-ca": "혼잡 회피로 넘어감"
+      },
+      "notes": {
+        "ack-note": "ACK마다 1씩 늘어남",
+        "double-note": "RTT마다 두 배",
+        "threshold-note": "ssthresh 8과 같아짐"
+      },
+      "scenarios": [
+        {
+          "id": "per-ack",
+          "label": "ACK 하나마다",
+          "caption": "혼잡 윈도우 2로 보낸 세그먼트 2개의 확인 응답이 하나 올 때마다 혼잡 윈도우가 1씩 늘어 3, 4가 된다. 두 확인 응답을 다 받으면 RTT 하나가 지난 것이므로, RTT 하나 만에 2에서 4로 두 배가 된다.",
+          "sources": ["tcp-flow-congestion.slow-start"]
+        },
+        {
+          "id": "per-rtt",
+          "label": "RTT마다",
+          "caption": "RTT 하나가 지날 때마다 혼잡 윈도우가 2에서 4로, 4에서 8로 두 배가 된다. 8이 ssthresh 8과 같아지면 A는 느린 시작을 그치고 혼잡 회피로 넘어간다.",
+          "sources": ["tcp-flow-congestion.slow-start"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.slow-start"]
+    },
+    "congestion-avoidance": {
+      "label": "혼잡 회피에서 혼잡 윈도우가 RTT마다 하나씩 커지다가, 타임아웃이 나면 ssthresh를 낮추고 혼잡 윈도우 1에서 느린 시작을 다시 하는 차례를 보이는 도식",
+      "svgLabel": "혼잡 윈도우 8, 9, 10과 타임아웃, 그 뒤의 ssthresh 5와 혼잡 윈도우 1, 2, 4, 5, 혼잡 회피로 넘어감을 놓은 그림",
+      "question": "ssthresh에 이른 뒤 혼잡 윈도우는 어떻게 커지고, 타임아웃이 나면 어디로 갈까?",
+      "idleCaption": "느린 시작으로 혼잡 윈도우가 ssthresh 8에 이른 뒤의 호스트 A다. 버튼을 고르면 혼잡 회피에서 혼잡 윈도우가 커지는 모습과, 타임아웃이 난 뒤 혼잡 윈도우와 ssthresh가 어떻게 바뀌는지 볼 수 있다.",
+      "legend": "노드의 수는 혼잡 윈도우나 ssthresh를 꽉 찬 세그먼트 개수로 센 값이고, 화살표는 앞의 것에서 뒤의 것으로 바뀌는 차례다. 곁말은 값이 늘어나는 폭이나 그 값을 어떻게 셈했는지를 적는다.",
+      "nodes": {
+        "c8": "혼잡 윈도우 8",
+        "c9": "혼잡 윈도우 9",
+        "c10": "혼잡 윈도우 10",
+        "timeout": "타임아웃",
+        "ssthresh-5": "ssthresh 5",
+        "cwnd-1": "혼잡 윈도우 1",
+        "c2": "혼잡 윈도우 2",
+        "c4": "혼잡 윈도우 4",
+        "c5": "혼잡 윈도우 5",
+        "ca": "혼잡 회피로 넘어감"
+      },
+      "notes": {
+        "grow-note": "RTT마다 1씩 늘어남",
+        "flight-note": "FlightSize 10의 절반",
+        "double-note": "RTT마다 두 배",
+        "equal-note": "ssthresh 5와 같아짐"
+      },
+      "scenarios": [
+        {
+          "id": "grow",
+          "label": "하나씩 늘리기",
+          "caption": "혼잡 윈도우가 ssthresh 8에 이른 뒤에는 RTT 하나 동안 확인 응답을 여러 개 받아도 1씩 늘린다. 그래서 혼잡 윈도우는 RTT마다 8, 9, 10으로 하나씩 커진다.",
+          "sources": ["tcp-flow-congestion.congestion-avoidance"]
+        },
+        {
+          "id": "timeout",
+          "label": "타임아웃 뒤",
+          "caption": "혼잡 윈도우 10으로 보내던 중 타임아웃이 나면 A는 ssthresh를 FlightSize 10의 절반인 5로 낮추고 혼잡 윈도우를 1로 줄인다. 느린 시작으로 1, 2, 4로 커지다가 다음 RTT의 첫 확인 응답에 5가 되어 ssthresh와 같아지면 혼잡 회피로 넘어간다.",
+          "sources": ["tcp-flow-congestion.congestion-avoidance"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.congestion-avoidance"]
+    },
+    "fast-recovery": {
+      "label": "셋째 중복 ACK를 받은 뒤 빠른 회복이 있으면 혼잡 윈도우를 ssthresh에 3을 더한 값으로 두고 이어 가다 혼잡 회피로 넘어가고, 빠른 회복이 없으면 혼잡 윈도우 1에서 느린 시작을 다시 하는 차례를 견주는 도식",
+      "svgLabel": "혼잡 윈도우 20, 셋째 중복 ACK, ssthresh 10에서 두 갈래로 나뉘어 혼잡 윈도우 13, 새 ACK 뒤: 10, 혼잡 회피: 11로 가는 갈래와 혼잡 윈도우 1, 느린 시작으로 가는 갈래를 놓은 그림",
+      "question": "중복 ACK 셋 뒤에 혼잡 윈도우는 어디까지 내려갈까?",
+      "idleCaption": "혼잡 윈도우 20으로 세그먼트 20개를 보내 두었다가 그 가운데 하나를 잃은 호스트 A다. 버튼을 고르면 셋째 중복 ACK를 받은 뒤 빠른 회복이 있을 때와 없을 때 혼잡 윈도우가 어디까지 내려가는지 볼 수 있다.",
+      "legend": "노드의 수는 혼잡 윈도우나 ssthresh를 꽉 찬 세그먼트 개수로 센 값이고, 화살표는 앞의 것에서 뒤의 것으로 바뀌는 차례다. 새 ACK 뒤: 10은 새 데이터를 확인하는 확인 응답을 받은 뒤 혼잡 윈도우가 10이 되었다는 뜻이고, 혼잡 회피: 11은 혼잡 회피로 RTT 하나가 지나 11이 되었다는 뜻이다.",
+      "nodes": {
+        "c20": "혼잡 윈도우 20",
+        "dup3": "셋째 중복 ACK",
+        "ssthresh": "ssthresh 10",
+        "c13": "혼잡 윈도우 13",
+        "new-ack": "새 ACK 뒤: 10",
+        "ca11": "혼잡 회피: 11",
+        "c1": "혼잡 윈도우 1",
+        "slow": "느린 시작"
+      },
+      "notes": {
+        "half-note": "FlightSize 20의 절반",
+        "reno-note": "TCP Reno",
+        "tahoe-note": "TCP Tahoe",
+        "dup-note": "중복 ACK마다 1씩 늘어남",
+        "double-note": "RTT마다 두 배"
+      },
+      "scenarios": [
+        {
+          "id": "with",
+          "label": "빠른 회복",
+          "caption": "셋째 중복 ACK를 받은 A는 ssthresh를 FlightSize 20의 절반인 10으로 낮추고 잃은 세그먼트를 다시 보낸 뒤, 혼잡 윈도우를 10 + 3 = 13으로 둔다. 중복 ACK가 더 오면 1씩 늘리다가 새 ACK가 오면 10으로 줄이고, 혼잡 회피로 이어 가 RTT 하나 뒤 11이 된다. TCP Reno의 동작이다.",
+          "sources": ["tcp-flow-congestion.fast-recovery"]
+        },
+        {
+          "id": "without",
+          "label": "빠른 회복이 없으면",
+          "caption": "빠른 회복이 없는 TCP Tahoe라면 A가 ssthresh를 10으로 낮추고 잃은 세그먼트를 다시 보내는 데까지는 같지만, 혼잡 윈도우를 1로 줄인다. 그리고 느린 시작으로 1에서 RTT마다 두 배씩 다시 키운다.",
+          "sources": ["tcp-flow-congestion.fast-recovery"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.fast-recovery"]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}
