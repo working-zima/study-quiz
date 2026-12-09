@@ -312,6 +312,7 @@ import { RarpDirectionDiagram } from './RarpDirectionDiagram'
 import { RbacAssignmentDiagram } from './RbacAssignmentDiagram'
 import { RbacScopeDiagram } from './RbacScopeDiagram'
 import { ReceiveBufferOverflowDiagram } from './ReceiveBufferOverflowDiagram'
+import { ReceiveWindowCalcDiagram } from './ReceiveWindowCalcDiagram'
 import { RecordTypesDiagram } from './RecordTypesDiagram'
 import { RedirectionFlowDiagram } from './RedirectionFlowDiagram'
 import { RegionConditionDiagram } from './RegionConditionDiagram'
@@ -452,6 +453,7 @@ import { WlanTransmissionDiagram } from './WlanTransmissionDiagram'
 import { WorkFoldersSyncDiagram } from './WorkFoldersSyncDiagram'
 import { WorkingDirectoryDiagram } from './WorkingDirectoryDiagram'
 import { WpanStandardsDiagram } from './WpanStandardsDiagram'
+import { XonXoffDiagram } from './XonXoffDiagram'
 import { ZeroTrustDiagram } from './ZeroTrustDiagram'
 import { ZigbeeStackDiagram } from './ZigbeeStackDiagram'
 import { ZoneIsolationDiagram } from './ZoneIsolationDiagram'
@@ -715,6 +717,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-retransmission.fast-retransmit': FastRetransmitDiagram,
   'tcp-flow-congestion.flow-control': ReceiveBufferOverflowDiagram,
   'tcp-flow-congestion.sliding-window': SlidingWindowDiagram,
+  'tcp-flow-congestion.receive-window': ReceiveWindowCalcDiagram,
+  'tcp-flow-congestion.xon-xoff': XonXoffDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
