@@ -104,6 +104,7 @@ import { DrChoiceDiagram } from './DrChoiceDiagram'
 import { DriftScopeDiagram } from './DriftScopeDiagram'
 import { DsCommandsDiagram } from './DsCommandsDiagram'
 import { DuplexDiagram } from './DuplexDiagram'
+import { DuplicateAckDiagram } from './DuplicateAckDiagram'
 import { EchoDiagram } from './EchoDiagram'
 import { EcsRolesDiagram } from './EcsRolesDiagram'
 import { EcsStructureDiagram } from './EcsStructureDiagram'
@@ -335,6 +336,7 @@ import { Route53HealthDiagram } from './Route53HealthDiagram'
 import { Route53HybridDnsDiagram } from './Route53HybridDnsDiagram'
 import { RouteFailoverDiagram } from './RouteFailoverDiagram'
 import { RoutingTableDiagram } from './RoutingTableDiagram'
+import { RtoTimerDiagram } from './RtoTimerDiagram'
 import { RunCommandsDiagram } from './RunCommandsDiagram'
 import { RunlevelTargetsDiagram } from './RunlevelTargetsDiagram'
 import { RwxMeaningDiagram } from './RwxMeaningDiagram'
@@ -705,6 +707,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-retransmission.go-back-n-arq': GoBackNDiagram,
   'tcp-retransmission.selective-repeat-arq': SelectiveRepeatDiagram,
   'tcp-retransmission.tcp-retransmission-scheme': TcpSackDiagram,
+  'tcp-retransmission.retransmission-timeout': RtoTimerDiagram,
+  'tcp-retransmission.duplicate-ack': DuplicateAckDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,

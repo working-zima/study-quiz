@@ -279,6 +279,106 @@
       "sources": [
         "tcp-retransmission.tcp-retransmission-scheme"
       ]
+    },
+    "rto-timer": {
+      "label": "처음 잰 RTT로 재전송 타이머의 길이 RTO를 셈하고, 타이머가 끝나면 세그먼트를 다시 보내며 RTO를 두 배로 늘리는 차례를 보이는 도식",
+      "svgLabel": "잰 RTT 400 ms에서 SRTT 400 ms와 RTTVAR 200 ms를 담은 기억해 두는 두 값 박스를 거쳐 RTO = 400 + 4 × 200, RTO 1200 ms로 잇고, 이어서 타이머 끝남, 다시 보냄, RTO 2.4 s로 이은 그림",
+      "question": "다시 보내기 전에 얼마나 기다릴까?",
+      "idleCaption": "호스트 A가 처음 잰 RTT 400 ms로 재전송 타이머의 길이 RTO를 정하는 장면이다. 버튼을 고르면 RTO를 셈하는 차례와, 확인 응답 없이 타이머가 끝났을 때 A가 하는 일을 볼 수 있다.",
+      "legend": "노드는 값이나 호스트 A가 하는 일이고, 화살표는 앞의 것에서 뒤의 것으로 이어지는 차례다. 기억해 두는 두 값 박스는 A가 RTO를 셈하려고 기억해 두는 SRTT와 RTTVAR다. 곁말은 옆 노드의 값을 어떻게 얻었는지 적는다.",
+      "nodes": {
+        "rtt": "잰 RTT 400 ms",
+        "srtt": "SRTT 400 ms",
+        "rttvar": "RTTVAR 200 ms",
+        "formula": "RTO = 400 + 4 × 200",
+        "result": "RTO 1200 ms",
+        "timer-expired": "타이머 끝남",
+        "resend": "다시 보냄",
+        "rto-double": "RTO 2.4 s"
+      },
+      "groups": {
+        "values": "기억해 두는 두 값"
+      },
+      "notes": {
+        "srtt-note": "잰 RTT 그대로",
+        "rttvar-note": "잰 RTT의 절반",
+        "floor-note": "1초보다 커서 올리지 않음",
+        "double-note": "1200 × 2 = 2400 ms"
+      },
+      "scenarios": [
+        {
+          "id": "compute",
+          "label": "RTO 셈하기",
+          "caption": "처음 잰 RTT가 400 ms이므로 SRTT는 그대로 400 ms, RTTVAR는 그 절반인 200 ms다. RTO는 SRTT에 RTTVAR의 4배를 더한 400 + 800 = 1200 ms이고, 1초보다 크므로 1초로 올리지 않는다.",
+          "sources": [
+            "tcp-retransmission.retransmission-timeout"
+          ]
+        },
+        {
+          "id": "backoff",
+          "label": "끝날 때마다 두 배",
+          "caption": "1200 ms가 지나도록 확인 응답이 오지 않아 타이머가 끝나면, A는 확인받지 못한 세그먼트 가운데 가장 앞의 것을 다시 보낸다. 그리고 RTO를 두 배인 2400 ms, 곧 2.4 s로 늘려 타이머를 다시 켠다.",
+          "sources": [
+            "tcp-retransmission.retransmission-timeout"
+          ]
+        }
+      ],
+      "sources": [
+        "tcp-retransmission.retransmission-timeout"
+      ]
+    },
+    "duplicate-ack": {
+      "label": "TCP에서 세그먼트 하나가 사라졌을 때와 늦게 닿았을 때, 받는 쪽이 보내는 확인 응답 번호가 어떻게 되는지 견주는 도식",
+      "svgLabel": "호스트 A와 호스트 B 두 기둥 사이에 순서 번호 20001, ACK 21001, 순서 번호 21001, 순서 번호 22001, ACK 21001, 순서 번호 23001, ACK 21001, 순서 번호 24001, ACK 21001, 순서 번호 21001, ACK 23001을 위에서 아래로 놓은 그림",
+      "question": "세그먼트 하나가 빠지면 확인 응답은 어떻게 될까?",
+      "idleCaption": "호스트 A가 1,000바이트씩 실은 세그먼트를 순서 번호 20001부터 차례로 보내는 장면이다. 버튼을 고르면 21001 세그먼트가 사라졌을 때와 늦게 닿았을 때 B가 어떤 확인 응답을 보내는지 볼 수 있다.",
+      "legend": "왼쪽 기둥은 보내는 쪽 호스트 A, 오른쪽 기둥은 받는 쪽 호스트 B다. 가운데 노드는 오가는 세그먼트나 확인 응답이고, 위에서 아래로 일어나는 차례대로 놓였다. ACK 21001은 확인 응답 번호가 21001인 확인 응답이다. 화살표는 가는 방향이고, B에 닿지 않고 끊긴 화살표는 그 세그먼트가 그때 닿지 못했다는 뜻이다. B 기둥 안의 곁말은 같은 줄의 세그먼트가 B에서 어떻게 되었는지다.",
+      "nodes": {
+        "seg-20001": "순서 번호 20001",
+        "ack-first": "ACK 21001",
+        "seg-21001": "순서 번호 21001",
+        "seg-22001": "순서 번호 22001",
+        "dup-1": "ACK 21001",
+        "seg-23001": "순서 번호 23001",
+        "dup-2": "ACK 21001",
+        "seg-24001": "순서 번호 24001",
+        "dup-3": "ACK 21001",
+        "late-21001": "순서 번호 21001",
+        "ack-23001": "ACK 23001"
+      },
+      "groups": {
+        "sender": "호스트 A",
+        "receiver": "호스트 B"
+      },
+      "notes": {
+        "lost": "사라짐",
+        "hold-22001": "받아 둠",
+        "hold-23001": "받아 둠",
+        "hold-24001": "받아 둠",
+        "count": "A는 ACK 21001을 네 번 받음",
+        "late": "늦게 닿음"
+      },
+      "scenarios": [
+        {
+          "id": "loss",
+          "label": "사라졌을 때",
+          "caption": "21001 세그먼트가 사라져 B는 뒤의 세 세그먼트를 받을 때마다 받아 두지만, 21001번부터가 비어 있어 확인 응답 번호는 계속 21001이다. A는 ACK 21001을 네 번 받고, 첫 번째 뒤의 셋이 중복 ACK다.",
+          "sources": [
+            "tcp-retransmission.duplicate-ack"
+          ]
+        },
+        {
+          "id": "reorder",
+          "label": "늦게 닿았을 때",
+          "caption": "21001 세그먼트가 사라지지 않고 22001 세그먼트보다 늦게 닿았다. B는 22001 세그먼트를 받아 두고 중복 ACK 21001을 한 번 보낸 뒤, 21001 세그먼트로 빈자리가 채워지면 ACK 23001을 보낸다. 차례만 바뀌어도 중복 ACK가 생긴다.",
+          "sources": [
+            "tcp-retransmission.duplicate-ack"
+          ]
+        }
+      ],
+      "sources": [
+        "tcp-retransmission.duplicate-ack"
+      ]
     }
   },
   "tables": {},
