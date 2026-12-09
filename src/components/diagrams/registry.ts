@@ -311,6 +311,7 @@ import { RaidStripingDiagram } from './RaidStripingDiagram'
 import { RarpDirectionDiagram } from './RarpDirectionDiagram'
 import { RbacAssignmentDiagram } from './RbacAssignmentDiagram'
 import { RbacScopeDiagram } from './RbacScopeDiagram'
+import { ReceiveBufferOverflowDiagram } from './ReceiveBufferOverflowDiagram'
 import { RecordTypesDiagram } from './RecordTypesDiagram'
 import { RedirectionFlowDiagram } from './RedirectionFlowDiagram'
 import { RegionConditionDiagram } from './RegionConditionDiagram'
@@ -362,6 +363,7 @@ import { SipCallDiagram } from './SipCallDiagram'
 import { SiteBindingsDiagram } from './SiteBindingsDiagram'
 import { SiteToSiteVpnDiagram } from './SiteToSiteVpnDiagram'
 import { SlaacDiagram } from './SlaacDiagram'
+import { SlidingWindowDiagram } from './SlidingWindowDiagram'
 import { SmbShareAccessDiagram } from './SmbShareAccessDiagram'
 import { SmtpDialogueDiagram } from './SmtpDialogueDiagram'
 import { SnmpPollTrapDiagram } from './SnmpPollTrapDiagram'
@@ -711,6 +713,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-retransmission.retransmission-timeout': RtoTimerDiagram,
   'tcp-retransmission.duplicate-ack': DuplicateAckDiagram,
   'tcp-retransmission.fast-retransmit': FastRetransmitDiagram,
+  'tcp-flow-congestion.flow-control': ReceiveBufferOverflowDiagram,
+  'tcp-flow-congestion.sliding-window': SlidingWindowDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
