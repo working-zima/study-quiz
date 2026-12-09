@@ -316,6 +316,45 @@
         }
       ],
       "sources": ["tcp-flow-congestion.congestion-avoidance"]
+    },
+    "fast-recovery": {
+      "label": "셋째 중복 ACK를 받은 뒤 빠른 회복이 있으면 혼잡 윈도우를 ssthresh에 3을 더한 값으로 두고 이어 가다 혼잡 회피로 넘어가고, 빠른 회복이 없으면 혼잡 윈도우 1에서 느린 시작을 다시 하는 차례를 견주는 도식",
+      "svgLabel": "혼잡 윈도우 20, 셋째 중복 ACK, ssthresh 10에서 두 갈래로 나뉘어 혼잡 윈도우 13, 새 ACK 뒤: 10, 혼잡 회피: 11로 가는 갈래와 혼잡 윈도우 1, 느린 시작으로 가는 갈래를 놓은 그림",
+      "question": "중복 ACK 셋 뒤에 혼잡 윈도우는 어디까지 내려갈까?",
+      "idleCaption": "혼잡 윈도우 20으로 세그먼트 20개를 보내 두었다가 그 가운데 하나를 잃은 호스트 A다. 버튼을 고르면 셋째 중복 ACK를 받은 뒤 빠른 회복이 있을 때와 없을 때 혼잡 윈도우가 어디까지 내려가는지 볼 수 있다.",
+      "legend": "노드의 수는 혼잡 윈도우나 ssthresh를 꽉 찬 세그먼트 개수로 센 값이고, 화살표는 앞의 것에서 뒤의 것으로 바뀌는 차례다. 새 ACK 뒤: 10은 새 데이터를 확인하는 확인 응답을 받은 뒤 혼잡 윈도우가 10이 되었다는 뜻이고, 혼잡 회피: 11은 혼잡 회피로 RTT 하나가 지나 11이 되었다는 뜻이다.",
+      "nodes": {
+        "c20": "혼잡 윈도우 20",
+        "dup3": "셋째 중복 ACK",
+        "ssthresh": "ssthresh 10",
+        "c13": "혼잡 윈도우 13",
+        "new-ack": "새 ACK 뒤: 10",
+        "ca11": "혼잡 회피: 11",
+        "c1": "혼잡 윈도우 1",
+        "slow": "느린 시작"
+      },
+      "notes": {
+        "half-note": "FlightSize 20의 절반",
+        "reno-note": "TCP Reno",
+        "tahoe-note": "TCP Tahoe",
+        "dup-note": "중복 ACK마다 1씩 늘어남",
+        "double-note": "RTT마다 두 배"
+      },
+      "scenarios": [
+        {
+          "id": "with",
+          "label": "빠른 회복",
+          "caption": "셋째 중복 ACK를 받은 A는 ssthresh를 FlightSize 20의 절반인 10으로 낮추고 잃은 세그먼트를 다시 보낸 뒤, 혼잡 윈도우를 10 + 3 = 13으로 둔다. 중복 ACK가 더 오면 1씩 늘리다가 새 ACK가 오면 10으로 줄이고, 혼잡 회피로 이어 가 RTT 하나 뒤 11이 된다. TCP Reno의 동작이다.",
+          "sources": ["tcp-flow-congestion.fast-recovery"]
+        },
+        {
+          "id": "without",
+          "label": "빠른 회복이 없으면",
+          "caption": "빠른 회복이 없는 TCP Tahoe라면 A가 ssthresh를 10으로 낮추고 잃은 세그먼트를 다시 보내는 데까지는 같지만, 혼잡 윈도우를 1로 줄인다. 그리고 느린 시작으로 1에서 RTT마다 두 배씩 다시 키운다.",
+          "sources": ["tcp-flow-congestion.fast-recovery"]
+        }
+      ],
+      "sources": ["tcp-flow-congestion.fast-recovery"]
     }
   },
   "tables": {},

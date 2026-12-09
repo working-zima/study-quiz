@@ -131,6 +131,7 @@ import { ExpectedSpeedDiagram } from './ExpectedSpeedDiagram'
 import { ExpressRouteDiagram } from './ExpressRouteDiagram'
 import { ExtensionChainDiagram } from './ExtensionChainDiagram'
 import { ExternalIdentitiesDiagram } from './ExternalIdentitiesDiagram'
+import { FastRecoveryDiagram } from './FastRecoveryDiagram'
 import { FastRetransmitDiagram } from './FastRetransmitDiagram'
 import { FcsCheckDiagram } from './FcsCheckDiagram'
 import { FddiDualRingDiagram } from './FddiDualRingDiagram'
@@ -727,6 +728,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-flow-congestion.congestion-window': SendLimitDiagram,
   'tcp-flow-congestion.slow-start': SlowStartGrowthDiagram,
   'tcp-flow-congestion.congestion-avoidance': CongestionAvoidanceDiagram,
+  'tcp-flow-congestion.fast-recovery': FastRecoveryDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
