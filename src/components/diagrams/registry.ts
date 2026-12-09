@@ -341,6 +341,7 @@ import { RwxMeaningDiagram } from './RwxMeaningDiagram'
 import { S3ClassMapDiagram } from './S3ClassMapDiagram'
 import { ScaleSetDiagram } from './ScaleSetDiagram'
 import { SdnPlanesDiagram } from './SdnPlanesDiagram'
+import { SelectiveRepeatDiagram } from './SelectiveRepeatDiagram'
 import { SensitivityLabelDiagram } from './SensitivityLabelDiagram'
 import { SentinelFlowDiagram } from './SentinelFlowDiagram'
 import { SequenceNumbersDiagram } from './SequenceNumbersDiagram'
@@ -393,6 +394,7 @@ import { TaskPlacementDiagram } from './TaskPlacementDiagram'
 import { TcpControlBitsDiagram } from './TcpControlBitsDiagram'
 import { TcpHeaderDiagram } from './TcpHeaderDiagram'
 import { TcpReliabilityDiagram } from './TcpReliabilityDiagram'
+import { TcpSackDiagram } from './TcpSackDiagram'
 import { TcpStatesDiagram } from './TcpStatesDiagram'
 import { TdmSlotsDiagram } from './TdmSlotsDiagram'
 import { TemplateDeploymentDiagram } from './TemplateDeploymentDiagram'
@@ -701,6 +703,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-retransmission.arq': ArqLoopDiagram,
   'tcp-retransmission.stop-and-wait-arq': StopAndWaitDiagram,
   'tcp-retransmission.go-back-n-arq': GoBackNDiagram,
+  'tcp-retransmission.selective-repeat-arq': SelectiveRepeatDiagram,
+  'tcp-retransmission.tcp-retransmission-scheme': TcpSackDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
