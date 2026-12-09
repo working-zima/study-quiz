@@ -61,6 +61,7 @@ import { CollisionDomainDiagram } from './CollisionDomainDiagram'
 import { ColumnarFormatDiagram } from './ColumnarFormatDiagram'
 import { CompositeSlaDiagram } from './CompositeSlaDiagram'
 import { ConditionalAccessDiagram } from './ConditionalAccessDiagram'
+import { CongestionAvoidanceDiagram } from './CongestionAvoidanceDiagram'
 import { CongestionLoopDiagram } from './CongestionLoopDiagram'
 import { ConnectionCloseDiagram } from './ConnectionCloseDiagram'
 import { ContainerImageDiagram } from './ContainerImageDiagram'
@@ -367,6 +368,7 @@ import { SiteBindingsDiagram } from './SiteBindingsDiagram'
 import { SiteToSiteVpnDiagram } from './SiteToSiteVpnDiagram'
 import { SlaacDiagram } from './SlaacDiagram'
 import { SlidingWindowDiagram } from './SlidingWindowDiagram'
+import { SlowStartGrowthDiagram } from './SlowStartGrowthDiagram'
 import { SmbShareAccessDiagram } from './SmbShareAccessDiagram'
 import { SmtpDialogueDiagram } from './SmtpDialogueDiagram'
 import { SnmpPollTrapDiagram } from './SnmpPollTrapDiagram'
@@ -723,6 +725,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-flow-congestion.xon-xoff': XonXoffDiagram,
   'tcp-flow-congestion.congestion-control': CongestionLoopDiagram,
   'tcp-flow-congestion.congestion-window': SendLimitDiagram,
+  'tcp-flow-congestion.slow-start': SlowStartGrowthDiagram,
+  'tcp-flow-congestion.congestion-avoidance': CongestionAvoidanceDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
