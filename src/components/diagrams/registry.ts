@@ -18,6 +18,7 @@ import { ArpCacheDiagram } from './ArpCacheDiagram'
 import { ArpExchangeDiagram } from './ArpExchangeDiagram'
 import { ArpHopsDiagram } from './ArpHopsDiagram'
 import { ArpPurposeDiagram } from './ArpPurposeDiagram'
+import { ArqLoopDiagram } from './ArqLoopDiagram'
 import { AsPathDiagram } from './AsPathDiagram'
 import { AuthVsAuthzDiagram } from './AuthVsAuthzDiagram'
 import { AutonomousSystemsDiagram } from './AutonomousSystemsDiagram'
@@ -115,6 +116,7 @@ import { EmrNodeRolesDiagram } from './EmrNodeRolesDiagram'
 import { EmrRuntimeRoleDiagram } from './EmrRuntimeRoleDiagram'
 import { EncapsulationDiagram } from './EncapsulationDiagram'
 import { EntraConnectDiagram } from './EntraConnectDiagram'
+import { ErrorControlWaysDiagram } from './ErrorControlWaysDiagram'
 import { EtcFilesDiagram } from './EtcFilesDiagram'
 import { EtherTypeLengthDiagram } from './EtherTypeLengthDiagram'
 import { EthernetFrameDiagram } from './EthernetFrameDiagram'
@@ -693,6 +695,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-connection.opening-states': OpeningStatesDiagram,
   'tcp-connection.closing-states': ClosingStatesDiagram,
   'tcp-connection.time-wait': TimeWaitDiagram,
+  'tcp-retransmission.error-control': ErrorControlWaysDiagram,
+  'tcp-retransmission.arq': ArqLoopDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
