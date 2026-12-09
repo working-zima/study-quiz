@@ -214,6 +214,11 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 「(phase 83 step 18)」이 붙은 줄은 phase 83 step 18에서 `raid-storage`의 RAID, RAID 0을 쓰며 더했다(2026-11-21) — 새로 읽은 문서는 없고, step 17이 확인한 사실이 본문에 어떤 모양으로 쓰였는지를 그 항목에 줄로 적었다.
 「(phase 83 step 19)」가 붙은 줄은 phase 83 step 19에서 `raid-storage`의 RAID 1, RAID 5를 쓰며 더했다(2026-11-21) — 새로 읽은 문서는 없고, step 17이 확인한 사실이 본문에 어떤 모양으로 쓰였는지를 그 항목에 줄로 적었다.
 「(phase 83 step 20)」이 붙은 줄은 phase 83 step 20에서 `raid-storage`의 DAS·NAS·SAN을 쓰며 더했다(2026-11-21) — 새로 읽은 문서는 없고, step 17이 확인한 사실이 본문에 어떤 모양으로 쓰였는지를 그 항목에 줄로 적었다.
+「(phase 84 step 0)」이 붙은 줄과 항목은 phase 84 step 0에서 `tcp-retransmission` 주제의 개념 아홉(오류 제어, ARQ, Stop-and-Wait ARQ, Go-Back-N ARQ, Selective Repeat ARQ, TCP의 재전송 방식, 재전송 타임아웃, 중복 ACK, 빠른 재전송)이 쓸 사실을 확인하며 더했다(확인한 날 2026-12-09).
+이 주제는 강의 주제라 강의(Ch4-7)·표준·면접을 쓴다. RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로 받아 절을 직접 읽었다. ITU-T 권고는 권고 페이지(`itu.int/rec/T-REC-…/en`)에서 판·승인일·상태를 확인하고, 브라우저 머리(User-Agent·Accept)를 붙여 무료 PDF를 IPv4로 받아 PyMuPDF로 글자를 뽑아 절을 읽었다.
+**ARQ 세 방식의 근거는 IETF의 링크 ARQ 권고(RFC 3366, BCP 62)와 ITU-T의 링크 계층 절차(V.42의 LAPM, X.25의 LAPB, Q.921의 LAPD — REJ와 SREJ)다.** HDLC 표준(ISO/IEC 13239)은 무료로 열리지 않아 읽지 않았고, 그것을 따른 ITU-T 권고가 말하는 만큼만 적었다. 강의가 그림 출처로 가리킨 교재(Kurose)와 위키백과는 쓰지 않았다.
+**프레임 길이를 바꾸는 ARQ를 「adaptive ARQ」라 부른 허용 출처는 찾지 못했다**(`exam-notes.md` E56). 「pipelining」이라는 말도 읽은 문서(RFC 3366·9293·5681·6298·1122, ITU-T X.200·V.42·X.25·Q.921)에 없어, 파이프라이닝은 강의(p293)의 이름으로만 쓴다.
+**기출이 묻지 않는 것은 사실로 가져오지 않았다** — ARQ의 순서 번호 공간과 윈도우 크기의 관계, HDLC·LAPB·LAPM의 프레임 형식과 감독 프레임 전체(RR·RNR·FRMR 등)·P/F 비트·N400 같은 매개변수, TCP 타임스탬프 옵션, SACK 블록의 형식, Karn 알고리즘의 세부. 흐름 제어·슬라이딩 윈도우·혼잡 제어(빠른 회복 포함)는 phase 84 step 6의 몫이라 이 step에서 정리하지 않았다.
 
 ---
 
@@ -248,6 +253,20 @@ https://www.itu.int/rec/T-REC-X.200-199407-I/en
 쓰인 곳: 면접 수정 이력 I1, I9, I10, `protocols-encapsulation.reference-model`, `protocols-encapsulation.osi-model`, `protocols-encapsulation.encapsulation`, `protocols-encapsulation.decapsulation`, `protocols-encapsulation.pdu-names`,
 `protocols-encapsulation.protocol`, `protocols-encapsulation.packet-switching`, `exam-notes.md` E1·E3, (phase 72 step 5) `ethernet.fcs`(데이터 링크 계층의 프로토콜 가운데 오류를 고치는 것도 있다, §7.6.2.2)
 (phase 82 step 19) 쓰인 곳: `network-security.vpn-protocols` 문단 0(OSI 모델은 일곱 계층이고 아래에서부터 번호를 붙인다 — 물리(1)·데이터 링크(2)·네트워크(3)·전송(4) 계층, 그 위에 셋 더 있고 맨 위가 응용 계층. 계층마다 맡는 일은 `protocols-encapsulation.osi-model`과 뜻을 맞춰 한 줄씩 썼다), 도식 `VpnProtocolLayersDiagram`(`vpn-protocol-layers`)의 계층 칸 셋
+- (phase 84 step 0, 2026-12-09 같은 판을 IPv4로 다시 받아 읽음 — 1994-07-01 승인, In force) **계층이 하는 일의 이름**:
+  - 흐름 제어(flow control)는 한 계층 안이나 이웃한 계층 사이에서 데이터가 흐르는 것을 조절하는 기능이다 — §5.8.1.8. 순서 맞추기(sequencing)는 위 계층이 넘긴 데이터 단위의 차례를 지키는 기능이다 — §5.8.1.15.
+    확인 응답(acknowledgement)은 받는 쪽 개체가 보낸 쪽 개체에게 PDU를 받았다고 알리는 기능이다 — §5.8.1.16
+  - 확인 응답은 「오류 기능(error functions)」으로 묶인 셋(확인 응답, 오류 검출과 알림, 리셋) 가운데 하나다 — §5.8.9. PDU마다 따로 가려낼 수 있게 해 두어 받는 쪽이 받았다고 알리게 하고,
+    받지 못한 것을 미루어 알아 고치는 조치를 하게 한다 — §5.8.9.1.1. PDU를 가려내는 그 번호 체계는 중복된 데이터 단위를 알아채는 데에도 쓴다 — §5.8.9.1.3
+  - 데이터 링크 계층의 기능에는 순서 제어(sequence control)·오류 검출(error detection)·오류 복구(error recovery)·흐름 제어가 따로따로 있다 — §7.6.4, §7.6.4.6~§7.6.4.9.
+    오류 복구는 찾아낸 전송·형식·동작 오류에서 회복하려 하고, 회복하지 못한 오류는 네트워크 계층에 알린다 — §7.6.4.8. 전송 계층의 기능에도 끝과 끝 사이의 순서 제어·오류 검출·오류 복구·흐름 제어가 있다 — §7.4.4.1.1 d)~h)
+  - 데이터 링크 계층이 고치지 못하고 남기는 오류는 데이터 단위가 바뀜(alteration)·사라짐(loss)·중복(duplication)·차례가 어긋남(misordering)·잘못 배달됨(misdelivery) 등에서 생긴다 — §7.6.3.8(서비스 품질의 잔여 오류율)
+  - **「error control」이라는 말은 이 권고에서 관리 활동으로만 쓰인다** — 시스템 관리의 한 갈래(오류 검출과 진단, 재구성과 다시 시작 — §8.3.3.1 c))이고, 계층 관리의 활동이다(§7.4.4.8·§7.6.4.14·§8.3.4.1).
+    계층의 프로토콜 기능으로 쓰는 이름은 위의 확인 응답·오류 검출·오류 복구다. 「connection control」이라는 말은 없다 — 연결의 설정과 해제(establishment and release)로 쓴다(§7.4.4.1.1 c)).
+    프로토콜의 기본 기능을 흐름 제어·오류 제어·순서 제어·연결 제어 넷으로 묶은 목록도 없다 — 전문 검색
+  - **한국어 이름**: flow control → 흐름 제어, sequencing·sequence control → 순서 제어(기출 보기의 「순서 제어」·「Sequence Control」과 맞춘다), acknowledgement → 확인 응답(`tcp-udp.ack-number`와 같은 이름), error detection → 오류 검출, error recovery → 오류 복구
+  - 쓰일 곳: (phase 84 step 1에서 쓰일 곳) `tcp-retransmission.error-control`(잘못의 갈래 — 바뀜·사라짐·중복·차례가 어긋남 §7.6.3.8, 확인 응답으로 받지 못한 것을 알아채 조치한다 §5.8.9.1.1, 흐름 제어·순서 제어와 나란한 기능 §7.6.4),
+    `tcp-retransmission.arq`(번호로 중복을 알아챈다 §5.8.9.1.3), 기출 대조(`exam-notes.md` 「phase 84 step 0」 문단 — [기출 2024-02-25 #24]·[기출 2026-05-17 #19]), (phase 84 step 6이 쓸 수 있다) 흐름 제어의 정의(§5.8.1.8·§7.6.4.9)
 
 ## IEEE 802.3 — Ethernet, 3.2.6 Length/Type field
 https://www.ieee802.org/3/frame_study/0411/3d0_1.pdf
@@ -717,6 +736,10 @@ https://www.rfc-editor.org/rfc/rfc9293
 (phase 77 step 9에서 쓰일 곳) `tcp-connection.three-way-handshake`(§3.4.1·§3.5 — 이름, 세 번인 까닭, 세그먼트 셋과 번호, 능동·수동 열기), `tcp-connection.connection-termination`(§3.6·§3.6.1·§3.9.1.4 — 한 방향씩 닫기, 정상 종료 차례, 이름(4-way handshake는 없다), §3.10.7.4·그림 5 주 2 — ACK와 FIN이 한 세그먼트로, §3.5.3·§3.9.1.6 — RST로 중단),
 `tcp-connection.tcp-states`(§3.3.1·§3.3.2·§4 「TCB」 — 상태 열하나, CLOSED는 실제로 있지 않은 상태, 상태마다 기다리는 것, 표기), `tcp-connection.opening-states`(§3.3.2 그림 5·§3.5 그림 6·§3.10.7.2·§3.10.7.3·§3.10.7.4 — 맺는 동안의 전이, 클라이언트가 먼저 ESTABLISHED),
 `tcp-connection.closing-states`(§3.6 그림 12·13·§3.10.4·§3.10.7.4·§3.10.8 — 끊는 동안의 전이, CLOSE-WAIT, 동시 종료의 CLOSING), `tcp-connection.time-wait`(§3.3.2·§3.4.1·§3.4.2·§3.6.1·§3.10.7.4·§4 「MSL」 — 두 까닭, 2×MSL, MSL 2분), `exam-notes.md`의 「phase 77 step 9」 문단, 강의 수정 이력 머리의 「phase 77 step 9」 문단
+- (phase 84 step 0, 2026-12-09 텍스트판·json을 IPv4로 다시 받아 읽음 — Internet Standard, 이 문서를 고치거나 폐기한 RFC 없음) **재전송 시간과 먼저 온 세그먼트**:
+  - 망의 성질과 쓰임이 제각각이라 재전송 타임아웃(RTO)은 고정값으로 두지 않고 그때그때 정해야 하며, RFC 6298의 셈(다시 보낸 세그먼트로 RTT를 재지 않는 Karn 알고리즘 포함)을 따라야 한다(MUST-18) — §3.8.1
+  - 위의 「먼저 온 세그먼트를 가지고 있는다」의 말의 세기는 SHOULD(SHLD-31)다 — §3.10.7.4 「first, check sequence number」의 끝. 그러니 「버리지 말아야 한다(SHOULD)」로 쓰고 「반드시」로 쓰지 않는다
+  - 쓰일 곳: (phase 84 step 3·4에서 쓰일 곳) `tcp-retransmission.tcp-retransmission-scheme`(누적 확인 응답 §3.4, 먼저 온 세그먼트를 가지고 있다 §3.10.7.4 — SHOULD), `tcp-retransmission.retransmission-timeout`(RTO는 고정값이 아니다 §3.8.1)
 
 ## RFC 768 — User Datagram Protocol
 https://www.rfc-editor.org/rfc/rfc768
@@ -861,6 +884,12 @@ https://www.rfc-editor.org/rfc/rfc1122
 `routing.static-dynamic-routing`(§3.3.1.2 DISCUSSION — 정적 경로는 관리자가 넣고, 구성이 바뀌거나 장비가 고장 나면 장애의 원인이 된다), `exam-notes.md` E17
 (phase 77 step 7) `tcp-udp.udp`·`tcp-udp.udp-header`(§4.1.3.4 — UDP 체크섬은 만들고 검사하는 것이 기본, 맞지 않는 데이터그램은 알리지 않고 버린다), 문항 n184 해설
 (phase 78 step 5에서 쓰일 곳) `app-protocols-mgmt-security.snmp`(위 2026-10-28 줄 §1.1.3 — SNMP는 응용 계층의 지원 프로토콜이다), 기출 대조(`exam-notes.md` 「phase 78 step 5」 문단 — SNMP는 응용 계층, 오류 보고·혼잡 보고는 ICMP의 일)
+- (phase 84 step 0, 2026-12-09 텍스트판·json을 IPv4로 다시 받아 읽음 — Internet Standard, 고친 RFC 9개, 폐기한 RFC 없음) **재전송 타임아웃과 중복 ACK의 문턱**:
+  - TCP는 재전송 타임아웃(RTO)을 Jacobson 알고리즘(RTT의 평활값에 변동의 크기를 함께 넣는다)과 Karn 알고리즘(모호한 RTT 표본이 평활값을 흐리지 않게 고른다)으로 셈해야 하고(MUST),
+    같은 세그먼트를 거듭 다시 보낼 때 RTO를 지수로 늘려야 한다(MUST) — §4.2.3.1. 지금 셈의 꼴은 RFC 6298(아래 「(phase 84 step 0) RFC 6298」 항목)이 정한다
+  - (빠른 재전송이 아직 실험이던 때의 글) 같은 확인 응답 번호·같은 윈도우 오른쪽 끝의 ACK를 문턱 수보다 많이 받으면, 그 번호의 옥텟부터 담은 세그먼트를 잃었다고 보고 타임아웃을 기다리지 않고 다시 보낸다.
+    문턱은 인터넷에서 생길 법한 세그먼트 차례 바뀜을 견디도록 고른다 — §4.2.2.21 DISCUSSION
+  - 쓰일 곳: (phase 84 step 4·5에서 쓰일 곳) `tcp-retransmission.retransmission-timeout`(백오프 — RFC 6298 (5.5)와 같은 말), `tcp-retransmission.fast-retransmit`(셋을 기다리는 까닭 — 문턱은 차례 바뀜을 견디도록 고른다)
 
 ## RFC 871 — A Perspective on the ARPANET Reference Model
 https://www.rfc-editor.org/rfc/rfc871
@@ -1039,6 +1068,16 @@ https://www.rfc-editor.org/rfc/rfc5681
 
 쓰인 곳: 강의 수정 이력 L12, L14, 면접 수정 이력 I13
 (phase 77 step 3에서 쓰일 곳) `tcp-udp.tcp`(§2·§3.1 — 확인받지 않고 보낼 수 있는 양의 상한은 rwnd와 cwnd 가운데 작은 값: 받는 쪽과 네트워크가 함께 보내는 양을 묶는다는 한 줄. 방식은 phase 84), 강의 수정 이력 L46
+- (phase 84 step 0, 2026-12-09 텍스트판·json을 IPv4로 다시 받아 읽음) 판: Draft Standard(2009-09, RFC 2581을 폐기), RFC 9438이 고쳤다. **중복 ACK와 빠른 재전송**:
+  - 중복 ACK의 조건은 다섯이다 — ACK를 받는 쪽(데이터를 보낸 쪽)에 아직 확인되지 않은 데이터가 있고, 들어온 ACK에 데이터가 없고, SYN·FIN 비트가 둘 다 꺼져 있고,
+    확인 응답 번호가 그 연결에서 받은 가장 큰 확인 응답 번호와 같고, 알린 윈도우가 직전 ACK의 것과 같다. SACK을 쓰면 새 SACK 정보로 판단할 수도 있다 — §2 「DUPLICATE ACKNOWLEDGMENT」(위 줄에 SYN·FIN 조건을 더한다)
+  - 받는 쪽 TCP는 차례가 어긋난 세그먼트가 오면 중복 ACK를 바로 보내는 것이 좋다(SHOULD) — 차례가 어긋난 세그먼트를 받았다는 것과 어느 순서 번호를 기다리는지 보낸 쪽에 알리려는 것이다 — §3.2.
+    순서 번호 공간의 빈자리 뒤에 데이터 세그먼트가 오면 바로 중복 ACK를 보내고, 빈자리를 일부라도 채우는 세그먼트가 오면 바로 ACK를 보낸다(둘 다 SHOULD) — §3.2, §4.2
+  - 보낸 쪽이 보기에 중복 ACK의 원인은 셋이다 — 세그먼트를 잃음(잃은 세그먼트 뒤의 세그먼트마다 중복 ACK가 생긴다), 망이 데이터 세그먼트의 차례를 바꿈, 망이 ACK나 데이터 세그먼트를 복제함 — §3.2
+  - 빠른 재전송은 중복 ACK 3개(그 사이에 SND.UNA를 앞으로 옮기는 ACK가 끼지 않은 것)를 세그먼트를 잃었다는 표시로 삼아, 재전송 타이머가 끝나기를 기다리지 않고 잃은 것으로 보이는 세그먼트를 다시 보낸다.
+    보낸 쪽은 이것을 쓰는 것이 좋다(SHOULD) — §3.2. 빠른 재전송과 빠른 회복은 한 절차로 함께 구현한다 — §3.2(빠른 회복은 phase 84 step 6이 본다)
+  - 쓰일 곳: (phase 84 step 4·5에서 쓰일 곳) `tcp-retransmission.duplicate-ack`(정의의 다섯 조건, 바로 보낸다 — SHOULD, 원인 셋 — 그래서 하나만으로는 잃었다고 단정하지 않는다),
+    `tcp-retransmission.fast-retransmit`(셋, 사이에 SND.UNA를 옮기는 ACK가 없다, 타이머를 기다리지 않는다, 빠른 회복과 함께 구현), 강의 수정 이력 L12
 
 ## RFC 2018 — TCP Selective Acknowledgment Options
 https://www.rfc-editor.org/rfc/rfc2018
@@ -1048,6 +1087,8 @@ https://www.rfc-editor.org/rfc/rfc2018
 - SACK은 연결 설정 때 SYN 세그먼트에 SACK-Permitted 옵션을 실어 켠다 — §1, §2
 
 쓰인 곳: 강의 수정 이력 L13
+- (phase 84 step 0, 2026-12-09 텍스트판·json을 IPv4로 다시 받아 확인) 판: Proposed Standard(1996-10), 이 문서를 고치거나 폐기한 RFC 없음. 새로 가져온 사실은 없다 — 위 세 줄을 L13 처리대로 쓴다. SACK 블록의 꼴은 가져오지 않는다
+  - 쓰일 곳: (phase 84 step 3에서 쓰일 곳) `tcp-retransmission.tcp-retransmission-scheme`(누적 확인 응답만으로 생기는 비용 §1, 받은 구간을 알려 빠진 것만 다시 보내게 한다 §1·§3, SYN의 SACK-Permitted §1·§2), 강의 수정 이력 L52(Selective Repeat의 「개별 확인 응답」과 견줌)
 
 ## RFC 6068 — The 'mailto' URI Scheme
 https://www.rfc-editor.org/rfc/rfc6068
@@ -1559,6 +1600,9 @@ https://www.itu.int/rec/T-REC-Q.9-198811-I/en
   - (phase 83 step 5, 2026-11-20) **본문에 쓴 모양**: 주파수 분할(0068)·시분할(0067)을 다중화의 목록 항목으로, 채널마다 그 채널만 쓰는 주파수 대역이나 타임 슬롯을 준다(0007의 주)를 항목 뒤 문단에 썼다.
     CRC(0226)는 채널 부호화의 오류 검출에 「받은 데이터 비트로 같은 계산을 다시 해 견준다」로 썼다(`ethernet.fcs`와 같은 뜻). 부호 분할(0069)·공간 분할(0066)은 guide가 정한 항목 셋 밖이라 쓰지 않았다
     - 쓰인 곳: (phase 83 step 5) `transmission-media.multiplexing`(주파수 분할·시분할 항목, 채널마다 주파수 대역이나 타임 슬롯), `transmission-media.channel-coding`(CRC로 하는 오류 검출), 문항 n362(해설)
+- (phase 84 step 0, 2026-12-09 같은 판을 IPv4로 다시 받아 읽음) **「error control」이라는 말**: 신호 메시지는 신호 정보에 경계 표시·순서 맞추기·오류 제어(error control)를 위한 요소를 더해 한 덩어리로 보내는 것이고(용어 2071),
+  공통선 신호 방식의 메시지 전달부는 신호 메시지를 나르며 오류 제어 같은 딸린 기능을 한다(용어 2101) — 오류 제어를 프로토콜이 하는 일의 이름으로 쓴다. 「automatic repeat request」·「ARQ」는 이 용어집에 없다 — 전문 검색
+  - 쓰일 곳: 기출 대조(`exam-notes.md` 「phase 84 step 0」 문단 — 오류 제어라는 이름)
 
 ## (2026-10-28) ITU-T X.25 (10/96) — Interface between DTE and DCE for terminals operating in the packet mode
 https://www.itu.int/rec/T-REC-X.25-199610-I/en
@@ -1571,6 +1615,16 @@ https://www.itu.int/rec/T-REC-X.25-199610-I/en
 - 이 판에는 데이터그램 서비스가 없다 — 전문 검색
 
 쓰인 곳: `protocols-encapsulation.packet-switching`
+- (phase 84 step 0, 2026-12-09 같은 판을 IPv4로 다시 받아 읽음 — 1996-10-01 승인, In force) **LAPB의 REJ와 선택적 거부, 왕복 지연**:
+  - REJ(거부) 감독 프레임은 N(R)번 프레임부터 I 프레임을 다시 보내 달라고 요청하고, N(R) − 1번까지의 I 프레임은 받았다고 확인한다 — §2.3.4.4. REJ를 받은 쪽은 N(R)이 가리키는 I 프레임부터 차례대로 다시 보낸다 — §2.3.5.2.1
+  - 다중 선택적 거부(multi-selective reject) 선택 기능을 쓰지 않으면, 받은 I 프레임의 N(S)가 기대한 번호 V(R)와 다를 때 그 정보 칸을 버린다. 그 선택 기능을 쓰면 윈도우 안(V(R)부터 V(R) + k − 1까지)의 것은 받는 버퍼에 두고,
+    복구에는 REJ 대신 SREJ만 쓴다 — §2.3.5.2, §2.3.5.2.2. 어느 쪽이든 받는 쪽은 차례가 어긋난 프레임과 그 뒤의 것을 올바른 N(S)의 프레임이 올 때까지 확인하지 않는다 — §2.3.5.2
+  - (부록 V — 권고의 본문이 아닌 안내) 왕복 지연은 I 프레임의 첫 비트를 보낸 때부터 그에 대한 확인 응답 프레임의 마지막 비트를 받은 때까지이고, 전송 속도·프레임 크기·전파 지연·장비의 처리 지연에 따라 달라진다 — V.1 주 1.
+    왕복 지연이 긴 회선이나 빠른 회선을 놀리지 않으려면 확인을 기다리는 동안 내보낸 양이 「왕복 지연 × 전송 속도」만큼은 되어야 한다. 그래서 최대 프레임 크기 × 확인받지 않은 최대 프레임 수(k)를 그만큼으로 고르고, 재전송 타이머 T1은 왕복 지연보다 길게 둔다 — V.2
+  - 이 판에는 「adaptive」라는 말이 없다 — 전문 검색. 프레임 크기는 회선에 맞춰 미리 고르는 매개변수로 다루고(부록 V), 보내는 동안 프레임 길이를 바꾸는 절차는 찾지 못했다 — `exam-notes.md` E56
+  - **한국어 이름**: reject (REJ) → 거부(REJ — Go-Back-N의 다른 이름, RFC 3366 §1.4.2), selective reject (SREJ) → 선택적 거부(SREJ — Selective Repeat의 다른 이름), round trip delay → 왕복 지연, I frame → I 프레임(정보를 싣는 프레임)
+  - 쓰일 곳: (phase 84 step 2·3에서 쓰일 곳) `tcp-retransmission.go-back-n-arq`(REJ — N(R)부터 차례로 다시 보낸다, 차례가 어긋난 것을 버린다, N(R)은 그 앞까지를 확인한다), `tcp-retransmission.selective-repeat-arq`(선택 기능 — 받아 두고 SREJ),
+    `tcp-retransmission.stop-and-wait-arq`(왕복 지연 동안 내보낸 양이 모자라면 회선이 논다 — 부록 V는 안내이고 이용률의 셈은 쓰지 않는다), 강의 수정 이력 L52, `exam-notes.md` E56
 
 ## (phase 71) ITU-T G Suppl. 42 (10/2018) — Guide on the use of the ITU-T Recommendations related to optical fibres and systems technology
 https://www.itu.int/rec/T-REC-G.Sup42-201810-I/en
@@ -9633,3 +9687,89 @@ learn.microsoft.com 「iSCSI Target Server overview」는 Windows Server 2016~20
 (phase 83 step 20) 본문에 쓴 모양 — `raid-storage.network-storage`는 §1·§4.1의 initiator·target을 「명령을 보내는 서버 쪽을 초기자, 명령을 받아 처리하는 저장 장치 쪽을 대상」으로 썼고(LU·LUN은 쓰지 않았다), §1·§4.2를 「SCSI 명령을 TCP/IP 네트워크로 나른다, 이미 있는 TCP/IP 네트워크와 그 관리 수단으로 SAN을 꾸리고 서버와 저장 장치 사이의 거리 한계를 덜 받는다」로 썼다.
   iSCSI 대상 서버는 첫머리와 「Block storage requirements」를 「켜면 그 Windows Server 컴퓨터가 네트워크로 닿아 블록 단위로 쓰는 저장 장치가 되어 다른 서버들에게 디스크 공간을 내준다, 이미 있는 이더넷 네트워크를 쓰므로 장비를 따로 더 들이지 않아도 된다」로 썼다 — SMB로 통신하지 못하는 클라이언트, SAN에 배치하기 전의 시험, 클러스터의 공유 저장소, 설치 자리는 쓰지 않았다.
   쓰인 곳: `raid-storage.network-storage`(문단 5·6·9)
+
+## (phase 84 step 0) RFC 3366 (BCP 62) — Advice to link designers on link Automatic Repeat reQuest (ARQ)
+https://www.rfc-editor.org/rfc/rfc3366.txt
+
+판: Best Current Practice(BCP 62 — 문서 머리의 날짜는 2002-08, rfc-editor 정보의 출판 달은 2002-09), 이 문서를 고치거나 폐기한 RFC 없음. 텍스트판과 json(상태)을 IPv4로 받아 읽었다(2026-12-09).
+
+- 이름: ARQ는 Automatic Repeat reQuest다 — 제목
+- 링크의 ARQ는 프레임이라 부르는 데이터 덩어리 단위로 일한다. 프레임마다 붙은 무결성 검사(CRC 같은 것)로 채널 오류를 찾아내고, 잃은(빠졌거나 망가진) 프레임을 다시 보내는 과정으로 바로잡는다 — §1.1
+- 보낸 쪽이 프레임을 잃었다는 것을 알아채는 길: 링크 프로토콜의 타이머, 와야 할 긍정 확인 응답 프레임이 오지 않음, 받는 쪽이 보낸 부정 확인 응답 프레임, 받는 쪽의 상태를 물어봄(폴링) — §1.4
+- ARQ는 보내는 길과 되돌아오는 길이 둘 다 있어야 한다 — §1.1. 프레임을 다시 보낼 때마다 전송·전파·처리 지연이 되풀이되어 그 프레임이 나르는 패킷의 지연이 는다 — §1.5
+- 프레임 손실을 줄이는 다른 길은 FEC(전진 오류 정정) 같은 부호화다. 무선 링크는 물리 계층에 FEC를 흔히 넣고, FEC를 링크 ARQ와 함께 쓸 수 있다. 적응형 FEC와 링크 ARQ 절차를 묶은 것이 하이브리드 ARQ이고, 다시 보낸 프레임을 또 잃을 확률을 줄인다 — §1.1.
+  링크 ARQ는 오류를 회복하는 여러 방법 가운데 하나이고, 데이터율·신호 대역폭·송신 전력·변조·정보의 여분(FEC)을 상황에 맞춰 바꾸는 물리 계층의 방법을 ARQ 대신이나 함께 쓸 수 있다 — §4
+- 이 문서가 「적응형 ARQ(adaptive ARQ) 방식」의 예로 드는 것은 적응형 FEC 부호를 쓰는 하이브리드 ARQ 하나다 — §1.5. 프레임 크기와 손실 확률이 엮인 링크에서는 목표 오류율마다 알맞은 프레임 크기가 있다 — §1.1.
+  **프레임 길이를 보내는 동안 바꾸는 ARQ를 「adaptive ARQ」라 부르는 대목은 없다** — 전문 검색(`exam-notes.md` E56)
+- Stop-and-wait ARQ(「Idle ARQ」라고도 부른다)는 프레임 하나를 보낸 뒤 그 프레임의 확인 응답을 기다리고, 그다음 프레임을 이어 보내거나 원래 프레임을 잃었거나 망가졌다고 알게 되면 같은 프레임을 다시 보낸다 — §1.4.1
+- Stop-and-wait는 구현하기 쉽지만 비효율적이고, 링크 계층에서는 대역폭과 지연의 곱이 작은 링크에만 잘 맞는다. 전송 계층에서 쓰는 예가 TFTP다 — §1.4.1
+- 슬라이딩 윈도우 ARQ는 프레임마다 정해진 범위 안에서 돌아가는 순서 번호를 매긴다. 보낸 쪽은 송신 윈도우가 허락하는 만큼 프레임을 확인받지 않은 채 내보내 두고 확인 응답을 기다린다.
+  윈도우가 충분히 크면(링크의 대역폭과 지연의 곱 이상) 새 프레임을 끊이지 않고 보낼 수 있고, 작으면 타임아웃이나 확인 응답 같은 제어 프레임이 올 때까지 새 프레임 보내기를 멈춘다 — §1.4.2
+- Selective Repeat(SR)는 Selective Reject(SREJ)라고도 부르고, Go-Back-N은 Reject(REJ)라고도 부른다. 둘 다 슬라이딩 윈도우 ARQ를 쓰는 기법이다 — §1.4.2. 각 기법의 동작은 아래 「(phase 84 step 0) ITU-T V.42 …」 항목과 위 「(2026-10-28) ITU-T X.25」 항목의 phase 84 줄
+- TCP 자체도 전송 계층의 슬라이딩 윈도우 프로토콜이다 — §1.4.2. TCP는 길 위에서 잃은 세그먼트를 다시 보내고, 보통은 빠른 재전송으로 하지만 그것으로 알아채지 못하거나 다시 보내기에 실패하면 타이머를 쓰는 재전송 타임아웃(RTO)으로 돌아간다. IP 망이 만든 중복과 차례 바뀜도 TCP가 처리한다 — §1
+- 끝과 끝 사이의 완전한 믿음직함은 전송 계층이나 그 위에서만 보장할 수 있다 — §1
+- 망이 차례를 바꾸면 TCP 세그먼트가 엇갈려 닿아 중복 ACK가 생기고, 잃은 것으로 오해하게 된다. ACK 뒤에 같은 중복 ACK가 셋 이어지면 TCP 보낸 쪽은 빠른 재전송과 회복을 한다 — §3.1 b)
+- 「flow control」·「pipelining」이라는 말은 이 문서에 없다 — 전문 검색(Stop-and-wait를 흐름 제어 방식이라고 하지 않는다 — phase 84 step 6이 참고할 것)
+- 쓰지 않는 것: 순서 번호 공간과 윈도우 크기의 관계(§1.4.2), ARQ의 지속성(persistence) 등급과 재시도 횟수(§2), 링크 끊김의 처리(§2.5), 흐름마다의 차례와 서비스 등급(§3)
+- **한국어 이름**: Automatic Repeat reQuest → 자동 재전송 요구(강의 p289의 이름), stop-and-wait ARQ → Stop-and-Wait ARQ(강의의 이름, 우리말로 옮기면 정지-대기), Idle ARQ → Idle ARQ(기출 보기의 「Idle-RQ」가 가리키는 것),
+  Go-Back-N → Go-Back-N(강의의 이름), Selective Repeat → Selective Repeat(강의의 이름. 「선택적 재전송」은 기출 보기가 쓰는 우리말 이름이고 이 문서의 이름은 아니다), hybrid ARQ → 하이브리드 ARQ, adaptive → 적응형,
+  sliding window → 슬라이딩 윈도우, positive·negative acknowledgement → 긍정·부정 확인 응답
+
+쓰일 곳: (phase 84 step 1·2·3·5에서 쓰일 곳) `tcp-retransmission.error-control`(바로잡는 두 갈래 — FEC와 재전송 §1.1·§4), `tcp-retransmission.arq`(이름 — 제목, 검출과 재전송 §1.1, 알아채는 길 §1.4, 되돌아오는 길과 지연 §1.1·§1.5, 하이브리드 ARQ §1.1, 링크 계층의 프레임과 전송 계층의 TCP·TFTP §1·§1.4.1),
+`tcp-retransmission.stop-and-wait-arq`(하나 보내고 기다린다, 다른 이름 Idle ARQ, 비효율 — 대역폭과 지연의 곱이 작은 링크에만 §1.4.1, 윈도우가 작으면 멈춘다 §1.4.2), `tcp-retransmission.go-back-n-arq`·`tcp-retransmission.selective-repeat-arq`(다른 이름 REJ·SREJ, 슬라이딩 윈도우 ARQ §1.4.2),
+`tcp-retransmission.tcp-retransmission-scheme`(TCP도 슬라이딩 윈도우 §1.4.2, 빠른 재전송과 RTO §1), `tcp-retransmission.fast-retransmit`(차례 바뀜이 중복 ACK를 만든다 §3.1 b)), `exam-notes.md` E56과 「phase 84 step 0」 문단
+
+## (phase 84 step 0) RFC 6298 — Computing TCP's Retransmission Timer
+https://www.rfc-editor.org/rfc/rfc6298.txt
+
+판: Proposed Standard(2011-06), RFC 2988을 폐기하고 RFC 1122를 고쳤다. 이 문서를 고치거나 폐기한 RFC는 없다. 텍스트판과 json(상태)을 IPv4로 받아 읽었다(2026-12-09). RFC 9293 §3.8.1이 RTO를 이 문서대로 셈하라고 한다(MUST-18).
+
+- TCP는 받는 쪽에서 아무 응답이 없어도 데이터가 전달되게 하려고 재전송 타이머를 쓰고, 그 타이머의 길이를 RTO(retransmission timeout)라 부른다 — §1
+- 보낸 쪽은 상태 변수 둘을 둔다 — SRTT(smoothed round-trip time, 평활 RTT)와 RTTVAR(round-trip time variation, RTT 변동). G는 시계의 단위(초)다 — §2
+- 첫 RTT를 재기 전에는 RTO를 1초로 두는 것이 좋다(SHOULD). 3초나 그보다 큰 값을 써도 된다(MAY) — §2 (2.1)
+- 첫 RTT 측정값 R이 나오면 SRTT ← R, RTTVAR ← R/2, RTO ← SRTT + max(G, K × RTTVAR)로 두고 K = 4다(MUST) — §2 (2.2)
+- 그 뒤 측정값 R′가 나올 때마다 RTTVAR ← (1 − β) × RTTVAR + β × |SRTT − R′|를 먼저, SRTT ← (1 − α) × SRTT + α × R′를 그다음 셈하고(이 차례는 MUST), α = 1/8, β = 1/4를 쓰는 것이 좋다(SHOULD). 그 뒤 RTO를 같은 꼴로 다시 셈한다 — §2 (2.3)
+- 셈한 RTO가 1초보다 작으면 1초로 올리는 것이 좋다(SHOULD) — RTO가 작으면 쓸데없는 재전송이 생기므로 큰 하한을 둔다 — §2 (2.4). RTO에 상한을 둘 수 있고(MAY), 두면 60초 이상이어야 한다 — §2 (2.5)
+- 다시 보낸 세그먼트로는 RTT를 재지 않는다(Karn 알고리즘, MUST) — 돌아온 확인 응답이 처음 보낸 것에 대한 것인지 다시 보낸 것에 대한 것인지 모호하기 때문이다(타임스탬프 옵션을 쓰면 예외). RTT마다 적어도 한 번은 잰다 — §3
+- 시계 단위 G에 정해진 요구는 없고, K × RTTVAR가 0이면 G로 올린다. 경험상 100 ms 이하의 고운 시계가 조금 낫다 — §4
+- 타이머 관리(권고 — RECOMMENDED): 데이터를 담은 세그먼트를 보낼 때(다시 보낼 때 포함) 타이머가 돌고 있지 않으면 RTO 뒤에 끝나게 켠다(5.1). 보낸 데이터가 모두 확인되면 끈다(5.2). 새 데이터를 확인하는 ACK가 오면 RTO 뒤에 끝나게 다시 켠다(5.3) — §5
+- 타이머가 끝나면: 아직 확인받지 못한 가장 앞의 세그먼트를 다시 보내고(5.4), RTO를 두 배로 늘리며(5.5 — 「타이머 백오프」, MUST. 상한이 있으면 그 값에서 멈춘다), 늘린 RTO로 타이머를 다시 켠다(5.6) — §5.
+  어떤 세그먼트도 앞서 보낸 때부터 RTO가 지나기 전에 다시 보내면 안 된다(MUST) — §5 머리
+- 다시 보낸 뒤 새 데이터가 확인되어 새 RTT를 재면 §2의 셈으로 RTO를 다시 셈하므로, 두 배로 늘었던 RTO가 다시 줄어들 수 있다 — §5 끝
+- **RTT의 뜻**: 이 문서는 RTT를 따로 정의하지 않고, 보낸 세그먼트와 그것에 대한 확인 응답 사이를 잰 값(RTT 표본)으로 쓴다 — §2 (2.1)·§3(Karn의 모호함은 확인 응답이 어느 전송에 대한 것인지에서 생긴다).
+  「세그먼트를 보낸 때부터 그 세그먼트를 확인하는 ACK를 받은 때까지」로 푸는 것은 이 쓰임과 ITU-T X.25 부록 V의 왕복 지연(I 프레임을 보낸 때부터 그 확인 응답을 받은 때까지 — 위 「(2026-10-28) ITU-T X.25」 항목의 phase 84 줄)에서 나오는 말이고,
+  `icmp.ping`의 왕복 시간(요청을 보낸 때부터 그 응답을 받은 때까지)과 뜻이 같다
+- **예시 값의 손 셈**(guide 「예시 값」): 처음 잰 RTT `400 ms` → (2.2)대로 SRTT = 400 ms, RTTVAR = 400 ÷ 2 = 200 ms, K × RTTVAR = 4 × 200 = 800 ms. G는 시계의 단위라 800 ms보다 작다(§4 — 100 ms 이하가 낫다)고 두면 max(G, 800 ms) = 800 ms이고
+  RTO = 400 + 800 = 1200 ms다. 1초보다 크므로 (2.4)의 올림은 없다. 확인 응답이 오기 전에 타이머가 끝나면 (5.5)대로 1200 × 2 = 2400 ms(2.4 s) — guide의 값과 맞다.
+  문항의 값(예 RTT `300 ms`)은 SRTT 300, RTTVAR 150, 300 + 4 × 150 = 900 ms라 (2.4)대로 1초로 오른다 — 하한을 잊은 값(900 ms)은 계산 문항의 오답 감이다
+- 쓰지 않는 것: 타임스탬프 옵션, SYN을 다시 보낸 뒤 RTO를 3초로 되돌리는 규칙(5.7), 여러 번 백오프한 뒤 SRTT·RTTVAR를 지우는 것, 부록 A. (2.3)의 둘째 측정 이후 셈은 쓸 수 있지만, 이 주제의 계산 예는 첫 측정 하나로 충분하다
+- **한국어 이름**: retransmission timer → 재전송 타이머, retransmission timeout (RTO) → 재전송 타임아웃(강의 p285의 「타임아웃」), round-trip time (RTT) → 왕복 시간(RTT — `icmp.ping`과 같은 이름), smoothed RTT (SRTT) → 평활 RTT,
+  RTT variation (RTTVAR) → RTT 변동, clock granularity → 시계 단위, back off the timer → 타이머 백오프(RTO를 두 배로 늘림)
+
+쓰일 곳: (phase 84 step 4에서 쓰일 곳) `tcp-retransmission.retransmission-timeout`(재전송 타이머와 RTO §1, 켜고 끄는 규칙 §5, 셈 §2 — 처음 1초·첫 측정·K = 4·1초 하한·상한, 백오프 (5.5), Karn §3, RTO가 작으면 쓸데없는 재전송 (2.4)),
+`tcp-retransmission.duplicate-ack`(타임아웃과 견줌), 강의 p285·p288 대조(`lecture-outline.md` 수정 이력 머리의 「phase 84 step 0」 문단)
+
+## (phase 84 step 0) ITU-T V.42 (03/2002) — Error-correcting procedures for DCEs using asynchronous-to-synchronous conversion; ITU-T Q.921 (09/97) — ISDN user-network interface – Data link layer specification
+https://www.itu.int/rec/T-REC-V.42-200203-I/en
+https://www.itu.int/rec/T-REC-Q.921-199709-I/en
+
+판: V.42는 2002-03-29 승인, In force. Q.921은 1997-09-12 승인, In force. 권고 페이지에서 판·상태를 확인하고 무료 PDF를 IPv4로 받아 읽었다(2026-12-09).
+V.42가 정하는 LAPM(Link Access Procedure for Modems)은 HDLC 절차를 따르는 오류 정정 프로토콜이고, 선택 기능 없이 쓰는 기본 모드는 Q.920/Q.921(LAPD)과 같다 — V.42 §1.2.
+
+- V.42의 오류 정정 프로토콜은 순환 중복 검사(CRC)로 오류를 검출하고, 데이터를 자동으로 다시 보내 오류를 정정한다 — V.42 §1.1 b)·c)
+- 그 프로토콜을 맡는 기능의 이름이 오류 제어 기능(error control function)이고, 그 기능이 할 일에 오류의 검출과 정정이 든다 — V.42 §6.3 e)
+- 확인 응답 타이머(T401)는 확인 응답을 기다리다가 다른 조치(프레임을 보냄 등)로 넘어가기까지의 시간이다 — V.42 §9.2.1. I 프레임을 보낼 때 T401이 돌고 있지 않으면 켜고 — §8.4.1, T401이 끝나면 확인을 기다리는 복구 절차를 밟는다(정해진 횟수까지 다시 시도) — §8.4.8
+- 확인받지 않은 I 프레임이 k개(확인받지 않은 채 내보낼 수 있는 최대 수)가 되면 새 I 프레임을 보내지 않는다 — V.42 §8.4.1
+- **REJ(거부)**: 받는 쪽은 REJ로 N(R)번 프레임부터 I 프레임을 다시 보내 달라고 요청하고, REJ의 N(R)은 N(R) − 1번까지를 받았다고 확인한다 — V.42 §8.2.4.7(Q.921 §3.6.7도 같은 말이다). REJ를 받은 쪽은 N(R)이 가리키는 I 프레임부터 차례대로 다시 보낸다 — V.42 §8.5.1
+- **차례가 어긋난 프레임**: 받은 I 프레임의 N(S)가 기대한 번호 V(R)와 다르면 순서 오류다. 선택적 재전송을 쓰기로 하지 않았으면 그런 I 프레임의 정보 칸을 모두 버리고, 쓰기로 했으면 기대한 프레임이 올 때까지 가지고 있다가 넘긴다.
+  어느 쪽이든 받는 쪽은 그 프레임과 뒤에 온 프레임을 올바른 N(S)의 프레임이 올 때까지 확인하지 않는다 — V.42 §8.5.1
+- **SREJ(선택적 거부)**: 단일 SREJ 절차(선택 기능)에서 받는 쪽은 SREJ로 N(R)번 I 프레임 하나만 다시 보내 달라고 요청하고, 이 SREJ의 N(R)은 아무것도 확인하지 않는다.
+  SREJ를 받은 쪽은 그 프레임만 다시 보내고 그 뒤에 보냈던 프레임은 다시 보내지 않는다 — V.42 §8.2.4.8.1·§8.4.5.1. 다중 SREJ 절차는 이어지지 않은 여러 프레임을 한 번에 요청한다 — §8.2.4.8.2
+- REJ·SREJ 자체가 사라져도 그것을 다시 보내지 않는다 — 보낸 쪽의 T401이 끝나 요청한 프레임이 결국 다시 간다 — V.42 §8.5.1
+- 「adaptive」라는 말은 V.42·Q.921에 없다 — 전문 검색(`exam-notes.md` E56)
+- 쓰지 않는 것: 프레임 형식과 감독 프레임 전체(RR·RNR·FRMR 등)·P/F 비트·N400 같은 매개변수의 값·XID 협상·모듈로, LAPM의 시작 핸드셰이크, Q.921의 다중 선택적 거부 부록
+- **한국어 이름**: error control function → 오류 제어 기능, acknowledgement timer → 확인 응답 타이머, reject (REJ) → 거부(REJ), selective reject (SREJ) → 선택적 거부(SREJ), I frame → I 프레임(정보를 싣는 프레임)
+
+쓰일 곳: (phase 84 step 1·2·3에서 쓰일 곳) `tcp-retransmission.error-control`(오류 제어 = 검출과 자동 재전송으로 하는 정정 — V.42 §1.1·§6.3), `tcp-retransmission.arq`(갖추는 것 — CRC로 하는 검출, 확인 응답, 타이머 T401, 번호 N(S)·N(R)),
+`tcp-retransmission.go-back-n-arq`(REJ — N(R)부터 차례로 다시, 차례가 어긋난 것은 버린다, N(R)은 그 앞까지를 한꺼번에 확인한다), `tcp-retransmission.selective-repeat-arq`(SREJ — 받아 두고 하나만 다시, 그 N(R)은 확인이 아니다),
+강의 수정 이력 L52, 기출 대조(`exam-notes.md` 「phase 84 step 0」 문단)
