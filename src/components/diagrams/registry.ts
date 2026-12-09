@@ -129,6 +129,7 @@ import { ExpectedSpeedDiagram } from './ExpectedSpeedDiagram'
 import { ExpressRouteDiagram } from './ExpressRouteDiagram'
 import { ExtensionChainDiagram } from './ExtensionChainDiagram'
 import { ExternalIdentitiesDiagram } from './ExternalIdentitiesDiagram'
+import { FastRetransmitDiagram } from './FastRetransmitDiagram'
 import { FcsCheckDiagram } from './FcsCheckDiagram'
 import { FddiDualRingDiagram } from './FddiDualRingDiagram'
 import { FiberCoreCladdingDiagram } from './FiberCoreCladdingDiagram'
@@ -709,6 +710,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'tcp-retransmission.tcp-retransmission-scheme': TcpSackDiagram,
   'tcp-retransmission.retransmission-timeout': RtoTimerDiagram,
   'tcp-retransmission.duplicate-ack': DuplicateAckDiagram,
+  'tcp-retransmission.fast-retransmit': FastRetransmitDiagram,
   'dns.dns': NameToAddressDiagram,
   'dns.hosts-file': HostsFileDiagram,
   'dns.domain-hierarchy': DomainTreeDiagram,
