@@ -248,6 +248,11 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 **강의가 가리킨 위키백과 화면(p495·p502)은 근거로 쓰지 않았다.** **문서마다 헤더를 묶는 이름이 다른 곳이 있다** — Content-Length를 RFC 9110은 §8(표현 데이터와 메타데이터)에, MDN 용어집 「Representation header」는 표현 헤더에 넣지만, MDN 「HTTP headers」는 콘텐츠 길이를 페이로드 헤더에 넣는다(아래 「(phase 86 step 0) MDN …」 항목). 본문은 RFC 9110 §8의 묶음을 따른다.
 **기출이 묻지 않고 강의·면접도 묻지 않는 것은 사실로 가져오지 않았다** — 헤더 필드 문법(ABNF·줄 접기)과 헤더 전체 목록, hop-by-hop 헤더, HTTP/2·HTTP/3의 헤더 표현, User-Agent Client Hints와 User-Agent 줄이기, `Referrer-Policy`의 값 하나하나, 미디어 타입의 매개변수 전체(`boundary` 등)와 MIME 스니핑, `Transfer-Encoding`, 압축 알고리즘의 원리, 반응형 협상(300)·`Vary`·`Accept-Charset`, 언어 태그 문법(BCP 47) 전체.
 이 주제의 기출은 없다(0/11회) — 그래서 `exam-notes.md`에 문단을 두지 않았다. 캐시·검증자·쿠키는 step 6·12의 몫이라 정리하지 않았고, 읽다가 본 줄 둘(RFC 9110 §5.3의 `Set-Cookie` 예외, IANA 레지스트리가 `Set-Cookie`·`Cookie`의 근거로 드는 문서)만 그 개념이 쓰도록 적어 두었다.
+「(phase 86 step 6)」이 붙은 줄과 항목은 phase 86 step 6에서 `http-cache` 주제의 개념 여덟(HTTP 캐시, 개인 캐시와 공유 캐시, Cache-Control, no-cache와 no-store, 신선한 응답과 오래된 응답, 캐시 검증과 조건부 요청, Last-Modified와 If-Modified-Since, ETag와 If-None-Match)이 쓸 사실을 확인하며 더했다(확인한 날 2026-12-12).
+이 주제는 강의 주제라 강의(Ch5-8)·표준·면접을 쓴다. RFC는 rfc-editor.org의 텍스트판과 json(상태)을, IANA 레지스트리(HTTP Cache Directive Registry)는 XML판을, MDN은 문서마다 `index.json`(본문과 고친 날)을 IPv4로 받아 절을 직접 읽었다. 한국어 이름을 고르려고 MDN 한국어판에서 낱말만 확인했다 — 사실은 영문판으로만 확인한다.
+**RFC 9111(§1 개인·공유 캐시, §4.3·§4.3.1 검증, §4.3.3·§4.3.4 304)과 RFC 9110(§6.4.1·§8.8.2·§8.8.3·§9.2.3·§13.1.2·§13.1.3·§15.4.5)의 기존 줄은 다시 찾지 않고 빠진 절만 더했다.** MDN 「HTTP caching」이 공유 캐시의 예로 드는 관리형 캐시(역방향 프록시·CDN·서비스 워커)는 쓰지 않는다 — CDN 업체의 문서는 열지 않았다.
+**강의·면접이 묻지 않는 것은 사실로 가져오지 않았다** — 나머지 `Cache-Control` 지시어(`s-maxage`·`must-revalidate`·`proxy-revalidate`·`public`·`immutable`·`stale-while-revalidate` 등)와 요청 지시어의 세부, `Age`·`Pragma`·`Vary`·`Warning`, 나이와 유효 기간의 계산식, 강한·약한 검증자와 ETag의 비교 규칙, `If-Match`·`If-Unmodified-Since`·`If-Range`·412, 캐시 키, 요청 합치기, 저장한 응답의 무효화(RFC 9111 §4.4), 캐시 버스팅·`Clear-Site-Data`, 뒤로·앞으로 캐시(bfcache).
+이 주제의 기출은 없다(0/11회) — 그래서 `exam-notes.md`에 문단을 두지 않았다. 헤더 일반(step 0)과 쿠키(step 12)는 정리하지 않았고, 읽다가 본 줄 하나(RFC 9111 §7.3 — `Set-Cookie`가 실려 있어도 캐시를 막지 않는다)만 `http-cache.private-shared-cache`가 쓰도록 적어 두었다.
 
 ---
 
@@ -1651,6 +1656,29 @@ https://www.rfc-editor.org/rfc/rfc9110
   쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.http-header`(§5·§6.3 — 필드와 헤더, §5.1 — 이름의 대소문자, §5.2·§5.3 — 같은 이름의 줄, §10.1·§10.2·§8.2 — 요청 헤더·응답 헤더·표현 헤더, §7.2 — `Host`(기존 줄), §10.2.2 — `Location`(기존 줄), §7.6.1 — `Connection`(기존 줄과 아래 MDN 「Connection」 항목, I15)),
   `http-headers.user-agent-referer`(§10.1.5·§10.1.3·§17.13, L61), `http-headers.server-date`(§10.2.4·§6.6.1·§5.6.7·§8.8.2), `http-headers.representation-headers`(§3.2·§8.1·§8.2·§8.5·§8.5.1·§8.6, L64), `http-headers.content-type`(§8.3·§8.3.1·§8.3.2, L21·L62), `http-headers.content-encoding`(§8.4·§8.4.1, L21·L63),
   `http-headers.content-negotiation`(§3.2·§12·§12.1·§12.4.1·§15.5.7), `http-headers.accept-headers`(§12.1·§12.4.3·§12.5.1·§12.5.3·§12.5.4), `http-headers.quality-values`(§12.4.2·§12.5.1·§12.5.3·§12.5.4), `http-cookie.set-cookie-header`(§5.3의 `Set-Cookie` 예외 — step 12가 쿠키 문서와 함께 확인해 쓴다)
+- (phase 86 step 6, 2026-12-12 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, RFC 7230~7235 등을 폐기, 이 문서를 고치거나 폐기한 RFC 없음) **검증자**(§8.8): 조건부 요청의 조건에 넣어 쓸 수 있는 자원의 메타데이터를 검증자(validator)라 부르고, 응답에 실린 검증자 헤더는 선택된 표현의 지금 검증자를 알린다.
+  이 문서가 정하는 검증자는 둘이다 — 마지막으로 바뀐 날짜(`Last-Modified` — §8.8.2)와, 값만 보아서는 뜻을 알 수 없는 엔터티 태그(`ETag` — §8.8.3). 자원의 상태를 나타내는 다른 메타데이터는 HTTP 확장들이 정한다 — §8.8
+- (phase 86 step 6) **바뀌면 값도 바뀐다**(§8.8.1 — 강한·약한의 구별은 이름만): 강한 검증자는 GET에 대한 200 응답의 본문으로 드러날 변화가 표현 데이터에 생길 때마다 값이 바뀌는 메타데이터다. 약한 검증자는 데이터가 바뀌어도 값이 그대로일 수 있다 — 시계의 정밀도가 모자라거나(1초 단위의 고친 시각은 1초 안에 두 번 바뀌면 그 사이를 가리지 못한다),
+  서버가 뜻이 같다고 보는 표현들을 한 값으로 묶을 때다. 약한 엔터티 태그도 서버가 캐시들에 옛 응답을 그만 쓰게 하고 싶을 때는 바꾸는 것이 좋다(SHOULD). 캐시 검증에는 약한 검증자도 쓸 수 있다 — §8.8.1. 비교 규칙(§8.8.3.2)과 `W/` 표기는 쓰지 않는다
+- (phase 86 step 6) **Last-Modified를 보내는 쪽의 규칙**(§8.8.2, §8.8.2.1 — 위 기존 줄을 보강): 값은 원 서버가 요청을 처리해 마친 때에 그 표현이 마지막으로 바뀌었다고 아는 시각이고, 꼴은 `Date`와 같은 HTTP-date다(§5.6.7 — 위 「(phase 86 step 0)」 Date 줄). 마지막으로 바뀐 때를 일관되게 정할 수 있는 표현이면 원 서버가 이 헤더를 보내는 것이 좋다(SHOULD) — 조건부 요청과 신선도 판단에 쓰여 쓸데없는 전송을 크게 줄이기 때문이다.
+  표현이 여러 부분으로 이루어지면 흔히 그 가운데 가장 늦게 바뀐 부분의 시각이고, 어떻게 정하는지는 구현에 맡긴다. 시계가 있는 원 서버는 `Last-Modified`에 그 응답의 `Date`보다 뒤의 시각을 적으면 안 된다(MUST NOT) — §8.8.2.1
+- (phase 86 step 6) **ETag**(§8.8.3, §8.8.3.1 — 위 기존 줄을 보강): 응답의 `ETag`는 선택된 표현의 지금 엔터티 태그를 알린다. 엔터티 태그는 같은 자원의 서로 다른 표현을 가려내는 값이고, 그 다름이 시간이 지나 자원이 바뀐 데서 왔든 콘텐츠 협상으로 여러 표현이 함께 있는 데서 왔든 상관없다. 값은 큰따옴표로 감싼 글자열이고 앞에 약하다는 표시 `W/`가 붙을 수 있다.
+  고친 날짜를 저장해 두기 번거롭거나, HTTP-date의 1초 단위로는 모자라거나, 고친 날짜가 일관되게 관리되지 않을 때는 엔터티 태그가 날짜보다 검증에 더 믿을 만하다 — §8.8.3. 값을 어떻게 만들지는 그 자원을 만든 쪽만 알맞게 고를 수 있어 그쪽이 정하고(예: 내부의 판 번호, 내용의 해시, 1초보다 정밀한 고친 시각),
+  값은 뜻을 들여다보지 않고 같은지만 견주는 것이라 클라이언트는 만드는 방법을 알 필요가 없다. 바뀐 것을 일관되게 알아낼 수 있는 표현이면 원 서버가 `ETag`를 보내는 것이 좋다(SHOULD) — §8.8.3.1
+- (phase 86 step 6) **조건부 요청**(§13, §13.1): 요청 헤더에 조건(precondition)을 실어, 메서드를 대상 자원에 적용하기 전에 그 조건부터 따지게 하는 요청이다. 조건은 클라이언트가 앞서 받은 표현의 검증자를 선택된 표현의 지금 검증자와 견주는 것이라, 클라이언트가 아는 상태 뒤로 자원이 바뀌었는지를 따지게 된다.
+  조건부 GET 요청은 HTTP 캐시를 갱신하는 가장 효율적인 방법이다 — §13(PUT·DELETE에 붙여 「잃어버린 갱신」을 막는 쓰임은 쓰지 않는다)
+- (phase 86 step 6) **If-None-Match를 따지는 법**(§13.1.2 — 위 기존 줄을 보강): 값이 엔터티 태그 목록이면, 그 가운데 하나라도 선택된 표현의 엔터티 태그와 맞을 때 조건이 거짓이다. 조건이 거짓이면 원 서버는 메서드를 수행하지 않고, GET·HEAD면 304로 답해야 한다(MUST — 그 밖의 메서드면 412, 쓰지 않는다). 견줄 때는 약한 비교를 써야 한다(MUST).
+  엔터티 태그가 있는 저장 응답을 갱신하려는 클라이언트는 GET 요청에 그 태그들을 담은 `If-None-Match`를 넣는 것이 좋다(SHOULD) — §13.1.2. 값 `*`은 쓰지 않는다
+- (phase 86 step 6) **If-Modified-Since를 따지는 법**(§13.1.3 — 위 기존 줄을 보강): GET·HEAD에만 걸린다 — 메서드가 그 둘이 아니거나, 값이 올바른 HTTP-date가 아니거나, 자원에 고친 날짜가 없으면 받는 쪽은 이 헤더를 무시해야 한다(MUST). 선택된 표현이 마지막으로 바뀐 날짜가 값과 같거나 그보다 이르면 조건이 거짓이고, 그러면 원 서버는 메서드를 수행하지 않고 304를 보내는 것이 좋다(SHOULD).
+  캐시를 갱신할 때 캐시는 대개 저장한 응답의 `Last-Modified` 값을 그대로 이 헤더의 값으로 쓰고(저장한 응답에 `Last-Modified`가 없으면 `Date` 같은 다른 값을 쓰기도 한다), 값의 시각은 원 서버의 시계로 읽어야 한다(MUST). 쓰임은 둘이다 — 엔터티 태그가 없는 저장 표현을 효율적으로 갱신하는 것과, 최근에 바뀐 자원만 가져오게 범위를 좁히는 것 — §13.1.3
+- (phase 86 step 6) **둘이 함께 오면**(§13.1.3, §13.2.2): 요청에 `If-None-Match`가 있으면 받는 쪽(캐시든 원 서버든)은 `If-Modified-Since`를 무시해야 한다(MUST) — `If-None-Match`의 조건이 더 정확한 대신으로 여겨지고, 둘을 함께 싣는 것은 `If-None-Match`를 모르는 옛 중개자와 어울리려는 것일 뿐이다 — §13.1.3.
+  §13.2.2가 정한 차례도 같다 — `If-None-Match`(셋째 단계)를 먼저 따지고, 그것이 없을 때만 GET·HEAD의 `If-Modified-Since`(넷째 단계)를 따진다. 엔터티 태그가 날짜 검증자보다 정확하다고 보기 때문이다 — §13.2.2
+- (phase 86 step 6) **304가 싣는 것**(§15.4.5 — 위 기존 줄을 보강): 304를 만드는 서버는 같은 요청에 200을 보냈다면 실었을 `Date`·`ETag`·`Cache-Control`·`Expires`(와 `Content-Location`·`Vary`)를 실어야 한다(MUST). 받는 쪽이 이미 표현을 갖고 있어 전송을 줄이려는 응답이므로 그 밖의 표현 메타데이터는 싣지 않는 것이 좋지만(SHOULD NOT),
+  캐시 갱신을 도우려는 것 — `ETag`가 없을 때의 `Last-Modified` 같은 것 — 은 된다. 304는 헤더 부분이 끝나면 끝나고 본문을 담을 수 없다(위 기존 줄). 이 문서도 304를 클라이언트가 저장해 둔 표현을 200의 내용처럼 쓰도록 그쪽으로 보내는 응답으로 적는다 — §15.4.5(L22·I6의 처리 그대로 — 다시 판정하지 않는다)
+- (phase 86 step 6) **한국어 이름**: validator → 검증자(MDN 한국어판 「HTTP 조건부 요청」은 「검사기」로 옮긴다 — 검증에 쓰는 값이라 「검증」과 짝을 맞춘다), strong·weak validator → 강한·약한 검증자(이름만), conditional request → 조건부 요청(MDN 한국어판도 같다),
+  precondition → 조건(본문은 「조건」 하나로 쓴다), entity tag → 엔터티 태그(guide.md가 정한 이름 — MDN 한국어판 「If-None-Match」는 「개체 태그」로 옮긴다. 본문은 헤더 이름 `ETag`를 주로 쓰고 처음 나올 때 「엔터티 태그(entity tag)」로 푼다), opaque → 이름으로 쓰지 않는다(본문은 「값만 보아서는 뜻을 알 수 없는」으로 풀 수 있다), lost update → 쓰지 않는다
+  쓰일 곳: (phase 86 step 6에서 쓰일 곳) `http-cache.cache-validation`(§8.8 — 검증자 둘, §13·§13.1 — 조건부 요청, §15.4.5 — 304가 싣는 헤더와 본문 없음, L22·I6), `http-cache.last-modified`(§8.8.2·§8.8.2.1 — 뜻·꼴·`Date`보다 늦지 않다, §13.1.3 — GET·HEAD에만, 같거나 이르면 304, 저장한 `Last-Modified`를 그대로 싣는다, §8.8.1·§8.8.3 — 1초 단위의 한계),
+  `http-cache.etag`(§8.8.3·§8.8.3.1 — 뜻·따옴표·만드는 법은 서버가 정한다·날짜보다 믿을 만한 경우, §8.8.1 — 바뀌면 값도 바뀐다, §13.1.2 — 맞으면 304, §13.1.3·§13.2.2 — 둘이 함께 오면 `If-Modified-Since`를 무시한다), `http-cache.freshness`(§8.8.2.1 — `Last-Modified`가 신선도 판단에도 쓰인다 — 아래 RFC 9111 항목의 §4.2.2 줄과 함께)
 쓰인 곳: 강의 수정 이력 L20, L21, L22, 면접 수정 이력 I6, I7, I12, I14, I15, `protocols-encapsulation.tcp-ip-model`, `protocols-encapsulation.pdu-names`,
 `protocols-encapsulation.encapsulation`, `protocols-encapsulation.decapsulation`
 (phase 77에서 쓰일 곳) `ports.well-known-ports`(§4.2.1 — HTTP는 TCP 80, §4.2.2 — HTTPS는 TLS로 보호하고 TCP 443, 둘 다 「기본」이고 주소에 다른 포트를 적을 수 있다), `exam-notes.md` E28
@@ -1668,6 +1696,51 @@ https://www.rfc-editor.org/rfc/rfc9111
   여러 사용자가 다시 쓰는 **공유 캐시**는 대개 중개자의 일부로 두고, 한 사용자만 쓰는 **개인 캐시**는 흔히 웹 브라우저 같은 사용자 에이전트 안에 둔다. 저장해 둔 응답을 지금 요청에 다시 쓰면 지연과 네트워크 부담을 함께 줄인다 — §1
   쓰인 곳: (phase 82 step 10에서 쓰일 곳) `network-devices.proxy-server`(캐시 한 줄 — 프록시 안에 두는 공유 캐시)
 - (phase 82 step 10) 쓰인 곳: `network-devices.proxy-server`(문단 3 — 캐시의 뜻, 여러 사용자가 함께 쓰는 공유 캐시, 응답이 빨라지고 오가는 데이터가 준다), 문항 n331 해설
+- (phase 86 step 6, 2026-12-12 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, RFC 7234를 폐기, 이 문서를 고치거나 폐기한 RFC 없음) **캐시를 쓰는 목표와 「신선하다」·「검증」**(§1 — 위 기존 줄을 보강): HTTP 캐시의 목표는 앞서 받은 응답을 지금 요청에 다시 써서 성능을 크게 높이는 것이다.
+  원 서버에 그 저장 응답이 이 요청에 아직 쓸 만한지 묻는 일을 검증(validation)이라 하고, 검증 없이 다시 쓸 수 있는 저장 응답을 신선하다(fresh)고 한다. 신선한 응답은 다시 쓸 때마다 지연과 네트워크 부담을 함께 던다. 신선하지 않은 응답도 검증으로 다시 신선해지면 쓸 수 있다. 클라이언트든 서버든 캐시를 둘 수 있다(MAY) — §1
+- (phase 86 step 6) **캐시가 주로 저장하는 것**(§2): 캐시는 HTTP의 필수 기능이 아니지만(OPTIONAL), 규칙이나 설정이 막지 않으면 저장한 응답을 다시 쓰는 것이 기본 동작이다. 그래서 캐시 규칙은 캐시가 늘 저장하게 하는 데가 아니라, 다시 쓰면 안 되는 응답을 저장하거나 저장한 응답을 잘못 쓰는 것을 막는 데 맞춰져 있다.
+  가장 흔히 저장하는 것은 GET 요청에 대한 200 응답(대상 자원의 표현을 담은 것)이고, 리다이렉트·404 같은 부정 결과, GET이 아닌 메서드의 응답도 그 메서드가 허용하면 저장할 수 있다. 지금 흔히 쓰이는 HTTP 캐시 상당수는 GET 응답만 저장한다 — §2(위 RFC 9110 항목의 §9.2.3 줄 — 캐시 구현 대부분은 GET·HEAD만 — 과 맞다)
+- (phase 86 step 6) **저장하면 안 되는 응답**(§3, §3.5): 응답에 `no-store`가 있으면 캐시는 저장하면 안 된다(MUST NOT). 공유 캐시는 응답에 `private`이 있거나, 요청에 인증 정보를 담는 `Authorization` 헤더가 있으면 저장하면 안 된다(`public` 같은 지시어가 공유 저장을 따로 허용하면 예외 — 그 지시어들은 쓰지 않는다).
+  저장하려면 또 응답에 `Expires`·`max-age`·(개인 캐시라면) `private` 같은 명시적인 표시가 있거나 상태 코드가 어림으로 캐시해도 되는 것이어야 한다 — §3. 검증자도 명시적 만료 시각도 없는 응답은 쓸모가 적어 저장하지 않는 캐시가 있지만 금지된 것은 아니다 — §3. 공유 캐시는 `Authorization`이 실린 요청의 응답을 다른 요청에 다시 쓰면 안 된다(MUST NOT) — §3.5
+- (phase 86 step 6) **저장한 응답으로 답해도 되는 때**(§4): 요청의 대상 URI가 저장한 응답의 것과 같고, 그 메서드가 다시 쓰기를 허용하고, 저장한 응답에 `no-cache`가 있으면 검증에 성공했을 때이며, 그 응답이 신선하거나·오래되었어도 내주도록 허용되었거나·검증에 성공했을 때만 캐시는 저장한 응답으로 답할 수 있다(그렇지 않으면 다시 쓰면 안 된다 — MUST NOT).
+  안전하지 않은 메서드(POST 등)의 요청은 캐시가 스스로 답하지 않고 원 서버까지 넘겨야 한다(MUST) — §4
+- (phase 86 step 6) **신선한 응답과 오래된 응답, 유효 기간과 나이**(§4.2): 응답의 나이가 유효 기간을 아직 넘지 않았으면 신선한(fresh) 응답, 넘었으면 오래된(stale) 응답이다. 유효 기간(freshness lifetime)은 원 서버가 응답을 만든 때부터 만료 시각까지의 길이이고, 나이(age)는 원 서버가 응답을 만들었거나 마지막으로 검증해 준 뒤 지난 시간이다. 신선한 응답은 원 서버에 묻지 않고 다음 요청에 쓸 수 있다.
+  신선도를 정하는 주된 방법은 원 서버가 `Expires`나 응답 지시어 `max-age`로 앞날의 만료 시각을 알리는 것이다 — 원 서버는 그때까지 표현이 뜻있게 바뀌지 않으리라 보고 값을 정한다. 지난 시각을 만료 시각으로 주면 응답이 처음부터 오래된 것이 되어, 캐시가 쓸 때마다 검증하게 만들 수 있다.
+  신선도는 캐시의 동작에만 걸린다 — 사용자 에이전트가 화면을 새로 그리거나 자원을 다시 불러오게 만들지는 못한다 — §4.2(신선한지 가르는 계산식은 쓰지 않는다)
+- (phase 86 step 6) **유효 기간을 정하는 차례**(§4.2.1): 캐시는 차례대로 처음 맞는 것을 쓴다 — 공유 캐시이고 `s-maxage`가 있으면 그 값(쓰지 않는다), 응답 지시어 `max-age`가 있으면 그 값, 없고 `Expires`가 있으면 `Expires`에서 `Date`를 뺀 값, 셋 다 없으면 명시적 만료 시각이 없는 것이고 어림한 유효 기간을 쓸 수 있다.
+  지시어끼리 부딪치면(예: `max-age`와 `no-cache`가 함께 있으면) 가장 제한이 센 쪽을 따르는 것이 좋다 — §4.2.1
+- (phase 86 step 6) **어림한 유효 기간**(§4.2.2): 원 서버가 명시적 만료 시각을 늘 주지는 않으므로, 그것이 없을 때 캐시는 다른 헤더 값(`Last-Modified` 같은 것)을 써서 그럴듯한 만료 시각을 어림해 정해도 된다(MAY). 명시적 만료 시각이 있으면 어림을 쓰면 안 된다(MUST NOT).
+  `Last-Modified`가 있으면 그 시각부터 지난 시간의 일부를 넘지 않게 잡기를 권하고, 흔한 값은 10%다 — 알고리즘 자체는 정하지 않는다 — §4.2.2. 그러니 `Last-Modified`는 유효 기간을 정하는 헤더가 아니라 검증에 쓰는 시각이고, 유효 기간이 적혀 있지 않을 때 캐시가 어림하는 재료가 될 수 있을 뿐이다(강의 수정 이력 L65)
+- (phase 86 step 6) **나이는 원 서버가 만든 때부터 센다**(§4.2.3 — 이름과 기준만, 계산식은 쓰지 않는다): 나이의 기준은 원 서버가 응답을 만들었거나 검증한 때이고, 오는 길의 캐시들에 머문 시간과 네트워크를 지나온 시간이 더해진다. 캐시를 거쳐 온 응답에는 그 캐시가 어림한 나이가 `Age` 헤더로 실린다 — §4.2.3(`Age`는 쓰지 않는다).
+  본문이 「받은 뒤 지난 시간」이라 줄여 쓰려면 브라우저가 원 서버에서 바로 받는 경우로 한정한다 — 거쳐 온 캐시가 있으면 그만큼 일찍 오래된 응답이 된다(아래 「(phase 86 step 6) MDN …」 항목의 `max-age` 줄)
+- (phase 86 step 6) **오래된 응답을 그대로 내주는 것**(§4.2.4): 캐시는 원 서버와 닿을 수 없거나 클라이언트·원 서버가 허용한 때가 아니면 오래된 응답을 검증 없이 내주면 안 되고(MUST NOT), `no-cache` 같은 지시어가 막으면 그때도 안 된다 — §4.2.4. 오래된 응답은 버려야 하는 것이 아니라 검증해 다시 쓸 수 있다(§1 — 위 줄, §4.3 — 아래 줄)
+- (phase 86 step 6) **검증**(§4.3 — 위 기존 줄을 보강): 저장한 응답이 있지만 신선하지 않아 그대로 쓸 수 없으면, 캐시는 넘기는 요청을 조건부 요청(RFC 9110 §13)으로 만들어 원 서버 쪽이 저장한 응답 가운데 쓸 것을 골라 주게(그러면서 저장한 메타데이터를 갱신하게) 하거나 새 응답으로 바꿔 주게 한다.
+  이 과정을 검증(validating) 또는 재검증(revalidating)이라 부른다 — §4.3
+- (phase 86 step 6) **검증 요청에 싣는 것**(§4.3.1 — 위 기존 줄을 보강): 검증할 저장 응답에 엔터티 태그가 있으면 캐시는 그것을 실어야 하고(MUST — 캐시 검증이면 `If-None-Match`), 저장 응답 하나를 검증하며 그 응답에 `Last-Modified`가 있으면 그 값을 `If-Modified-Since`로 싣는 것이 좋다(SHOULD).
+  엔터티 태그가 분명히 더 낫더라도, 엔터티 태그 조건을 모르는 옛 중개자를 위해 대부분 두 검증자를 함께 싣는다 — §4.3.1(면접 Q35의 「두 방법」과 맞다)
+- (phase 86 step 6) **200이 오면**(§4.3.3 — 위 304 줄의 짝): 조건부 요청에 본문을 담은 응답(200 같은 것)이 오면, 조건부 요청이 가리킨 저장 응답 가운데 맞는 것이 없다는 뜻이다. 캐시는 그 새 응답으로 요청에 답해야 하고(MUST), 저장 규칙(§3)이 허용하면 새 응답을 저장해도 된다(MAY) — §4.3.3(검증 중에 5xx가 왔을 때의 처리는 쓰지 않는다)
+- (phase 86 step 6) **Cache-Control**(§5.2, §5.2.1, §5.2.2): 요청·응답이 지나는 길의 캐시에 줄 지시어(directive)를 늘어놓는 헤더다. 지시어는 이름(대소문자를 가리지 않고 견준다)과 선택적인 인자로 이루어지고 쉼표로 여럿 잇는다. 지시어는 한 방향으로만 걸린다 — 요청에 있는 지시어가 응답에도 있다는 뜻이 아니다. 프록시는 자기에게 뜻이 없는 지시어도 넘겨야 하고(MUST), 지시어를 특정 캐시 하나에만 겨눌 수는 없다 — §5.2.
+  요청 지시어(`max-age`·`no-cache`·`no-store` 등 — 이름만)는 권고라 캐시가 구현하지 않아도 된다(MAY) — §5.2.1. 응답 지시어는 캐시가 따라야 한다(MUST) — §5.2.2
+- (phase 86 step 6) **max-age**(§5.2.2.1): 응답 지시어 `max-age=초`는 응답의 나이가 그 초를 넘으면 오래된 응답으로 보라는 뜻이다 — 곧 그 초가 유효 기간이다. 인자는 따옴표 없이 쓴다(`max-age=5` — 따옴표로 감싼 꼴을 보내면 안 된다, MUST NOT). 요청 지시어 `max-age`는 그 나이 이하의 응답을 바란다는 클라이언트의 뜻이다 — §5.2.1.1(이름만)
+- (phase 86 step 6) **no-cache**(§5.2.2.4, §5.2.1.4): 인자 없는 응답 지시어 `no-cache`는 그 응답을 원 서버로 넘겨 검증하고 성공 응답을 받기 전에는 다른 요청에 쓰면 안 된다(MUST NOT)는 뜻이다 — 오래된 응답을 내주도록 설정된 캐시라도 원 서버에 묻지 않고는 그 응답을 쓰지 못하게 하는 장치다. 저장을 막는 지시어는 아니다(저장을 막는 것은 `no-store` — 위 §3 줄).
+  필드 이름을 인자로 붙인 꼴은 쓰지 않는다. 요청 지시어 `no-cache`는 원 서버에서 검증받지 않은 저장 응답은 받고 싶지 않다는 클라이언트의 선호다 — §5.2.1.4(이름만)
+- (phase 86 step 6) **no-store**(§5.2.2.5): 응답 지시어 `no-store`는 캐시가 그 요청과 응답을 어느 부분도 저장하면 안 되고 다른 요청에 쓰면 안 된다(MUST NOT)는 뜻이고, 개인 캐시와 공유 캐시에 모두 걸린다. 여기서 「저장하지 않는다」는 꺼져도 남는 저장 장치에 일부러 두지 않고, 메모리에서도 넘겨준 뒤 되도록 빨리 지운다는 뜻이다.
+  다만 이 지시어로 개인 정보 보호를 믿을 만하게 보장할 수는 없다 — 악의가 있거나 망가진 캐시는 지키지 않을 수 있고 통신이 엿보일 수도 있다 — §5.2.2.5
+- (phase 86 step 6) **private**(§5.2.2.7): 인자 없는 응답 지시어 `private`은 그 응답이 한 사용자를 위한 것이라 공유 캐시가 저장하면 안 되고(MUST NOT), 개인 캐시는 저장해도 된다(MAY)는 뜻이다. 이 낱말은 응답을 어디에 저장할 수 있는지만 정할 뿐 메시지 내용의 비밀을 지켜 주지는 못한다 — §5.2.2.7(필드 이름을 인자로 붙인 꼴은 쓰지 않는다)
+- (phase 86 step 6) **Expires**(§5.3): 응답이 오래된 것이 되는 날짜와 시각을 알리는 응답 헤더이고, 값은 `Date`와 같은 HTTP-date다. 그 시각에 자원이 바뀌거나 사라진다는 뜻은 아니다. `0` 같은 올바르지 않은 날짜는 이미 지난 시각, 곧 만료된 것으로 읽어야 한다(MUST).
+  응답에 `Cache-Control`의 `max-age`가 있으면 받는 쪽은 `Expires`를 무시해야 하고(MUST), 그때 `Expires`는 `Cache-Control`을 아직 모르는 받는 쪽을 위한 것일 뿐이다 — §5.3
+- (phase 86 step 6) **기록 기능은 이 규칙 밖이다**(§6 — 쓰지 않는다): 브라우저의 「뒤로」 같은 기록 기능은 만료된 표현도 다시 보여 줄 수 있고, 캐시 규칙은 캐시에서 꺼낸 데이터를 응용이 어떻게 쓰는지까지 묶지 않는다 — 본문은 이 차이를 쓰지 않는다
+- (phase 86 step 6) **Set-Cookie는 캐시를 막지 않는다**(§7.3 — 쿠키는 step 12의 몫이라 읽다가 본 것만): `Set-Cookie`가 실린 응답도 캐시할 수 있는 것이면 다음 요청에 다시 쓰일 수 있고 실제로 흔히 그렇게 쓰인다 — 그런 응답의 캐시를 다루려면 서버가 알맞은 `Cache-Control`을 보내라고 권한다.
+  같은 절은 캐시 동작을 잘못 알아 인증 정보처럼 민감한 정보가 캐시되어 남에게 드러날 수 있다고 적는다 — §7.3
+- (phase 86 step 6) **DNS 캐시와 다른 것**: HTTP 캐시가 저장하는 것은 HTTP 응답 메시지이고(§1), DNS 캐시가 저장하는 것은 이름 풀이로 받은 자원 레코드와 「그런 이름이 없다」 같은 부정 응답이다(위 RFC 1034 항목의 §5.3.3 줄과 「(phase 79 step 5) RFC 2308」 항목, `dns.dns-cache-ttl`).
+  둘 다 받은 것을 한동안 저장해 다시 묻지 않게 하지만, 얼마나 쓸지를 HTTP 캐시에서는 `max-age`·`Expires`가, DNS 캐시에서는 레코드의 TTL이 정한다. MDN 「HTTP caching」도 HTTP의 나이를 다른 캐시 장치의 TTL과 비슷한 것으로 든다(아래 「(phase 86 step 6) MDN …」 항목)
+- (phase 86 step 6) **한국어 이름**: cache → 캐시(강의 p467–p468, `network-devices.proxy-server`·`http-messages.safe-idempotent`, MDN 한국어판), private cache → 개인 캐시(guide.md가 정한 이름 — MDN 한국어판 「HTTP 캐싱」은 「사설 브라우저 캐시」로 옮기지만 「사설」은 `ip-address-types`의 사설 IP 주소와 겹친다. 강의 p468은 「클라이언트(브라우저)」),
+  shared cache → 공유 캐시(`network-devices.proxy-server`, MDN 한국어판 「공유 프록시 캐시」), directive → 지시어(MDN 한국어판은 「디렉티브」로 옮긴다 — 본문은 「지시어(directive)」로 푼다), fresh·stale → 신선한·오래된 (응답)(MDN 한국어판 「Cache-Control」의 「신선한 상태」. 「HTTP 캐싱」 한국어판의 「유효·실효」는 「유효 기간」과 헷갈려 쓰지 않는다),
+  freshness lifetime → 유효 기간(강의 p470 「유효 기간」), age → 나이(본문은 「원 서버가 응답을 만든 뒤 지난 시간」으로 풀 수 있다), explicit expiration time → 만료 시각(이름으로 쓰지 않아도 된다), heuristic → 어림(본문은 「캐시가 스스로 어림한다」로 푼다),
+  validation·revalidation → 검증·재검증(강의 p469 「검증」, MDN 한국어판 「재검증」·「캐시 검증」 — 본문은 「검증」 하나로 쓴다), origin server → 원 서버(위 RFC 9110 항목의 「(phase 86 step 0)」 한국어 이름 줄, 강의 p469 「origin 서버」), cache key·request collapse → 쓰지 않는다
+  쓰일 곳: (phase 86 step 6에서 쓰일 곳) `http-cache.http-caching`(§1 — 캐시의 뜻·목표·신선함과 검증의 말, §2 — 선택 기능이지만 다시 쓰는 것이 기본, GET 200을 가장 흔히 저장하고 많은 캐시가 GET만, DNS 캐시와 다른 것), `http-cache.private-shared-cache`(§1 기존 줄, §3·§3.5 — 공유 캐시가 저장하면 안 되는 것, §5.2.2.7 — `private` 이름 한 줄, §7.3 — `Set-Cookie`가 캐시를 막지 않는다),
+  `http-cache.cache-control`(§5.2·§5.2.1·§5.2.2 — 헤더·쉼표·대소문자·요청 지시어는 권고·응답 지시어는 따라야 한다, §5.2.2.1 — `max-age`, §5.2.2.7 — `private`), `http-cache.no-cache-no-store`(§5.2.2.4·§5.2.2.5, §3 — `no-store`면 저장하지 않는다, §4 — `no-cache`면 검증한 뒤에만), `http-cache.freshness`(§4.2·§4.2.1·§4.2.2·§4.2.3·§4.2.4·§5.3, L65),
+  `http-cache.cache-validation`(§4.3·§4.3.1·§4.3.3 — 기존 §4.3.3·§4.3.4 304 줄과 함께), `http-cache.last-modified`·`http-cache.etag`(§4.3.1 — 캐시가 싣는 검증자, 둘을 함께 싣는 까닭)
 쓰인 곳: 면접 수정 이력 I14
 
 ## RFC 6585 — Additional HTTP Status Codes
@@ -1692,6 +1765,8 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Redirections
 - (phase 85 step 11) **304**: 다시 검증한 조건부 요청에 보내며, 캐시해 둔 응답이 아직 쓸 만하다는 뜻이다 — 「Special redirections」(위 첫 줄, L22·I6의 처리 그대로. 300은 쓰지 않는다)
 - (phase 85 step 11) **한국어 이름**: permanent redirection → 영구 이동(면접 정리 Q28의 이름 — MDN 한국어판은 「영속적인 리다이렉션」), temporary redirection → 임시 이동(MDN 한국어판 「일시적인 리다이렉션」), redirection → 리다이렉션(강의 p433)
   쓰일 곳: (phase 85 step 11에서 쓰일 곳) `http-messages.redirection-3xx`(브라우저가 `Location`으로 곧바로 다시 요청한다, 영구·임시와 수집기, 메서드를 바꾸는가 — RFC 9110 §15.4의 Note와 함께, 쓰임 — 재구성·잠시 쓸 수 없을 때·`http`를 `https`로(위 「Use cases」 줄))
+- (phase 86 step 6, 새로 읽은 문서 없음 — 위 첫 줄과 「(phase 85 step 11) **304**」 줄을 다시 봄) 304가 다른 주소로 보내지 않고 캐시해 둔 응답을 쓰게 하는 특수한 리다이렉션이라는 것은 이 두 줄로 충분하다 — 304에 무엇이 실리고 받은 캐시가 무엇을 하는지는 RFC 9110 항목의 「(phase 86 step 6)」 304 줄, RFC 9111 항목의 기존 §4.3.3·§4.3.4 줄, 아래 「(phase 86 step 6) MDN …」 항목의 「304 Not Modified」 줄로 쓴다
+  쓰일 곳: (phase 86 step 6에서 쓰일 곳) `http-cache.cache-validation`(304는 다른 곳으로 보내는 응답이 아니다 — L22·I6의 처리, `http-messages.redirection-3xx`와 같은 뜻 한 줄)
 
 쓰인 곳: 면접 수정 이력 I6, I12
 
@@ -10682,3 +10757,75 @@ https://www.rfc-editor.org/rfc/rfc5646
 - **한국어 이름**: MIME → 이름 그대로(풀네임은 MDN 항목), language tag → 언어 태그, region subtag → 지역 하위 태그(본문은 「나라나 지역을 붙인다」로 풀 수 있다)
 
 쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.content-type`(「MIME」의 내력 한 줄 — RFC 2045 Abstract), `http-headers.representation-headers`(`ko`·`ko-KR`·`en`·`en-US`의 꼴 — RFC 5646 §2.2.4, RFC 9110 §8.5.1과 함께)
+
+## (phase 86 step 6) IANA — Hypertext Transfer Protocol (HTTP) Cache Directive Registry
+https://www.iana.org/assignments/http-cache-directives/http-cache-directives.xhtml
+https://www.iana.org/assignments/http-cache-directives/http-cache-directives.xml
+
+판: XML판을 IPv4로 받아 읽었다(2026-12-12) — 「Hypertext Transfer Protocol (HTTP) Cache Directive Registry」 마지막 갱신 2022-06-08(XML판의 `updated`), 처음 만든 날 2014-02-17. 등록 절차는 IETF Review이고 레지스트리의 근거는 RFC 9111 §5.2.4다.
+
+- **`Cache-Control`의 지시어는 IANA가 한 목록으로 관리한다**: 레지스트리에 오른 지시어는 열여섯이다 — `immutable`·`max-age`·`max-stale`·`min-fresh`·`must-revalidate`·`must-understand`·`no-cache`·`no-store`·`no-transform`·`only-if-cached`·`private`·`proxy-revalidate`·`public`·`s-maxage`·`stale-if-error`·`stale-while-revalidate`.
+  이 주제가 쓰는 넷의 근거 — `max-age`(RFC 9111 §5.2.1.1 요청·§5.2.2.1 응답), `no-cache`(§5.2.1.4·§5.2.2.4), `no-store`(§5.2.1.5·§5.2.2.5)는 요청 지시어와 응답 지시어로 함께 올라 있고, `private`(§5.2.2.7)은 응답 지시어로만 올라 있다. 강의 p469의 셋(`max-age`·`no-cache`·`no-store`)이 모두 이 목록에 있다
+- 쓰지 않는 것: 나머지 지시어와 그 근거 문서(RFC 8246 `immutable`, RFC 5861 `stale-if-error`·`stale-while-revalidate`)
+- **한국어 이름**: cache directive registry → 이름으로 쓰지 않는다(본문은 「IANA가 관리하는 지시어 목록」으로 풀 수 있다), directive → 지시어(위 RFC 9111 항목의 「(phase 86 step 6)」 한국어 이름 줄)
+
+쓰일 곳: (phase 86 step 6에서 쓰일 곳) `http-cache.cache-control`(지시어는 정해진 목록에서 온다 — 필요하면 한 줄, 강의 p469의 셋과 `private`의 근거 절)
+
+## (phase 86 step 6) MDN — HTTP caching, HTTP conditional requests, 헤더 참조(Cache-Control·Expires·Last-Modified·If-Modified-Since·ETag·If-None-Match), 304 Not Modified
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Conditional_requests
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Expires
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Last-Modified
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-Modified-Since
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/ETag
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/If-None-Match
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/304
+
+판: MDN 영문판, 문서마다 `index.json`을 IPv4로 받아 읽었다(2026-12-12). 문서 제목과 고친 날 — 「HTTP caching」 2026-08-14, 「HTTP conditional requests」 2026-08-27, 「Cache-Control header」 2026-09-17, 「Expires header」 2025-11-21, 「Last-Modified header」 2025-07-04, 「If-Modified-Since header」 2025-07-04, 「ETag header」 2025-07-28, 「If-None-Match header」 2025-07-04, 「304 Not Modified」 2026-06-22.
+한국어 이름을 고르려고 한국어판 「HTTP 캐싱」(2025-10-09)·「HTTP 조건부 요청」(2025-07-07)·「Cache-Control」(2026-04-09)·「ETag」(2026-04-09)·「If-None-Match」(2026-04-09)·「304 Not Modified」(2025-10-09)에서 낱말만 확인했다 — 한국어판은 절 구성부터 영문판과 달라(「HTTP 캐싱」 한국어판에는 영문판에 없는 `Pragma` 절이 있다) 사실은 영문판과 RFC로만 확인한다.
+
+- **캐시가 하는 일과 얻는 것**(「HTTP caching」 도입): HTTP 캐시는 요청에 딸린 응답을 저장해 두었다가 뒤의 요청에 다시 쓴다. 요청을 원 서버까지 보내지 않으므로 클라이언트와 캐시가 가까울수록 응답이 빠르고, 가장 흔한 예가 브라우저가 자기 요청을 위해 두는 캐시다.
+  또 원 서버는 그 요청을 처리하지 않아도 되므로 — 요청을 해석해 길을 정하고, 쿠키로 세션을 되살리고, 데이터베이스를 조회하고, 페이지를 만들어 내는 일 — 서버의 부담이 준다 — 「HTTP caching」 도입(RFC 9111 §1의 「응답 시간과 대역폭을 줄인다」에 「서버의 일이 준다」를 더하는 근거)
+- **정적 파일이 캐시에 가장 잘 맞는다**(「HTTP caching」 「Cache Busting」과 「Common caching patterns」 아래의 「Validation」, 「Cache-Control header」 「Up-to-date contents always」): 캐시에 가장 잘 맞는 것은 내용이 바뀌지 않는 정적 파일이고, 미리 만들어 둔 정적 파일은 `Last-Modified`·`ETag`를 만들기도 쉽다.
+  요청마다 새로 만드는 내용이나 자주 고치는 정적 파일처럼 늘 최신이어야 하는 것은 `no-cache`로 매번 검증하게 한다 — 면접 Q34의 「정적 콘텐츠는 캐시해 둔다」의 근거로 쓸 수 있다(주소에 판 번호나 해시를 넣는 캐시 버스팅은 쓰지 않는다)
+- **개인 캐시와 공유 캐시**(「HTTP caching」 「Types of caches」·「Private caches」·「Shared cache」, 「Cache-Control header」 「Vocabulary」): 개인 캐시는 한 클라이언트에 묶인 캐시이고 흔히 브라우저 캐시다 — 다른 클라이언트와 나누지 않으므로 그 사용자에게 맞춘 응답을 저장해도 된다. 공유 캐시는 클라이언트와 서버 사이에 있어 여러 사용자에게 함께 내줄 수 있는 응답을 저장한다.
+  그래서 개인에게 맞춘 내용이 개인 캐시가 아닌 곳에 저장되면 다른 사용자가 그것을 받아 가 정보가 뜻하지 않게 샐 수 있고, 이런 응답을 개인 캐시에만 두려면 `private`을 단다. 개인에게 맞춘 내용은 흔히 쿠키로 다루지만, 쿠키가 있다고 응답이 저절로 개인용이 되지는 않는다(RFC 9111 §7.3과 맞다).
+  공유 캐시는 다시 프록시 캐시(접근 제어와 함께 바깥으로 나가는 트래픽을 줄이려고 캐시를 갖춘 프록시)와 관리형 캐시로 나뉘고, HTTPS가 흔해진 뒤로는 길에 있는 프록시가 응답을 볼 수 없어 터널로만 지나보내는 경우가 많다고 적는다(관리형 캐시·CDN·TLS 중계는 쓰지 않는다)
+- **`Cache-Control`의 꼴과 낱말**(「Cache-Control header」 도입·「Syntax」·「Vocabulary」·「Request Directives」): 요청과 응답 둘 다에 실려 브라우저와 공유 캐시의 캐싱을 정하는 지시어를 담는다. 지시어는 대소문자를 가리지 않지만 대문자를 알아듣지 못하는 구현이 있어 소문자가 권해지고, 여럿이면 쉼표로 나누며, 인자는 `=` 뒤에 적고 대개 정수라 따옴표로 감싸지 않는다.
+  이 문서가 정리한 낱말 — 응답을 「저장한다」와 「다시 쓴다」는 다른 일이고, 「재검증」은 저장한 응답이 아직 신선한지 원 서버에 묻는 일로 대개 조건부 요청으로 한다. 오래된 응답은 재검증으로 다시 신선해질 수 있어 캐시가 곧바로 지우지 않아도 된다. 나이는 응답이 만들어진 뒤 지난 시간이고 신선한지 오래됐는지를 가르는 기준이다.
+  요청 지시어의 예로, 사용자가 강제 새로 고침을 하면 브라우저가 흔히 요청에 `no-cache`를 붙인다 — 「Request Directives」(요청 지시어의 나머지와 새로 고침 요청의 모양은 쓰지 않는다)
+- **`max-age`는 받은 때가 아니라 만든 때부터 센다**(「Cache-Control header」 「Response Directives」의 max-age): `max-age=N`은 원 서버가 응답을 만든 뒤 N초까지 신선하다는 뜻이고, 신선한 동안 캐시는 그 응답을 저장해 두고 다음 요청에 다시 쓸 수 있다.
+  오는 길의 다른 캐시에 응답이 100초 머물렀다면(그 캐시가 `Age: 100`을 싣는다) 브라우저 캐시는 그만큼을 유효 기간에서 뺀다. 음수나 정수가 아닌 값이면 동작이 정해져 있지 않고, 0처럼 다루기를 권한다
+- **`no-cache`는 「캐시하지 말라」가 아니다**(「Cache-Control header」의 no-cache·「Preventing storing」, 「HTTP caching」 「Don't cache」): `no-cache`는 캐시에 저장해도 되지만 다시 쓸 때마다 먼저 원 서버에서 검증받아야 한다는 뜻이고, 원 서버와 닿지 못할 때에도 그렇다. 이름 때문에 「캐시하지 말라」로 읽기 쉽지만 저장을 막지 않으며,
+  저장하지 않게 하려면 `no-store`를 쓰라고 문서가 따로 밝힌다 — 흔한 오해의 근거다. 지시어가 서로 부딪치면 가장 제한이 센 것을 따르므로, `no-store`와 함께 적은 `private`·`no-cache` 등은 뜻이 없어진다 — 「Preventing storing」. 뒤로 가기 같은 기록 탐색에서는 `no-cache`라도 재검증하지 않을 수 있다(쓰지 않는다)
+- **언제 무엇을 쓰는가**(「HTTP caching」 「Don't cache」·「Do not share with others」·「Provide up-to-date content every time」·「What's lost by no-store」, 「Cache-Control header」의 private·「Up-to-date contents always」): 「캐시하지 말라」는 요구는 실제로 셋 가운데 하나라고 문서는 본다 — 개인 정보라 그 클라이언트 말고는 저장하면 안 된다, 늘 최신을 받아야 한다, 옛 구현이 어떻게 굴지 모른다. 그래서 늘 `no-store`가 답은 아니다.
+  다른 사용자와 나누면 안 되는 개인 응답 — 로그인한 뒤 받은 응답, 쿠키로 다루는 세션의 응답 — 에는 `private`을 단다(빠뜨리면 공유 캐시가 그 응답을 여러 사용자에게 내줘 개인 정보가 샐 수 있다). 늘 최신이어야 하는 것은 `no-cache`로 매번 검증하게 하고, 바뀌지 않았으면 304만 받는다.
+  어떤 캐시에도 저장되면 안 되는 응답에는 `no-store`를 쓴다. 다만 `no-store`는 저장만 막을 뿐 같은 URL에 이미 저장된 옛 응답을 지우지 않아 그 옛 응답이 다시 쓰일 수 있고, 함부로 쓰면 브라우저가 주는 여러 이점을 잃으므로 문서는 `no-cache`와 `private`을 함께 쓰기를 권한다
+- **어림한 캐싱**(「HTTP caching」 「Heuristic caching」): `Cache-Control`이 없어도 조건이 맞으면 응답이 저장되고 다시 쓰인다 — 1년 동안 바뀌지 않은 응답은 그 뒤로도 한동안 바뀌지 않으리라 어림하는 식이다. 얼마나 다시 쓸지는 구현이 정하고, 그 예에서는 1년의 10%쯤이 권해진다(근거는 RFC 9111 §4.2.2 — `Last-Modified`부터 지난 시간의 일부).
+  이것은 `Cache-Control`이 널리 쓰이기 전의 우회책이고, 모든 응답에 `Cache-Control`을 명시하는 것이 좋다 — 「Heuristic caching」(강의 수정 이력 L65)
+- **신선함·오래됨과 `Expires`**(「HTTP caching」 「Fresh and stale based on age」·「Expires or max-age」, 「Expires header」): 저장한 응답은 신선하거나 오래된 두 상태이고, 둘을 가르는 기준이 나이다 — 문서는 이것을 다른 캐시 장치의 TTL과 비슷하다고 적는다. `max-age=604800`(1주)이면 나이가 1주보다 적을 때 신선하다.
+  HTTP/1.0에서는 `Expires`가 신선도를 정했는데, 지난 시간이 아니라 끝나는 시각을 적는 방식이라 날짜 꼴을 해석하기 어렵고 구현 오류가 많았으며 시스템 시계를 일부러 바꿔 문제를 일으킬 수도 있어서, HTTP/1.1은 `Cache-Control`의 `max-age`를 들였다. 둘이 함께 있으면 `max-age`가 앞서므로 지금은 `Expires`를 꼭 줄 필요가 없다.
+  `Expires`의 값은 늘 GMT로 적는 HTTP-date이고, `0`은 지난 날짜 — 이미 만료됐다는 뜻이다 — 「Expires header」
+- **검증과 두 방법**(「HTTP caching」 「Validation」·「If-Modified-Since」·「ETag/If-None-Match」): 오래된 응답은 곧바로 버려지지 않고, 원 서버에 물어 다시 신선하게 만들 수 있다 — 이것을 검증(재검증)이라 하고 `If-Modified-Since`나 `If-None-Match`를 실은 조건부 요청으로 한다. 바뀌지 않았으면 서버는 304로 답하는데, 304에는 본문 없이 상태 코드와 헤더만 있어 전송량이 아주 작다.
+  304를 받은 클라이언트는 오래된 저장 응답을 다시 신선한 것으로 돌려 새로 받은 유효 기간 동안 쓴다. `ETag` 값은 서버가 마음대로 만드는 값이고(본문의 해시나 판 번호 같은 것), 서버가 정한 지금 값이 요청의 `If-None-Match` 값과 같으면 304를, 다르면 200과 최신 판을 보낸다. 둘이 함께 있으면 검증에는 `If-None-Match`가 앞선다
+- **고친 시각의 한계와 ETag가 생긴 까닭**(「HTTP caching」 「If-Modified-Since」의 끝과 「ETag/If-None-Match」의 Note, 「Last-Modified header」): 정적 파일이면 서버가 파일 시스템에서 고친 시각을 얻기 쉽지만, 시각의 꼴이 복잡해 해석하기 어렵고 여러 서버에 나눠 둔 파일의 고친 시각을 맞추기 어렵다 — 이 문제를 풀려고 `ETag`가 대안으로 표준이 되었다.
+  `Last-Modified`는 파일 내용을 가리는 데 `ETag`보다 덜 정확해 `ETag`를 쓸 수 없을 때의 대비책으로 쓰이고, 크롤러의 방문 주기 조절·브라우저의 어림 캐싱·콘텐츠 관리 시스템의 「마지막 수정」 표시에도 쓰인다. 그래서 문서는 200 응답에 `ETag`와 `Last-Modified`를 함께 보내기를 권한다(RFC 9110 §8.8.2.1·§8.8.3.1도 둘 다 보내는 것이 좋다고 한다 — SHOULD)
+- **조건부 요청**(「HTTP conditional requests」 도입·「Principles」·「Validators」·「Cache update」): 조건부 요청은 특정 헤더의 값에 따라 다르게 실행되는 요청이다 — 그 헤더가 조건을 정하고, 조건이 맞는지에 따라 결과가 달라진다. 캐시한 내용을 검증하는 데 쓰면 브라우저가 가진 사본과 다를 때만 가져오게 되고, GET 같은 안전한 메서드에서는 필요할 때만 문서를 돌려줘 대역폭을 아낀다.
+  자원을 바이트마다 견주는 것은 비현실적이라 판을 나타내는 값을 실어 보내는데, 이 값이 검증자다 — 고친 날짜와, 판마다 다른 불투명한 글자열인 엔터티 태그(ETag) 두 가지. 캐시 갱신이 조건부 요청의 가장 흔한 쓰임이다 — 처음에는 200과 함께 검증자가 헤더로 오고, 캐시는 그것을 응답과 함께 저장한다.
+  신선한 동안은 요청을 아예 보내지 않고, 오래된 뒤에는 저장한 값을 `If-Modified-Since`·`If-None-Match`에 실어 묻는다. 바뀌지 않았으면 304로 캐시가 다시 신선해지고, 한 번 오가는 비용은 있지만 자원 전체를 다시 보내는 것보다 효율적이다. 바뀌었으면 조건부가 아닌 요청처럼 200과 새 판이 오고, 클라이언트는 그것을 쓰고 저장한다.
+  서버가 검증자만 보내 주면 이 과정은 브라우저가 알아서 한다 — 「Cache update」(부분 내려받기·낙관적 잠금·412·강한·약한 검증은 쓰지 않는다)
+- **헤더 참조 쪽의 규칙**(「Last-Modified header」·「If-Modified-Since header」·「ETag header」·「If-None-Match header」): `Last-Modified`는 원 서버가 자원이 마지막으로 바뀌었다고 보는 날짜와 시각을 담는 응답 헤더이고, 조건부 요청에서 검증자로 쓰인다. `Last-Modified`·`If-Modified-Since`·`Expires`의 값은 모두 `요일, 일 월 연 시:분:초 GMT` 꼴이다(요일·월은 영어 세 글자로 대소문자를 가리고, 늘 GMT로 적는다).
+  `If-Modified-Since`는 그 날짜 뒤에 바뀌었을 때만 200과 자원을 돌려받게 하고, 바뀌지 않았으면 본문 없는 304가 온다. GET·HEAD에만 쓰고, `If-None-Match`와 함께 오면 서버가 `If-None-Match`를 지원하는 한 무시된다. 가장 흔한 쓰임은 `ETag`가 없는 저장 응답의 갱신이다.
+  `ETag`는 자원의 특정 판을 가리키는 식별자이고, 그 URL의 자원이 바뀌면 새 값을 만들어야 한다. 값은 큰따옴표 안의 ASCII 글자열이고 만드는 방법은 정해져 있지 않다 — 흔히 내용의 해시, 고친 시각의 해시, 판 번호다.
+  `If-None-Match`는 서버에 그 값과 맞는 ETag가 없을 때만 GET·HEAD에 200과 자원을 돌려받게 하고, 조건이 거짓이면 서버는 304와 함께 200이었다면 보냈을 `Cache-Control`·`Content-Location`·`Date`·`ETag`·`Expires`·`Vary`를 보내야 한다. 비교는 약한 비교라 내용이 같으면 같은 것으로 본다
+- **304 Not Modified**(「304 Not Modified」): 요청한 자원을 다시 보낼 필요가 없다는 리다이렉션 상태 코드다. `If-None-Match`나 `If-Modified-Since`가 든 조건부 GET·HEAD의 조건이 거짓일 때 보내며, 클라이언트가 캐시한 자원이 아직 유효하다는 것을 확인해 준다 — 조건이 참이었다면 서버는 200과 자원을 보냈을 것이다.
+  본문을 담으면 안 되고, 같은 요청의 200이었다면 보냈을 `Cache-Control`·`Content-Location`·`Date`·`ETag`·`Expires`·`Vary` 같은 헤더를 실어야 한다(RFC 9110 §15.4.5와 맞다 — 강의 p477의 304 예가 이 헤더들을 빠뜨린 것은 `lecture-outline.md` 수정 이력 머리의 「phase 86 step 6」 문단에 적었다)
+- 쓰지 않는 것: 관리형 캐시(역방향 프록시·CDN·서비스 워커)와 TLS 중계 프록시, `Vary`·요청 합치기·캐시 버스팅·`immutable`·`Clear-Site-Data`, 새로 고침과 강제 새로 고침의 요청 모양, 뒤로·앞으로 캐시(bfcache), 강한·약한 검증, 부분 내려받기와 낙관적 잠금(`If-Match`·`If-Unmodified-Since`·`If-Range`·412),
+  각 쪽의 예시 메시지와 값(`example.com`의 응답들, `33a64df5` 같은 태그, `developer.mozilla.org`에 보낸 `curl` 요청 — 본문은 guide.md의 예시 값을 쓴다), 브라우저 호환 표
+- **한국어 이름**: private cache → 개인 캐시(한국어판 「사설 브라우저 캐시」 — 쓰지 않는 까닭은 위 RFC 9111 항목의 「(phase 86 step 6)」 한국어 이름 줄), shared cache → 공유 캐시(한국어판 「공유 프록시 캐시」), proxy cache → 프록시 캐시(이름만), managed cache → 쓰지 않는다,
+  directive → 지시어(한국어판 「디렉티브」), heuristic caching → 어림한 캐싱(본문은 「캐시가 스스로 어림한다」), validator → 검증자(한국어판 「검사기」), conditional request → 조건부 요청, entity tag → 엔터티 태그(한국어판 「If-None-Match」는 「개체 태그」), force reload → 강제 새로 고침
+
+쓰일 곳: (phase 86 step 6에서 쓰일 곳) `http-cache.http-caching`(캐시가 하는 일과 얻는 것 — 빨라지고 서버의 부담이 준다, 브라우저 캐시가 가장 흔한 예, 정적 파일이 가장 잘 맞는다(면접 Q34), 나이는 TTL과 비슷하다 — DNS 캐시와 견줄 때), `http-cache.private-shared-cache`(두 캐시의 뜻, 개인 응답이 공유 캐시에서 새는 일, `private`, 쿠키만으로는 개인 응답이 되지 않는다, 프록시 캐시),
+`http-cache.cache-control`(꼴·대소문자·쉼표·인자, 요청 지시어는 강제 새로 고침 때 붙는 `no-cache` 정도로 한 줄), `http-cache.no-cache-no-store`(`no-cache`는 캐시하지 말라가 아니다, 언제 무엇을 — `private`·`no-cache`·`no-store`, `no-store`는 이미 저장된 것을 지우지 않는다), `http-cache.freshness`(신선함·오래됨·나이, `max-age`는 만든 때부터, `Expires`와 그 내력, 어림한 캐싱 — L65),
+`http-cache.cache-validation`(오래된 응답은 버리지 않고 검증한다, 조건부 요청과 검증자 둘, 304는 본문 없이 헤더만, 바뀌었으면 200과 새 판), `http-cache.last-modified`(뜻·꼴, GET·HEAD에만, 시각의 한계와 ETag가 생긴 까닭, 덜 정확한 대비책), `http-cache.etag`(판을 가리키는 식별자, 바뀌면 새 값, 만드는 방법은 정해지지 않았다, 같으면 304·다르면 200, 둘이 함께면 `If-None-Match`가 앞선다)

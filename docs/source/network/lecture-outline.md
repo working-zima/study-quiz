@@ -477,8 +477,8 @@ Ch5-7은 curl 옵션 목록이다.
 
 - HTTP는 상태를 유지하지 않는데, 그러면 자원을 요청할 때마다 새로 받아야 하는가라는 물음에서 시작한다. p467
 - 캐시는 서버 지연을 줄이려고 웹 페이지·이미지 같은 자원의 사본을 잠시 저장해 두는 기술이고, 저장 위치는 클라이언트(브라우저)나 별도 서버(캐시 서버, 프록시 서버)다. p468
-- Cache-Control 헤더로 캐시 방식을 알린다: `max-age=초`(캐시해 둘 시간), `no-cache`(캐시는 하되 쓸 때마다 원 서버에 검증), `no-store`(캐시하면 안 되는 자원). p469
-- 캐시한 자원에는 유효 기간이 있다. Last-Modified 헤더가 자원이 마지막으로 바뀐 시각을 알린다(예 2023년 8월 1일 09:00:00). p470
+- Cache-Control 헤더로 캐시 방식을 알린다: `max-age=초`(캐시해 둘 시간), `no-cache`(캐시는 하되 쓸 때마다 원 서버에 검증), `no-store`(캐시하면 안 되는 자원). ⚠ L65 p469
+- 캐시한 자원에는 유효 기간이 있다. Last-Modified 헤더가 자원이 마지막으로 바뀐 시각을 알린다(예 2023년 8월 1일 09:00:00). ⚠ L65 p470
 - 캐시한 자원이 바뀌었다면? 확인 방법 1: 클라이언트가 If-Modified-Since 헤더로 그 시각 이후에 바뀌었는지 묻는다. 바뀌었으면 다시 받고, 그대로면 서버가 304 Not Modified를 보낸다 —
   강의는 이를 「바뀌지 않았으니 캐시로 리다이렉트하라」는 뜻으로 설명한다. ⚠ L22 p471–p472
 - 예: `GET /example.jpg HTTP/1.1`, `Host: www.example.com`, `If-Modified-Since: Wed, 10 Aug 2023 12:00:00 GMT` → `HTTP/1.1 304 Not Modified`, `Date: Thu, 11 Aug 2023 10:00:00 GMT`. p473
@@ -731,6 +731,18 @@ Content-Length가 바이트 단위 길이라는 것(p453 — RFC 9110 §8.6), �
 여러 후보를 한 줄에 적고 품질 값 0 ≤ q ≤ 1로 순위를 매기며 클수록 앞선다는 것과 p499–p501의 풀이(RFC 9110 §12.4.2, MDN 용어집 「Quality values」. q를 적지 않은 후보는 1이다 — p500의 「q=1.0」과 맞다. 강의가 말하지 않은 q=0의 뜻 — 받아들이지 않는다 — 은 본문이 표준으로 더한다).
 p448의 Server 예는 판과 하위 제품을 자세히 적은 꼴이라 RFC 9110 §10.2.4가 권하지 않는 모양이다 — 옮기지 않으므로 L 항목을 따로 두지 않는다. p449의 연습 예시는 상태줄 `HTTP/1.1 301 Moved Permanently` 아래에 요청 헤더(Host·Referer·User-Agent)와 응답 헤더(Server·Location)를 함께 놓아 한 메시지에 함께 올 수 없는 묶음이지만, 옮기지 않으므로 L 항목을 두지 않는다(phase 85가 p416을 다룬 방식과 같다).
 p446의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미 적혀 있고(p449도 같은 날짜다) 옮기지 않으므로 L 항목을 두지 않는다. 강의 그림의 값(날짜, `https://www.google.com/`, p447의 User-Agent 문자열, p448의 Server 값, p495·p502의 위키백과 화면)은 `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」대로 옮기지 않는다.
+phase 86 step 6에서 `http-cache` 주제(Ch5-8)의 개념 여덟(HTTP 캐시, 개인 캐시와 공유 캐시, Cache-Control, no-cache와 no-store, 신선한 응답과 오래된 응답, 캐시 검증과 조건부 요청, Last-Modified와 If-Modified-Since, ETag와 If-None-Match)이 쓸 사실을 표준·공식 문서 쪽에서 확인하며 더한 것:
+L65(`max-age`를 「캐시한 자원의 지속 시간」으로, `Last-Modified`를 「유효 기간」 아래에 듦). 근거 문서는 rfc-editor.org의 RFC 원문(텍스트판과 상태 json — RFC 9110·9111), IANA 레지스트리 XML(HTTP Cache Directive Registry 2022-06-08판), MDN 문서의 `index.json`을 IPv4로 내려받아 절까지 확인했다(2026-12-12).
+p468–p470·p472·p473·p475–p477은 렌더해서 봤다. 이미 있던 L22의 처리는 그대로다(p472의 「캐시로 리다이렉트」는 맞다 — RFC 9110 §15.4.5도 304를 저장해 둔 표현을 쓰도록 그쪽으로 보내는 응답으로 적는다). 이 주제의 기출은 없다(0/11회).
+Ch5-8의 나머지는 표준·공식 문서와 어긋나지 않았다 —
+HTTP가 상태를 기억하지 않는데 자원을 요청할 때마다 새로 받아야 하는가라는 물음(p467 — 앞서 받은 응답을 다시 써 성능을 높이는 것이 캐시의 목표다, RFC 9111 §1), 캐시가 지연을 줄이려고 자원의 사본을 저장해 두는 것이고 저장하는 곳이 브라우저나 따로 둔 서버라는 것
+(p468 — RFC 9111 §1: 응답 시간과 네트워크 대역폭을 줄이려고 응답을 저장하고, 개인 캐시는 흔히 브라우저 안에, 공유 캐시는 대개 중개자 안에 둔다. 「캐시 서버」는 표준 용어가 아니다 — RFC는 프록시 같은 중개자에 든 캐시로 부르므로 본문은 「프록시 안의 공유 캐시」로 쓰고, 틀린 말은 아니라 L 항목을 두지 않는다),
+`Cache-Control`로 캐시 방식을 알리고 `no-cache`는 저장해도 되지만 쓸 때마다 원 서버에서 검증받는 것, `no-store`는 저장하면 안 되는 것(p469 — RFC 9111 §5.2·§5.2.2.4·§5.2.2.5, MDN 「Cache-Control」. `max-age`의 설명은 L65),
+`If-Modified-Since`로 그 시각 뒤에 바뀌었는지 묻고 바뀌었으면 다시 받고 그대로면 304를 받는다는 것(p472 — RFC 9110 §13.1.3·§15.4.5, RFC 9111 §4.3.3. 헤더 이름을 소문자로 적은 것은 이름이 대소문자를 가리지 않으므로 맞다 — RFC 9110 §5.1),
+서버가 응답에 `ETag`라는 식별 문자열을 붙이고 클라이언트가 `If-None-Match`로 그것이 바뀌었는지 묻는다는 것과 그 예의 흐름 — 처음 200, `If-None-Match`를 실은 다시 요청, 바뀌지 않았으면 304(p474–p477 — RFC 9110 §8.8.3·§13.1.2, RFC 9111 §4.3.1).
+p474·p475·p476의 글자는 헤더 이름을 「Etag」로 적지만(그림 p475의 헤더 줄은 `ETag`) 면접 수정 이력 I14의 처리(표기는 `ETag`)를 그대로 따르므로 L 항목을 따로 두지 않는다. p477의 304 예는 p475의 200이 실었던 `ETag`·`Cache-Control`을 싣지 않아 RFC 9110 §15.4.5(304를 만드는 서버는 200이었다면 실었을 `Date`·`ETag`·`Cache-Control`·`Expires` 등을 실어야 한다 — MUST)와 맞지 않고, `Date`도 처음 200과 같은 시각이다.
+이 예는 옮기지 않으므로 L 항목을 두지 않는다(phase 86 step 0이 p449를 다룬 방식과 같다) — 개념·도식이 304를 예로 보일 때는 200에 실었던 `ETag`·`Cache-Control`을 함께 싣는다. p473·p475·p477의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미 적혀 있다.
+강의 그림의 값(날짜, `/example.jpg`·`/example.css`, `"abc123"`, `max-age=100`)은 `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」대로 옮기지 않는다. 강의가 가리킨 MDN 「Cache-Control」은 허용한 출처라 근거로 썼다.
 
 ### L1 — 이더타입/길이 필드가 1500 이하일 때 (Ch2-1 p67) [후보 a]
 
@@ -1360,3 +1372,16 @@ p446의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미
   이 헤더가 없으면 모든 언어의 독자를 위한 것으로 본다(§8.5). 언어 태그의 꼴 — 첫 하위 태그가 언어, 뒤의 하위 태그가 범위를 좁힌다(`en-US`) — 은 강의의 설명과 맞다(RFC 9110 §8.5.1, RFC 5646 §2.2.4 — `US`·`KR`은 ISO 3166-1의 나라 코드에서 온 지역 하위 태그다).
 - 근거: RFC 9110 §8.5, §8.5.1 — https://www.rfc-editor.org/rfc/rfc9110 , RFC 5646 §2.2.4 — https://www.rfc-editor.org/rfc/rfc5646 , MDN 「Content-Language」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Language
 - 처리: 한정해 쓴다 — Content-Language를 「본문이 겨냥한 독자의 언어(흔히 본문이 쓰인 언어)」로 쓰고, 본문에 들어 있는 언어를 모두 적는 줄로 쓰지 않는다. 언어 태그의 예(`ko`·`ko-KR`·`en`·`en-US`)와 강의의 풀이(언어 뒤에 나라를 `-`로 붙인다)는 그대로 쓸 수 있다.
+
+### L65 — `max-age`를 「캐시한 자원의 지속 시간」으로, `Last-Modified`를 「유효 기간」 아래에 듦 (Ch5-8 p469–p470) [phase 86에서 찾음]
+
+- 강의: `Cache-Control: max-age=숫자(초)`를 캐시한 자원이 지속되는 시간으로 설명하고(p469), 다음 쪽의 제목 「캐시된 자원에는 유효 기간이 있다」 아래에 자원이 마지막으로 바뀐 때를 알리는 `Last-Modified`를 든다(p470 — 예 「Last-Modified: 2023년 8월 1일 09:00:00」).
+  유효 기간이 지나면 캐시가 사본을 버리고, 그 유효 기간을 `Last-Modified`가 정하는 것처럼 읽힌다.
+- 표준: 유효 기간(freshness lifetime)은 원 서버가 `Cache-Control`의 `max-age`나 `Expires`로 알리는 명시적 만료 시각으로 정하고, 둘 다 있으면 `max-age`가 앞선다(RFC 9111 §4.2, §4.2.1, §5.3). `max-age`의 초는 받은 때가 아니라 원 서버가 응답을 만든 때부터 세는 나이의 한도다(RFC 9111 §4.2, §5.2.2.1, MDN 「Cache-Control」).
+  유효 기간이 지난 응답은 버려지는 것이 아니라 오래된(stale) 응답이 되고, 검증해서 바뀌지 않았으면 다시 신선한 응답으로 쓴다(RFC 9111 §1, §4.3, MDN 「HTTP caching」 「Validation」).
+  `Last-Modified`는 원 서버가 표현이 마지막으로 바뀌었다고 아는 시각을 알리는 검증자이고 `If-Modified-Since`로 검증하는 데 쓴다(RFC 9110 §8.8.2, §13.1.3). 유효 기간을 정하는 헤더가 아니다 — 명시적 만료 시각이 없을 때만 캐시가 그 시각부터 지난 시간의 일부(흔히 10%)로 유효 기간을 어림해도 되고(MAY), 명시적 만료 시각이 있으면 어림을 쓰면 안 된다(MUST NOT)(RFC 9111 §4.2.2).
+  p470의 예 값도 헤더의 꼴이 아니다 — `Last-Modified`의 값은 `Date`와 같은 HTTP-date(`요일, 일 월 연 시:분:초 GMT`)로 적는다(RFC 9110 §8.8.2, §5.6.7).
+- 근거: RFC 9111 §1, §4.2, §4.2.1, §4.2.2, §4.3, §5.2.2.1, §5.3 — https://www.rfc-editor.org/rfc/rfc9111 , RFC 9110 §5.6.7, §8.8.2, §13.1.3 — https://www.rfc-editor.org/rfc/rfc9110 ,
+  MDN 「Cache-Control」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control , MDN 「HTTP caching」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+- 처리: 한정해 쓴다 — 유효 기간은 `max-age`(또는 `Expires`)가 정하는, 원 서버에 묻지 않고 다시 써도 되는 기간으로 쓰고, 지나면 오래된 응답이 되어 검증을 거쳐 다시 쓸 수 있다고 쓴다(「지나면 버린다」로 쓰지 않는다). `max-age`의 초를 「받은 뒤」로 줄여 쓸 때는 브라우저가 원 서버에서 바로 받는 경우로 한정한다.
+  `Last-Modified`는 자원이 바뀐 시각을 알려 검증에 쓰는 헤더로 쓰고, 유효 기간을 정하는 헤더로 쓰지 않는다 — 유효 기간이 적혀 있지 않을 때 캐시가 어림하는 재료가 될 수 있다는 것만 한 줄로 밝힐 수 있다. `Last-Modified`의 예는 HTTP-date 꼴(예시 값 `Tue, 01 Dec 2026 09:00:00 GMT`)로 적는다.
