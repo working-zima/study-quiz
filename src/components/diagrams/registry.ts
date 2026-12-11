@@ -366,6 +366,7 @@ import { SendLimitDiagram } from './SendLimitDiagram'
 import { SensitivityLabelDiagram } from './SensitivityLabelDiagram'
 import { SentinelFlowDiagram } from './SentinelFlowDiagram'
 import { SequenceNumbersDiagram } from './SequenceNumbersDiagram'
+import { ServerErrorCodesDiagram } from './ServerErrorCodesDiagram'
 import { ServerStaticIpDiagram } from './ServerStaticIpDiagram'
 import { ServerlessDutiesDiagram } from './ServerlessDutiesDiagram'
 import { ServiceLifecycleDiagram } from './ServiceLifecycleDiagram'
@@ -808,6 +809,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-messages.success-2xx': SuccessCodesDiagram,
   'http-messages.redirection-3xx': RedirectCodesDiagram,
   'http-messages.client-error-4xx': ClientErrorCodesDiagram,
+  'http-messages.server-error-5xx': ServerErrorCodesDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

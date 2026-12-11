@@ -464,6 +464,56 @@
       "sources": [
         "http-messages.client-error-4xx"
       ]
+    },
+    "server-error-codes": {
+      "label": "서버가 예상하지 못한 오류를 만나면 500으로 답하고, 점검 중이면 503과 Retry-After: 120으로 답했다가 120초 뒤 다시 보낸 같은 요청은 처리해 200으로 답하는 차례를 보이는 도식",
+      "svgLabel": "브라우저 기둥 안에 POST /orders, GET /docs/guide, GET /docs/guide 상자를, 서버 www.example.com 기둥 안에 예상하지 못한 오류와 500, 점검 중과 503과 Retry-After: 120, 점검 끝남과 200 상자를 위에서 아래로 놓은 그림",
+      "question": "서버 오류 가운데 기다리면 되는 것은 무엇일까?",
+      "idleCaption": "브라우저가 서버 www.example.com에 보낸 요청과 그 응답을 위에서 아래로 놓은 그림이다. 버튼을 고르면 서버가 예상하지 못한 오류를 만나 500으로 답하는 때와, 점검 중이라 503으로 답했다가 기다린 뒤 다시 보낸 요청은 처리하는 때를 나눠 볼 수 있다.",
+      "legend": "요청은 브라우저 기둥 안에, 요청을 받았을 때 서버의 상태와 응답은 서버 기둥 안에 있고, 화살표는 차례대로 다음 일을 가리킨다. 503 바로 아래의 Retry-After: 120은 그 503 응답에 함께 든 헤더 줄이다. 응답 화살표 옆의 곁말은 그 응답이 알리는 것이다.",
+      "nodes": {
+        "req-order": "POST /orders",
+        "unexpected": "예상하지 못한 오류",
+        "res-500": "500",
+        "req-guide": "GET /docs/guide",
+        "maintenance": "점검 중",
+        "res-503": "503",
+        "retry-after": "Retry-After: 120",
+        "req-again": "GET /docs/guide",
+        "maintenance-done": "점검 끝남",
+        "res-200": "200"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "internal-meaning": "서버 안의 오류",
+        "unavailable-meaning": "지금은 처리할 수 없음",
+        "retry-wait": "120초 뒤 다시 요청",
+        "retry-meaning": "요청을 처리함"
+      },
+      "scenarios": [
+        {
+          "id": "internal",
+          "label": "500",
+          "caption": "브라우저가 POST /orders로 주문을 보냈는데, 서버에서 주문을 처리하던 WAS가 예상하지 못한 오류를 만나 끝까지 처리하지 못하면, 서버는 500으로 답한다. 500은 예상하지 못한 일이 생겼다는 것만 알리고, 그 상태가 곧 풀릴 것으로 본다는 뜻은 담지 않는다.",
+          "sources": [
+            "http-messages.server-error-5xx"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "label": "503",
+          "caption": "점검 중인 서버는 GET /docs/guide 요청을 지금은 처리할 수 없어 503으로 답하고, Retry-After: 120으로 120초를 기다린 뒤 다시 요청하라고 알린다. 120초가 지난 뒤 다시 보낸 같은 요청은 점검이 끝나 있으면 처리되어 200이 온다.",
+          "sources": [
+            "http-messages.server-error-5xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.server-error-5xx"
+      ]
     }
   },
   "tables": {},
