@@ -104,6 +104,110 @@
       "sources": [
         "http-messages.http-methods"
       ]
+    },
+    "get-post": {
+      "label": "브라우저가 보내는 GET 요청과 POST 요청 메시지를 줄마다 나눠 쌓아, 보낼 데이터가 어느 자리에 실리는지 견주는 도식",
+      "svgLabel": "GET 요청 박스 안에 GET, /search, ?, q=network, HTTP/1.1과 Host: www.example.com, 빈 줄을, POST 요청 박스 안에 POST, /orders, HTTP/1.1과 Host: www.example.com, 빈 줄, 주문 내용을 위에서 아래로 쌓은 그림",
+      "question": "보낼 데이터는 요청의 어디에 실릴까?",
+      "idleCaption": "브라우저가 www.example.com에 보내는 GET 요청과 POST 요청을 줄마다 나눠 위에서부터 차례대로 쌓았다. 버튼을 고르면 두 요청이 보낼 데이터를 메시지의 어느 자리에 싣는지 볼 수 있다.",
+      "legend": "상자 하나가 메시지의 한 줄이고, 본문은 상자 하나로 묶어 그렸다. 첫 줄인 요청줄은 칸마다 나눠 그렸고, 빈 줄 상자는 아무 글자도 없는 줄이다.",
+      "nodes": {
+        "get-method": "GET",
+        "get-path": "/search",
+        "get-mark": "?",
+        "get-query": "q=network",
+        "get-version": "HTTP/1.1",
+        "get-host": "Host: www.example.com",
+        "get-empty": "빈 줄",
+        "post-method": "POST",
+        "post-target": "/orders",
+        "post-version": "HTTP/1.1",
+        "post-host": "Host: www.example.com",
+        "post-empty": "빈 줄",
+        "post-body": "주문 내용"
+      },
+      "groups": {
+        "get": "GET 요청",
+        "post": "POST 요청"
+      },
+      "notes": {
+        "query-note": "조건을 실은 쿼리",
+        "no-body": "본문 없음",
+        "body-note": "데이터를 실은 본문"
+      },
+      "scenarios": [
+        {
+          "id": "get",
+          "label": "GET",
+          "caption": "GET 요청은 찾을 조건을 요청 대상의 ? 뒤 쿼리 q=network에 실어 요청줄에 적는다. 조건이 이미 요청줄에 실렸으므로 본문 없이 빈 줄에서 메시지가 끝난다.",
+          "sources": [
+            "http-messages.get-post"
+          ]
+        },
+        {
+          "id": "post",
+          "label": "POST",
+          "caption": "POST 요청은 요청 대상 /orders에 쿼리를 붙이지 않고, 처리해 달라는 주문 내용을 빈 줄 다음의 본문에 싣는다. 서버는 받은 주문 내용으로 새 주문을 만든다.",
+          "sources": [
+            "http-messages.get-post"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.get-post"
+      ]
+    },
+    "put-patch": {
+      "label": "사용자 자원 /users/7에 PUT과 PATCH로 일부 값만 담아 보낸 뒤, 자원에 남는 값이 어떻게 다른지 견주는 도식",
+      "svgLabel": "바꾸기 전 /users/7 박스에 이름, 이메일, 전화번호 칸이 있고, PUT 요청 본문 박스에 이름과 새 이메일, PATCH 요청 본문 박스에 새 이메일, PUT 뒤 /users/7 박스에 이름과 새 이메일, PATCH 뒤 /users/7 박스에 이름, 새 이메일, 전화번호 칸을 둔 그림",
+      "question": "일부만 보내면 나머지는 어떻게 될까?",
+      "idleCaption": "이름, 이메일, 전화번호를 가진 사용자 자원 /users/7에 클라이언트가 PUT과 PATCH로 일부 값만 담아 보낸 뒤의 모습을 견준 그림이다. 버튼을 고르면 두 요청이 무엇을 보내고 자원에 무엇이 남는지 볼 수 있다.",
+      "legend": "칸 하나가 값 하나다. PATCH 요청 본문의 새 이메일 칸은 이메일을 새 값으로 바꾸라는 변경 사항을 나타낸다.",
+      "nodes": {
+        "before-name": "이름",
+        "before-email": "이메일",
+        "before-phone": "전화번호",
+        "put-body-name": "이름",
+        "put-body-email": "새 이메일",
+        "patch-body-email": "새 이메일",
+        "put-after-name": "이름",
+        "put-after-email": "새 이메일",
+        "patch-after-name": "이름",
+        "patch-after-email": "새 이메일",
+        "patch-after-phone": "전화번호"
+      },
+      "groups": {
+        "before": "바꾸기 전 /users/7",
+        "put-body": "PUT 요청 본문",
+        "patch-body": "PATCH 요청 본문",
+        "put-after": "PUT 뒤 /users/7",
+        "patch-after": "PATCH 뒤 /users/7"
+      },
+      "notes": {
+        "phone-gone": "전화번호가 사라짐",
+        "rest-kept": "이름과 전화번호는 그대로"
+      },
+      "scenarios": [
+        {
+          "id": "put",
+          "label": "PUT",
+          "caption": "PUT 요청 본문에 이름과 새 이메일 두 값만 담아 보내면, PUT의 뜻대로 처리하는 서버는 그 두 값을 /users/7의 새 상태로 삼는다. 본문에 없던 전화번호는 새 상태에 남지 않는다.",
+          "sources": [
+            "http-messages.put-patch"
+          ]
+        },
+        {
+          "id": "patch",
+          "label": "PATCH",
+          "caption": "PATCH 요청 본문에 이메일을 새 값으로 바꾸라는 변경 사항 하나만 담아 보내면, 서버는 지금의 /users/7에 그 변경만 적용한다. 이메일만 바뀌고 이름과 전화번호는 그대로 남는다.",
+          "sources": [
+            "http-messages.put-patch"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.put-patch"
+      ]
     }
   },
   "tables": {},

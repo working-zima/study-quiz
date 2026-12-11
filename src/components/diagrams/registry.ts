@@ -154,6 +154,7 @@ import { FtpModesDiagram } from './FtpModesDiagram'
 import { FunctionTriggerDiagram } from './FunctionTriggerDiagram'
 import { GatewayTranslateDiagram } from './GatewayTranslateDiagram'
 import { GeoRedundancyDiagram } from './GeoRedundancyDiagram'
+import { GetPostDiagram } from './GetPostDiagram'
 import { GoBackNDiagram } from './GoBackNDiagram'
 import { GroupPolicyDiagram } from './GroupPolicyDiagram'
 import { GroupPolicyLinkDiagram } from './GroupPolicyLinkDiagram'
@@ -312,6 +313,7 @@ import { PsColumnsDiagram } from './PsColumnsDiagram'
 import { PublicAllocationDiagram } from './PublicAllocationDiagram'
 import { PublicPrivateCloudDiagram } from './PublicPrivateCloudDiagram'
 import { PurviewDataMapDiagram } from './PurviewDataMapDiagram'
+import { PutPatchDiagram } from './PutPatchDiagram'
 import { PxeBootDiagram } from './PxeBootDiagram'
 import { QueryModesDiagram } from './QueryModesDiagram'
 import { RaidArrayDiagram } from './RaidArrayDiagram'
@@ -794,6 +796,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-basics.http3': Http3QuicDiagram,
   'http-messages.http-message': HttpMessagePartsDiagram,
   'http-messages.http-methods': HttpMethodsDiagram,
+  'http-messages.get-post': GetPostDiagram,
+  'http-messages.put-patch': PutPatchDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
