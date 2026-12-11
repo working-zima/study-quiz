@@ -40,6 +40,7 @@ import { BuiltinLocalGroupsDiagram } from './BuiltinLocalGroupsDiagram'
 import { BusTerminatorDiagram } from './BusTerminatorDiagram'
 import { CacheControlDirectivesDiagram } from './CacheControlDirectivesDiagram'
 import { CacheExpiryDiagram } from './CacheExpiryDiagram'
+import { CacheValidationDiagram } from './CacheValidationDiagram'
 import { CapacityPlanningDiagram } from './CapacityPlanningDiagram'
 import { CastTypesDiagram } from './CastTypesDiagram'
 import { CellHandoffDiagram } from './CellHandoffDiagram'
@@ -154,6 +155,7 @@ import { FragmentFieldsDiagram } from './FragmentFieldsDiagram'
 import { FragmentationDiagram } from './FragmentationDiagram'
 import { FreeAccountOffersDiagram } from './FreeAccountOffersDiagram'
 import { FreeMemoryDiagram } from './FreeMemoryDiagram'
+import { FreshStaleDiagram } from './FreshStaleDiagram'
 import { FstabFieldsDiagram } from './FstabFieldsDiagram'
 import { FtpConnectionsDiagram } from './FtpConnectionsDiagram'
 import { FtpModesDiagram } from './FtpModesDiagram'
@@ -836,6 +838,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-cache.private-shared-cache': PrivateSharedCacheDiagram,
   'http-cache.cache-control': CacheControlDirectivesDiagram,
   'http-cache.no-cache-no-store': NoCacheNoStoreDiagram,
+  'http-cache.freshness': FreshStaleDiagram,
+  'http-cache.cache-validation': CacheValidationDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
