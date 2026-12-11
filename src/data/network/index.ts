@@ -7,6 +7,8 @@ import cloudSdnVisuals from './visuals/cloud-sdn.json'
 import diagnosticCommandsVisuals from './visuals/diagnostic-commands.json'
 import dnsVisuals from './visuals/dns.json'
 import ethernetVisuals from './visuals/ethernet.json'
+import httpBasicsVisuals from './visuals/http-basics.json'
+import httpMessagesVisuals from './visuals/http-messages.json'
 import hubSwitchVlanVisuals from './visuals/hub-switch-vlan.json'
 import icmpVisuals from './visuals/icmp.json'
 import ipAddressTypesVisuals from './visuals/ip-address-types.json'
@@ -31,6 +33,7 @@ import tcpFlowCongestionVisuals from './visuals/tcp-flow-congestion.json'
 import tcpRetransmissionVisuals from './visuals/tcp-retransmission.json'
 import tcpUdpVisuals from './visuals/tcp-udp.json'
 import transmissionMediaVisuals from './visuals/transmission-media.json'
+import uriWebServerVisuals from './visuals/uri-web-server.json'
 import windowsAdVisuals from './visuals/windows-ad.json'
 import windowsAdminToolsVisuals from './visuals/windows-admin-tools.json'
 import windowsHypervVisuals from './visuals/windows-hyperv.json'
@@ -66,6 +69,9 @@ export const visualsByTopicId: Record<string, TopicVisuals> = {
   'dns': dnsVisuals,
   'app-protocols-mail-file': appProtocolsMailFileVisuals,
   'app-protocols-mgmt-security': appProtocolsMgmtSecurityVisuals,
+  'uri-web-server': uriWebServerVisuals,
+  'http-basics': httpBasicsVisuals,
+  'http-messages': httpMessagesVisuals,
   'network-devices': networkDevicesVisuals,
   'network-security': networkSecurityVisuals,
   'cloud-sdn': cloudSdnVisuals,

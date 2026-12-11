@@ -49,6 +49,7 @@ import { ChmodChangeDiagram } from './ChmodChangeDiagram'
 import { ChownChangeDiagram } from './ChownChangeDiagram'
 import { CidrBoundaryDiagram } from './CidrBoundaryDiagram'
 import { CircuitSwitchingDiagram } from './CircuitSwitchingDiagram'
+import { ClientErrorCodesDiagram } from './ClientErrorCodesDiagram'
 import { ClientServerDiagram } from './ClientServerDiagram'
 import { ClientServerPortsDiagram } from './ClientServerPortsDiagram'
 import { ClosingStatesDiagram } from './ClosingStatesDiagram'
@@ -154,6 +155,7 @@ import { FtpModesDiagram } from './FtpModesDiagram'
 import { FunctionTriggerDiagram } from './FunctionTriggerDiagram'
 import { GatewayTranslateDiagram } from './GatewayTranslateDiagram'
 import { GeoRedundancyDiagram } from './GeoRedundancyDiagram'
+import { GetPostDiagram } from './GetPostDiagram'
 import { GoBackNDiagram } from './GoBackNDiagram'
 import { GroupPolicyDiagram } from './GroupPolicyDiagram'
 import { GroupPolicyLinkDiagram } from './GroupPolicyLinkDiagram'
@@ -164,6 +166,12 @@ import { HierarchyInheritanceDiagram } from './HierarchyInheritanceDiagram'
 import { HopByHopDiagram } from './HopByHopDiagram'
 import { HostEndpointsDiagram } from './HostEndpointsDiagram'
 import { HostsFileDiagram } from './HostsFileDiagram'
+import { Http2StreamsDiagram } from './Http2StreamsDiagram'
+import { Http3QuicDiagram } from './Http3QuicDiagram'
+import { HttpExchangeDiagram } from './HttpExchangeDiagram'
+import { HttpMessagePartsDiagram } from './HttpMessagePartsDiagram'
+import { HttpMethodsDiagram } from './HttpMethodsDiagram'
+import { HttpVersionsDiagram } from './HttpVersionsDiagram'
 import { HttpdConfDiagram } from './HttpdConfDiagram'
 import { HttpsStackDiagram } from './HttpsStackDiagram'
 import { HubRepeatDiagram } from './HubRepeatDiagram'
@@ -279,6 +287,7 @@ import { PerfmonCollectorDiagram } from './PerfmonCollectorDiagram'
 import { PermissionClassesDiagram } from './PermissionClassesDiagram'
 import { PermissionStringDiagram } from './PermissionStringDiagram'
 import { PermissionsBoundaryDiagram } from './PermissionsBoundaryDiagram'
+import { PersistentConnectionDiagram } from './PersistentConnectionDiagram'
 import { PingOptionsDiagram } from './PingOptionsDiagram'
 import { PingResultDiagram } from './PingResultDiagram'
 import { PipeFlowDiagram } from './PipeFlowDiagram'
@@ -305,6 +314,7 @@ import { PsColumnsDiagram } from './PsColumnsDiagram'
 import { PublicAllocationDiagram } from './PublicAllocationDiagram'
 import { PublicPrivateCloudDiagram } from './PublicPrivateCloudDiagram'
 import { PurviewDataMapDiagram } from './PurviewDataMapDiagram'
+import { PutPatchDiagram } from './PutPatchDiagram'
 import { PxeBootDiagram } from './PxeBootDiagram'
 import { QueryModesDiagram } from './QueryModesDiagram'
 import { RaidArrayDiagram } from './RaidArrayDiagram'
@@ -317,6 +327,7 @@ import { RbacScopeDiagram } from './RbacScopeDiagram'
 import { ReceiveBufferOverflowDiagram } from './ReceiveBufferOverflowDiagram'
 import { ReceiveWindowCalcDiagram } from './ReceiveWindowCalcDiagram'
 import { RecordTypesDiagram } from './RecordTypesDiagram'
+import { RedirectCodesDiagram } from './RedirectCodesDiagram'
 import { RedirectionFlowDiagram } from './RedirectionFlowDiagram'
 import { RegionConditionDiagram } from './RegionConditionDiagram'
 import { RegionPairDiagram } from './RegionPairDiagram'
@@ -347,6 +358,7 @@ import { RunCommandsDiagram } from './RunCommandsDiagram'
 import { RunlevelTargetsDiagram } from './RunlevelTargetsDiagram'
 import { RwxMeaningDiagram } from './RwxMeaningDiagram'
 import { S3ClassMapDiagram } from './S3ClassMapDiagram'
+import { SafeIdempotentDiagram } from './SafeIdempotentDiagram'
 import { ScaleSetDiagram } from './ScaleSetDiagram'
 import { SdnPlanesDiagram } from './SdnPlanesDiagram'
 import { SelectiveRepeatDiagram } from './SelectiveRepeatDiagram'
@@ -354,6 +366,7 @@ import { SendLimitDiagram } from './SendLimitDiagram'
 import { SensitivityLabelDiagram } from './SensitivityLabelDiagram'
 import { SentinelFlowDiagram } from './SentinelFlowDiagram'
 import { SequenceNumbersDiagram } from './SequenceNumbersDiagram'
+import { ServerErrorCodesDiagram } from './ServerErrorCodesDiagram'
 import { ServerStaticIpDiagram } from './ServerStaticIpDiagram'
 import { ServerlessDutiesDiagram } from './ServerlessDutiesDiagram'
 import { ServiceLifecycleDiagram } from './ServiceLifecycleDiagram'
@@ -386,6 +399,8 @@ import { StandardDirectoriesDiagram } from './StandardDirectoriesDiagram'
 import { StandardNameDiagram } from './StandardNameDiagram'
 import { StarCenterFailureDiagram } from './StarCenterFailureDiagram'
 import { StateMachineDiagram } from './StateMachineDiagram'
+import { StatelessServersDiagram } from './StatelessServersDiagram'
+import { StatusCodeClassesDiagram } from './StatusCodeClassesDiagram'
 import { StopAndWaitDiagram } from './StopAndWaitDiagram'
 import { StorageAccountDiagram } from './StorageAccountDiagram'
 import { StorageAttachDiagram } from './StorageAttachDiagram'
@@ -394,6 +409,7 @@ import { SubnetMaskDiagram } from './SubnetMaskDiagram'
 import { SubnetSizingDiagram } from './SubnetSizingDiagram'
 import { SubnettingDiagram } from './SubnettingDiagram'
 import { SubscriptionBoundaryDiagram } from './SubscriptionBoundaryDiagram'
+import { SuccessCodesDiagram } from './SuccessCodesDiagram'
 import { SwapSpaceDiagram } from './SwapSpaceDiagram'
 import { SwitchDecisionDiagram } from './SwitchDecisionDiagram'
 import { SwitchForwardDiagram } from './SwitchForwardDiagram'
@@ -428,6 +444,12 @@ import { TwistedPairPinsDiagram } from './TwistedPairPinsDiagram'
 import { UdpDeliveryDiagram } from './UdpDeliveryDiagram'
 import { UdpHeaderDiagram } from './UdpHeaderDiagram'
 import { UnreachableDiagram } from './UnreachableDiagram'
+import { UriKindsDiagram } from './UriKindsDiagram'
+import { UrlAuthorityDiagram } from './UrlAuthorityDiagram'
+import { UrlFragmentDiagram } from './UrlFragmentDiagram'
+import { UrlPartsDiagram } from './UrlPartsDiagram'
+import { UrlPathQueryDiagram } from './UrlPathQueryDiagram'
+import { UrlUrnDiagram } from './UrlUrnDiagram'
 import { UseraddOptionsDiagram } from './UseraddOptionsDiagram'
 import { ViColonCommandsDiagram } from './ViColonCommandsDiagram'
 import { ViEditCommandsDiagram } from './ViEditCommandsDiagram'
@@ -449,8 +471,11 @@ import { VpcScopeDiagram } from './VpcScopeDiagram'
 import { VpnProtocolLayersDiagram } from './VpnProtocolLayersDiagram'
 import { VpnSiteTypesDiagram } from './VpnSiteTypesDiagram'
 import { WafInspectionDiagram } from './WafInspectionDiagram'
+import { WasDynamicDiagram } from './WasDynamicDiagram'
 import { WdmWavelengthsDiagram } from './WdmWavelengthsDiagram'
 import { WebAppProxyDiagram } from './WebAppProxyDiagram'
+import { WebServerStaticDiagram } from './WebServerStaticDiagram'
+import { WebWasTierDiagram } from './WebWasTierDiagram'
 import { WellKnownPortsDiagram } from './WellKnownPortsDiagram'
 import { WindowsLogsDiagram } from './WindowsLogsDiagram'
 import { WirelessLanModesDiagram } from './WirelessLanModesDiagram'
@@ -766,6 +791,31 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'app-protocols-mgmt-security.tls': TlsHandshakeDiagram,
   'app-protocols-mgmt-security.https': HttpsStackDiagram,
   'app-protocols-mgmt-security.sip': SipCallDiagram,
+  'uri-web-server.uri': UriKindsDiagram,
+  'uri-web-server.url-urn': UrlUrnDiagram,
+  'uri-web-server.url-structure': UrlPartsDiagram,
+  'uri-web-server.url-authority': UrlAuthorityDiagram,
+  'uri-web-server.url-path-query': UrlPathQueryDiagram,
+  'uri-web-server.url-fragment': UrlFragmentDiagram,
+  'uri-web-server.web-server': WebServerStaticDiagram,
+  'uri-web-server.was': WasDynamicDiagram,
+  'uri-web-server.web-was-separation': WebWasTierDiagram,
+  'http-basics.http': HttpExchangeDiagram,
+  'http-basics.stateless': StatelessServersDiagram,
+  'http-basics.persistent-connection': PersistentConnectionDiagram,
+  'http-basics.http-versions': HttpVersionsDiagram,
+  'http-basics.http2': Http2StreamsDiagram,
+  'http-basics.http3': Http3QuicDiagram,
+  'http-messages.http-message': HttpMessagePartsDiagram,
+  'http-messages.http-methods': HttpMethodsDiagram,
+  'http-messages.get-post': GetPostDiagram,
+  'http-messages.put-patch': PutPatchDiagram,
+  'http-messages.safe-idempotent': SafeIdempotentDiagram,
+  'http-messages.status-codes': StatusCodeClassesDiagram,
+  'http-messages.success-2xx': SuccessCodesDiagram,
+  'http-messages.redirection-3xx': RedirectCodesDiagram,
+  'http-messages.client-error-4xx': ClientErrorCodesDiagram,
+  'http-messages.server-error-5xx': ServerErrorCodesDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

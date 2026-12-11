@@ -1543,3 +1543,29 @@ phase 84 step 6에서 `tcp-flow-congestion` 주제의 개념 아홉(흐름 제�
 - **처리**: 본문(`tcp-flow-congestion.flow-control`)은 흐름 제어 방식으로 문서가 말하는 둘(슬라이딩 윈도우, XON/XOFF)을 쓰고, Stop-and-Wait는 「확인 응답을 받아야 다음 것을 보낸다」는 동작(RFC 3366 §1.4.1)만 쓴 뒤 「자격시험은 Stop-and-Wait도 흐름 제어와 관계있는 방식으로 본다」를 한 줄 덧붙인다.
   Stop-and-Wait을 표준이 정한 흐름 제어 방식처럼 풀어 쓰지 않고, 도식에 흐름 제어 방식으로 그리지 않는다. 문항(해설 포함)은 「Stop-and-Wait은 흐름 제어 방식이다/아니다」를 정답·오답으로 삼지 않는다(guide 「문항」 4항)
 - 쓰인 곳: (phase 84 step 7에서 쓰일 곳) `tcp-flow-congestion.flow-control`, (참고) `tcp-flow-congestion.sliding-window`(슬라이딩 윈도우와 Stop-and-Wait의 4절은 「확인받지 않은 채 여럿을 내보내 두는가」로 가르고, 흐름 제어 방식인지로 가르지 않는다)
+
+E58~는 phase 85(`uri-web-server`·`http-basics`·`http-messages`)가 더한다. `uri-web-server`는 기출이 없다(0/11회 — phase 85 step 0). phase 85 step 6에서 `http-basics` 주제의 개념 여섯(HTTP, 스테이트리스, 지속 연결, HTTP의 버전, HTTP/2, HTTP/3)이 답을 가르는 기출 1문항을 보았다(확인한 날 2026-12-11).
+「옳지 않은 것」을 고르는 문항이라 시험이 맞는 말로 둔 보기 셋도 함께 보았다. 이 주제에 「인접」으로 붙은 `KeepAliveTimeout` 문항([기출 2024-05-19 #31]·[기출 2025-11-02 #34])은 phase 79 step 9가 이미 보았다(위 「phase 79 step 9」 문단).
+아래의 「표준」은 `standards.md`의 「(phase 85 step 6)」 줄과 항목이다 — RFC 9110·9112·9113·9114·9000, MDN 「Overview of HTTP」·「Evolution of HTTP」, 역사로만 읽은 RFC 7540으로 대조했다. 기출 해설집의 해설(풀이한 사람이 쓴 글)은 출처로 쓰지 않았다.
+보기 넷이 모두 허용한 출처와 맞아 **항목을 만들지 않았다**. 다음 출처 step(phase 85 step 11)의 첫 번호는 그대로 **E58**이다.
+
+- **HTTP/3은 TCP 연결을 쓰지 않는다**([기출 2025-08-24 #15] — 정답 보기 ④를 틀린 설명으로 고른다): HTTP/3은 HTTP의 뜻을 QUIC 위에 옮긴 것이고(RFC 9114 Abstract·§1), QUIC 패킷은 UDP 데이터그램에 실린다(RFC 9000 §1). RFC 9114 §3.1.2는 「HTTP/3은 TCP를 쓰지 않는다」고 적는다.
+  MDN 「Evolution of HTTP」도 HTTP/3은 전송 부분에 TCP 대신 QUIC을 쓴다고 한다 — 시험의 답과 맞다
+- **HTTP는 응용 계층에서 동작한다**(같은 문항의 보기 ① — 맞는 말로 둔 보기): RFC 9110은 HTTP를 응용 수준(application-level)의 프로토콜이라 하고(Abstract·§1.1), MDN 「Overview of HTTP」는 응용 계층 프로토콜이라 한다. RFC 9113 §2도 HTTP/2를 TCP 위의 응용 계층 프로토콜이라 한다.
+  `protocols-encapsulation.tcp-ip-model`이 HTTP를 응용 계층에 둔 것과도 맞다
+- **HTTP/2는 SPDY를 바탕으로 했고 TCP 연결을 쓴다**(보기 ② — 맞는 말로 둔 보기): HTTP/2가 TCP 연결 위에서 도는 것은 RFC 9113 §2와 맞다. 「SPDY를 바탕으로 했다」는 RFC 9113 본문에는 없지만(전문 검색), MDN 「Evolution of HTTP」가 Google이 만든 실험 프로토콜 SPDY가 HTTP/2의 바탕이 됐다고 적고,
+  RFC 7540(RFC 9113이 폐기한 HTTP/2의 앞 판)의 감사의 글이 SPDY 기여자를 든다 — 허용한 출처가 말하므로 항목을 만들지 않는다. 본문(`http-basics.http2`)은 이 말을 「자격시험은」 줄 없이 한 줄로 쓸 수 있고, SPDY의 동작은 쓰지 않는다
+- **HTTP 기본 포트는 80, HTTPS 기본 포트는 443**(보기 ③ — 맞는 말로 둔 보기): RFC 9110 §4.2.1(`http`는 TCP 80)·§4.2.2(`https`는 TCP 443)와 맞다(phase 77 step 3이 `ports` 주제에서 본 판정과 같다)
+- **E28과의 관계**: 이 문항은 HTTP/3이 TCP를 쓰지 않는다는 것을 맞는 판정으로 두고, E28의 문항([기출 2024-08-25 #8])은 HTTPS가 UDP 443을 쓴다는 보기를 틀린 설명으로 둔다 — 시험은 HTTP/3이 QUIC(UDP 위)을 쓴다는 것은 맞게 보면서 HTTPS의 포트는 TCP 443으로만 본다.
+  그래서 `http-basics.http3`이 「`https` 주소에 UDP `443`으로 닿는다」(RFC 9114 §3.1)를 쓰면 E28의 처리대로 「자격시험은 HTTPS를 TCP 443으로만 보고, UDP 443을 쓴다는 설명을 틀린 것으로 둔다」를 한 줄 덧붙인다(`tcp-udp.transport-choice`·`app-protocols-mgmt-security.https`가 이미 그렇게 썼다).
+  「HTTP/3은 TCP를 쓰지 않고 QUIC을 쓴다」에는 그 줄이 필요 없다 — 시험도 맞는 말로 본다. 문항(해설 포함)은 「HTTPS는 UDP를 쓰지 않는다」·「HTTPS는 TCP만 쓴다」를 맞는 설명으로 쓰지 않는다(E28). E28 항목은 고치지 않았다
+
+phase 85 step 11에서 `http-messages` 주제의 개념 열(HTTP 메시지의 구조, HTTP 메서드, GET과 POST, PUT과 PATCH, 안전한 메서드와 멱등 메서드, HTTP 상태 코드, 2xx 성공 응답, 3xx 리다이렉션, 4xx 클라이언트 오류, 5xx 서버 오류)이 답을 가르는 기출 1문항을 보았다(1/11회, 확인한 날 2026-12-11).
+아래의 「표준」은 `standards.md`의 「(phase 85 step 11)」 줄과 항목이다 — RFC 9110, IANA HTTP Status Code Registry, MDN 「HTTP response status codes」·「403 Forbidden」으로 대조했다. 기출 해설집의 해설(풀이한 사람이 쓴 글)은 출처로 쓰지 않았다.
+시험의 답이 표준과 맞아 **항목을 만들지 않았다**. phase 85는 E 항목을 하나도 더하지 않았으므로 다음 E 번호는 그대로 **E58**이다.
+
+- **접근이 거부되었다는 화면의 상태 코드는 403**([기출 2025-05-25 #44] — 보기 400·200·403·203, 정답 403): 지문의 화면 그림은 기출 글자(`raw/exam/`의 교사용 텍스트)에 없어 **화면에 무슨 글귀가 있었는지 확인하지 못했다**. 「접근 거부 오류 화면」은 기출을 주제로 나눌 때(`raw/exam/data.txt`) 보기와 정답을 보고 짐작해 적은 말이다.
+  그 짐작대로 서버가 접근을 거부했다고 알리는 화면이라면, 403 Forbidden은 서버가 요청을 알아들었지만 들어주기를 거부한다는 코드라(RFC 9110 §15.5.4, MDN 「403 Forbidden」) 시험의 답과 맞다.
+  나머지 보기는 거부를 뜻하지 않는다 — 400은 문법이 잘못된 요청처럼 클라이언트 잘못으로 보이는 것 때문에 처리할 수 없다(§15.5.1), 200은 요청이 성공했다(§15.3.1), 203은 요청은 성공했지만 내용을 바꾸는 프록시가 원 서버의 200 응답을 바꿨다(§15.3.4) — 200·203은 2xx 성공 범주다.
+  로그인하지 않아 인증 정보가 없다는 화면이었다면 401이 알맞겠지만(§15.5.2) 보기에 없다. 표준과 다르게 보는 곳이 없어 본문(`http-messages.client-error-4xx`)은 403을 RFC의 뜻으로 쓰고 「자격시험은」 줄을 덧붙이지 않는다.
+  다만 서버는 금지된 자원이 있다는 것조차 숨기려고 403 대신 404로 답해도 되므로(§15.5.4), 「접근을 막은 자원에는 늘 403이 온다」로 가르치지 않는다. 문항이 403을 정답으로 삼을 때는 서버가 요청을 알아들었지만 거부했다고 알리는 장면을 준다. 이 보기 묶음(400·200·403·203)은 정답만 바꿔서도 문항에 쓰지 않는다(guide 「문항」 11항)

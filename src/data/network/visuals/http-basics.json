@@ -1,0 +1,310 @@
+{
+  "diagrams": {
+    "http-exchange": {
+      "label": "브라우저가 서버 www.example.com에 문서와 그림을 차례로 요청하고, 서버가 미디어 타입을 적은 응답을 돌려주는 HTTP의 주고받기를 보이는 도식",
+      "svgLabel": "브라우저(클라이언트) 기둥 안에 /docs/guide 요청과 /images/a.png 요청을, 서버 www.example.com 기둥 안에 HTML 문서와 그림을 위에서 아래로 엇갈려 놓은 그림",
+      "question": "HTTP에서는 누가 먼저 말을 걸까?",
+      "idleCaption": "브라우저가 서버 www.example.com에서 문서 하나와 그림 하나를 받아 오는 HTTP의 주고받기다. 버튼을 고르면 문서를 받을 때와 그림을 받을 때의 요청과 응답을 나눠 볼 수 있다.",
+      "legend": "노드는 그 메시지를 보내는 쪽 기둥 안에 있고, 화살표는 메시지를 받는 쪽을 가리킨다. 위에서 아래로 주고받는 차례다.",
+      "nodes": {
+        "req-doc": "/docs/guide 요청",
+        "res-doc": "HTML 문서",
+        "req-img": "/images/a.png 요청",
+        "res-img": "그림"
+      },
+      "groups": {
+        "browser": "브라우저(클라이언트)",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "type-html": "text/html",
+        "type-png": "image/png"
+      },
+      "scenarios": [
+        {
+          "id": "doc",
+          "label": "문서를 받는다",
+          "caption": "브라우저가 /docs/guide를 요청하면, 서버는 그 문서를 찾아 HTML 문서를 담은 응답을 돌려준다. 주고받기는 클라이언트의 요청으로 시작하고 서버는 받은 요청에 응답한다. 응답에는 내용의 종류 text/html이 적힌다.",
+          "sources": [
+            "http-basics.http"
+          ]
+        },
+        {
+          "id": "image",
+          "label": "그림을 받는다",
+          "caption": "같은 HTTP로 그림 /images/a.png도 요청해 받는다. 응답에 적힌 미디어 타입이 image/png라서, 브라우저는 받은 내용을 그림으로 다룬다.",
+          "sources": [
+            "http-basics.http"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.http"
+      ]
+    },
+    "stateless-servers": {
+      "label": "같은 웹 사이트를 맡은 서버 두 대 가운데 첫 요청은 서버 1이, 다음 요청은 서버 2가 받아도 같게 처리되는 모습을 보이는 도식",
+      "svgLabel": "브라우저 묶음 안에 /docs/guide 요청과 /images/a.png 요청을, 서버 1 묶음 안에 문서 응답을, 서버 2 묶음 안에 그림 응답을 놓은 그림",
+      "question": "다음 요청을 다른 서버가 받아도 괜찮을까?",
+      "idleCaption": "같은 웹 사이트를 서버 1과 서버 2가 함께 맡고, 브라우저가 보낸 요청이 그때그때 둘 가운데 한 대로 가는 모습이다. 버튼을 고르면 첫 요청과 다음 요청을 어느 서버가 받아 어떻게 처리하는지 볼 수 있다.",
+      "legend": "서버 1과 서버 2는 같은 일을 하는 두 서버를 가르는 이름표다. 노드는 그 메시지를 보내는 쪽 묶음 안에 있고, 화살표는 메시지를 받는 쪽을 가리킨다.",
+      "nodes": {
+        "req-1": "/docs/guide 요청",
+        "res-1": "문서 응답",
+        "req-2": "/images/a.png 요청",
+        "res-2": "그림 응답"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server-1": "서버 1",
+        "server-2": "서버 2"
+      },
+      "notes": {
+        "req-1-info": "필요한 정보를 모두 담음",
+        "server-1-forget": "기억해 두지 않음",
+        "req-2-info": "필요한 정보를 모두 담음",
+        "server-2-handle": "첫 요청을 몰라도 처리"
+      },
+      "scenarios": [
+        {
+          "id": "first",
+          "label": "첫 요청",
+          "caption": "첫 요청 /docs/guide는 서버 1이 받는다. 서버 1은 요청에 담긴 내용만 보고 문서를 찾아 응답하고, 이 요청에 대해 아무것도 기억해 두지 않는다.",
+          "sources": [
+            "http-basics.stateless"
+          ]
+        },
+        {
+          "id": "next",
+          "label": "다음 요청",
+          "caption": "다음 요청 /images/a.png는 서버 2가 받는다. 서버 2는 첫 요청을 본 적이 없지만, 요청에 처리하는 데 필요한 정보가 모두 담겨 있어 서버 1이 받았을 때와 똑같이 처리해 응답한다.",
+          "sources": [
+            "http-basics.stateless"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.stateless"
+      ]
+    },
+    "persistent-connection": {
+      "label": "브라우저가 서버 www.example.com에서 문서 하나와 그림 둘을 받을 때, 요청마다 연결을 맺는 방식과 지속 연결이 연결을 몇 번 맺는지 견주는 도식",
+      "svgLabel": "위 박스 요청마다 연결에는 연결 맺기, 자원 경로, 연결 닫기를 한 줄로 이은 줄 셋을, 아래 박스 지속 연결에는 연결 맺기 하나 뒤에 /docs/guide, /images/a.png, /images/b.png를 위에서 아래로 잇고 끝에 연결 닫기를 둔 그림",
+      "question": "연결 하나로 여러 번 주고받으면 무엇이 줄어들까?",
+      "idleCaption": "브라우저가 서버 www.example.com에서 문서 /docs/guide와 그림 /images/a.png, /images/b.png를 받는 차례를, 위 박스는 요청마다 연결을 맺을 때, 아래 박스는 지속 연결일 때로 나눠 놓았다. 버튼을 고르면 두 방식에서 연결을 몇 번 맺는지 볼 수 있다.",
+      "legend": "경로 노드 하나는 그 자원을 요청하고 응답을 받는 한 쌍이다. 위 박스의 한 줄이 연결 하나이고, 화살표는 일이 일어나는 차례다.",
+      "nodes": {
+        "pr-connect-1": "연결 맺기",
+        "pr-doc": "/docs/guide",
+        "pr-close-1": "연결 닫기",
+        "pr-connect-2": "연결 맺기",
+        "pr-img-a": "/images/a.png",
+        "pr-close-2": "연결 닫기",
+        "pr-connect-3": "연결 맺기",
+        "pr-img-b": "/images/b.png",
+        "pr-close-3": "연결 닫기",
+        "pc-connect": "연결 맺기",
+        "pc-doc": "/docs/guide",
+        "pc-img-a": "/images/a.png",
+        "pc-img-b": "/images/b.png",
+        "pc-close": "연결 닫기"
+      },
+      "groups": {
+        "per-request": "요청마다 연결",
+        "persistent": "지속 연결"
+      },
+      "notes": {
+        "pr-count": "3-way handshake 세 번",
+        "pc-count": "3-way handshake 한 번"
+      },
+      "scenarios": [
+        {
+          "id": "per-request",
+          "label": "요청마다 연결",
+          "caption": "요청마다 연결을 새로 맺으면, 문서와 그림 둘을 받는 동안 연결 맺기와 연결 닫기가 세 번씩 되풀이되고 3-way handshake도 세 번이다. HTTP/1.0의 기본 동작이다.",
+          "sources": [
+            "http-basics.persistent-connection"
+          ]
+        },
+        {
+          "id": "persistent",
+          "label": "지속 연결",
+          "caption": "지속 연결이면 연결을 한 번 맺어 3-way handshake도 한 번이고, 그 연결로 /docs/guide, /images/a.png, /images/b.png를 차례로 받는다. 다 받은 뒤 요청 없이 시간이 지나면 연결이 닫힌다. HTTP/1.1의 기본 동작이다.",
+          "sources": [
+            "http-basics.persistent-connection"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.persistent-connection"
+      ]
+    },
+    "http-versions": {
+      "label": "브라우저가 서버 www.example.com에서 문서 하나와 그림 둘을 받을 때 HTTP/1.0, HTTP/1.1, HTTP/2가 연결을 몇 개 맺고 어떤 차례로 받는지 견주고, 지금 쓰이는 판들이 같은 뜻을 따른다는 것을 보이는 도식",
+      "svgLabel": "HTTP/1.0 박스에는 연결 1·2·3에서 문서, 그림 a, 그림 b로 가는 줄 셋을, HTTP/1.1 박스에는 연결 하나에서 문서, 그림 a, 그림 b로 차례대로 이어지는 줄을, HTTP/2 박스에는 연결 하나에서 문서 뒤에 그림 a와 그림 b가 나란히 이어지는 줄을 두고, 맨 아래에 메서드·상태 코드·헤더의 뜻 노드를 놓은 그림",
+      "question": "버전이 바뀌면 무엇이 달라졌을까?",
+      "idleCaption": "브라우저가 서버 www.example.com에서 문서 /docs/guide와 그림 a, 그림 b를 받는 차례를 HTTP/1.0, HTTP/1.1, HTTP/2로 나눠 놓았다. 버튼을 고르면 판마다 연결을 몇 개 맺고 어떤 차례로 받는지 볼 수 있다.",
+      "legend": "연결 노드에서 나온 화살표는 그 연결로 받는 차례다. HTTP/2 박스에서 같은 높이에 나란한 그림 a와 그림 b는 함께 받는 것이다. 맨 아래 노드는 지금 쓰이는 HTTP/1.1, HTTP/2, HTTP/3가 함께 따르는 뜻이다.",
+      "nodes": {
+        "v10-conn-1": "연결 1",
+        "v10-doc": "문서",
+        "v10-conn-2": "연결 2",
+        "v10-img-a": "그림 a",
+        "v10-conn-3": "연결 3",
+        "v10-img-b": "그림 b",
+        "v11-conn": "연결",
+        "v11-doc": "문서",
+        "v11-img-a": "그림 a",
+        "v11-img-b": "그림 b",
+        "v2-conn": "연결",
+        "v2-doc": "문서",
+        "v2-img-a": "그림 a",
+        "v2-img-b": "그림 b",
+        "meaning": "메서드·상태 코드·헤더의 뜻"
+      },
+      "groups": {
+        "v10": "HTTP/1.0",
+        "v11": "HTTP/1.1",
+        "v2": "HTTP/2"
+      },
+      "notes": {
+        "v10-note": "요청마다 연결",
+        "v11-note": "한 연결에서 차례대로",
+        "v2-note": "한 연결에서 섞어서 동시에",
+        "same-note": "HTTP/1.1·HTTP/2·HTTP/3가 함께 따른다"
+      },
+      "scenarios": [
+        {
+          "id": "v10",
+          "label": "HTTP/1.0",
+          "caption": "HTTP/1.0의 기본 동작에서는 요청마다 연결을 맺고 응답을 받으면 닫는다. 문서와 그림 a, 그림 b를 받으려고 연결 1, 연결 2, 연결 3을 차례로 맺는다.",
+          "sources": [
+            "http-basics.http-versions"
+          ]
+        },
+        {
+          "id": "v11",
+          "label": "HTTP/1.1",
+          "caption": "HTTP/1.1에서는 연결 하나를 맺고 그 연결로 문서, 그림 a, 그림 b를 차례로 요청해 받는다. 한 연결에서 응답은 요청한 차례대로 온다. 메서드·상태 코드·헤더의 뜻은 HTTP/2·HTTP/3와 같다.",
+          "sources": [
+            "http-basics.http-versions"
+          ]
+        },
+        {
+          "id": "v2",
+          "label": "HTTP/2",
+          "caption": "HTTP/2에서는 연결 하나에서 그림 a와 그림 b의 요청을 앞의 응답을 기다리지 않고 함께 보내고, 두 응답이 잘게 나뉘어 섞여 오므로 두 그림을 동시에 받는다. 메시지를 나르는 꼴은 바뀌었지만 뜻은 HTTP/1.1과 같다.",
+          "sources": [
+            "http-basics.http-versions"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.http-versions"
+      ]
+    },
+    "http2-streams": {
+      "label": "브라우저가 서버 www.example.com에서 큰 그림 a와 작은 그림 b를 받을 때, HTTP/1.1과 HTTP/2에서 두 그림의 응답이 연결 하나에 어떤 차례로 오는지 견주는 도식",
+      "svgLabel": "HTTP/1.1 연결 박스에는 그림 a 응답, 그림 b 응답, 그림 b 받기 끝이 차례로 이어지고, HTTP/2 연결 박스에는 그림 a 프레임 1, 그림 b 프레임 1, 그림 a 프레임 2, 그림 b 프레임 2, 그림 b 받기 끝, 그림 a 프레임 3이 왼쪽 열과 오른쪽 열을 번갈아 이어지는 그림",
+      "question": "그림 a의 응답이 늦으면 그림 b도 기다릴까?",
+      "idleCaption": "브라우저가 서버 www.example.com에서 그림 a와 그림 b를 받는다. 그림 a는 커서 다 보내는 데 오래 걸리고 그림 b는 작다. 버튼을 고르면 HTTP/1.1과 HTTP/2에서 두 그림의 응답이 연결 하나에 어떤 차례로 오는지 볼 수 있다.",
+      "legend": "박스 하나가 브라우저와 서버 사이의 연결 하나다. 박스 안의 노드는 서버가 보낸 응답이나 프레임이 브라우저에 닿는 차례대로 위에서 아래로 놓았고, 화살표가 그 차례를 잇는다. 왼쪽 열은 그림 a, 오른쪽 열은 그림 b의 것이다. 프레임 1·2·3은 예로 붙인 이름표다.",
+      "nodes": {
+        "h1-a": "그림 a 응답",
+        "h1-b": "그림 b 응답",
+        "h1-done": "그림 b 받기 끝",
+        "h2-a1": "그림 a 프레임 1",
+        "h2-b1": "그림 b 프레임 1",
+        "h2-a2": "그림 a 프레임 2",
+        "h2-b2": "그림 b 프레임 2",
+        "h2-done": "그림 b 받기 끝",
+        "h2-a3": "그림 a 프레임 3"
+      },
+      "groups": {
+        "http11": "HTTP/1.1 연결",
+        "http2": "HTTP/2 연결"
+      },
+      "notes": {
+        "h1-note": "앞 응답이 끝나야 다음 응답",
+        "h2-note": "섞여 오므로 기다리지 않는다",
+        "h2-col-a": "그림 a의 스트림",
+        "h2-col-b": "그림 b의 스트림"
+      },
+      "scenarios": [
+        {
+          "id": "http11",
+          "label": "HTTP/1.1",
+          "caption": "HTTP/1.1의 연결 하나에서는 응답이 요청한 차례대로 온다. 그림 a가 커서 그 응답이 오래 걸리면, 그림 b의 응답은 그림 a의 응답이 다 끝난 뒤에야 오고 그림 b 받기도 그만큼 늦게 끝난다.",
+          "sources": [
+            "http-basics.http2"
+          ]
+        },
+        {
+          "id": "http2",
+          "label": "HTTP/2",
+          "caption": "HTTP/2에서는 그림 a와 그림 b가 저마다 스트림을 하나씩 쓰고, 두 응답의 프레임이 한 연결에 섞여 온다. 그림 b는 프레임 둘로 끝나서 그림 a의 프레임 3이 오기 전에 그림 b 받기가 끝난다. 늦은 그림 a가 그림 b를 막지 않는다.",
+          "sources": [
+            "http-basics.http2"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.http2"
+      ]
+    },
+    "http3-quic": {
+      "label": "브라우저가 서버 www.example.com과 맺은 연결 하나로 그림 a와 그림 b를 받는 중에 그림 a의 데이터를 담은 패킷 하나가 사라질 때, HTTP/2와 HTTP/3에서 어느 스트림이 재전송을 기다리는지 견주는 도식",
+      "svgLabel": "위 HTTP/2 연결 박스에는 HTTP/2와 TCP를 쌓은 칸 옆에 그림 a 스트림과 그림 b 스트림이 있고, 두 스트림 아래에 TCP 재전송 기다림이 있다. 아래 HTTP/3 연결 박스에는 HTTP/3, QUIC, UDP를 쌓은 칸 옆에 그림 a 스트림과 그림 b 스트림이 있고, 그림 a 스트림 아래에 재전송 기다림이, 그림 b 스트림 아래에 먼저 끝남이 있는 그림",
+      "question": "패킷 하나를 잃으면 다른 응답도 멈출까?",
+      "idleCaption": "브라우저가 서버 www.example.com과 맺은 연결 하나로 그림 a와 그림 b를 함께 받는 중에, 그림 a의 데이터만 담고 있던 패킷 하나가 오는 길에 사라진다. 버튼을 고르면 HTTP/2와 HTTP/3에서 어느 스트림이 그 데이터의 재전송을 기다리는지 볼 수 있다.",
+      "legend": "박스 하나가 브라우저와 서버 사이의 연결 하나다. 왼쪽 칸은 그 연결의 층으로, 위 층이 아래 층 위에서 동작한다. 오른쪽 위 노드는 그림 하나를 나르는 스트림이고, 화살표는 그 그림의 데이터가 브라우저 쪽에서 어떻게 되는지를 잇는다. 아래 노드에 닿지 않고 끊긴 화살표는 오는 길에 사라진 패킷이다.",
+      "nodes": {
+        "h2-l-http": "HTTP/2",
+        "h2-l-tcp": "TCP",
+        "h2-a": "그림 a 스트림",
+        "h2-b": "그림 b 스트림",
+        "h2-wait": "TCP 재전송 기다림",
+        "h3-l-http": "HTTP/3",
+        "h3-l-quic": "QUIC",
+        "h3-l-udp": "UDP",
+        "h3-a": "그림 a 스트림",
+        "h3-b": "그림 b 스트림",
+        "h3-wait": "재전송 기다림",
+        "h3-done": "먼저 끝남"
+      },
+      "groups": {
+        "over-tcp": "HTTP/2 연결",
+        "over-quic": "HTTP/3 연결"
+      },
+      "notes": {
+        "h2-note": "두 스트림 모두 기다린다",
+        "h2-lost": "사라짐",
+        "h3-note": "그림 a의 스트림만 기다린다",
+        "h3-lost": "사라짐"
+      },
+      "scenarios": [
+        {
+          "id": "over-tcp",
+          "label": "HTTP/2",
+          "caption": "HTTP/2는 TCP 연결 하나 위에서 스트림 여럿을 주고받는다. 그림 a의 데이터를 담은 패킷이 사라지면, TCP는 그 데이터를 다시 받을 때까지 뒤에 닿은 그림 b의 데이터도 브라우저에 넘기지 않는다. 잃은 것은 그림 a의 데이터인데 두 스트림이 모두 재전송을 기다린다.",
+          "sources": [
+            "http-basics.http3"
+          ]
+        },
+        {
+          "id": "over-quic",
+          "label": "HTTP/3",
+          "caption": "HTTP/3는 UDP 위의 QUIC에서 스트림 여럿을 주고받는다. 그림 a의 데이터를 담은 패킷이 사라지면, QUIC은 그 데이터를 그림 a의 스트림으로 다시 보내고 그림 b의 데이터는 기다리지 않고 브라우저에 넘긴다. 그래서 그림 b는 그림 a보다 먼저 받기를 끝낼 수 있다.",
+          "sources": [
+            "http-basics.http3"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.http3"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}
