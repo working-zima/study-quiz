@@ -387,14 +387,14 @@ Ch5-7은 curl 옵션 목록이다.
 - 네트워크에서 자원은 주고받을 수 있는 모든 정보다(파일, 이미지, 동영상, HTML, XML, JSON …). 자원을 요청하고 응답하려면 그 자원을 가리킬 식별자가 있어야 한다. p354–p355
 - 그 식별자가 URI(Uniform Resource Identifier), 곧 자원을 식별하는 문자열이다. p356
 - URI는 위치로 가리키는 URL(Locator)과 이름으로 가리키는 URN(Name)으로 나눌 수 있다. 그림은 RFC 3986의 예 `foo://example.com:8042/over/there?name=ferret#nose`를
-  scheme·authority·path·query·fragment로 나누고 `urn:example:animal:ferret:nose`를 함께 보인다. p357–p360
+  scheme·authority·path·query·fragment로 나누고 `urn:example:animal:ferret:nose`를 함께 보인다. ⚠ L56 p357–p360
 - URL은 다섯 부분으로 이뤄진다 — scheme, authority, path, query, fragment. p361
   - scheme은 대개 프로토콜 이름이다(예 `ftp://ftp.kernel.org/`, `http://example.com`). 목록은 IANA URI Schemes 레지스트리. p362
-  - authority = `[userinfo "@"] host [":" port]` — 사용자 이름으로 인증할 수 있고(생략 가능), 호스트는 도메인 이름이나 IP 주소, 포트는 생략 가능하다. p363
+  - authority = `[userinfo "@"] host [":" port]` — 사용자 이름으로 인증할 수 있고(생략 가능), 호스트는 도메인 이름이나 IP 주소, 포트는 생략 가능하다. ⚠ L57 p363
   - path는 자원이 있는 경로다(예 iana.org 로고 이미지 경로, `https://myblog/posts/50`). p364
   - query는 서버에 넘기는 문자 파라미터로, `?`로 시작하고 `&`(또는 `;`)로 여러 개를 나누며 「key:value 형태」라고 설명한다. ⚠ L16 예 `https://www.google.com/search?q=fastcampus&hl=ko`. p365
   - fragment는 자원의 일부를 가리키고 `#`로 구분한다(예 파이썬 소켓 HOWTO 문서의 `#creating-a-socket`, `#ipc`). p366
-- 연습용으로 풀어 보는 URL 셋: `https://john.doe@www.example.com:123/forum/questions/?tag=networking&order=newest#top`, `telnet://192.0.2.16:80/`, `mailto://John.Doe@example.com`. ⚠ L16 p367–p369
+- 연습용으로 풀어 보는 URL 셋: `https://john.doe@www.example.com:123/forum/questions/?tag=networking&order=newest#top`, `telnet://192.0.2.16:80/`, `mailto://John.Doe@example.com`. ⚠ L16, L57 p367–p369
 - 크롬 개발자 도구 네트워크 탭에서 요청 URL과 Scheme 열을 확인하는 화면(시크릿 창, google.com). p370–p372
 - 강의가 가리킨 곳: RFC 3986, IANA URI Schemes 레지스트리.
 
@@ -403,7 +403,7 @@ Ch5-7은 curl 옵션 목록이다.
 - 서버는 응답하는 쪽, 클라이언트는 요청하는 쪽이다(복습). 서버를 웹 서버와 웹 어플리케이션 서버(WAS)로 나눈다. p375–p376
 - 정적 자원은 언제·어디서·누가 봐도 그대로인 정보(HTML, 이미지, 동영상 등), 동적 자원은 언제·어디서·누가 보느냐에 따라 달라지는 정보다.
   그림은 「안녕하세요, 민철님」, 「오늘의 기온은 20도」 같은 화면. 동적 자원을 만들 때 주로 데이터베이스를 쓴다. p377–p382
-- 정적 자원을 응답하는 것이 웹 서버(예 Apache HTTP Server, NGINX, Microsoft IIS), 동적 정보를 만들어 응답하는 것이 WAS(예 Apache Tomcat, JBoss, IBM WebSphere)다. p383–p384
+- 정적 자원을 응답하는 것이 웹 서버(예 Apache HTTP Server, NGINX, Microsoft IIS), 동적 정보를 만들어 응답하는 것이 WAS(예 Apache Tomcat, JBoss, IBM WebSphere)다. ⚠ L58 p383–p384
 - 그림: 「제 고양이 보러 오세요 :)」 정적 페이지에 「오늘의 방문자수: 200」이 붙으면 동적 정보가 된다. p385–p387
 - 그림: 웹 서비스 하나 안에 웹 서버와 WAS를 함께 두고, 클라이언트 요청은 웹 서버가 먼저 받아 동적 처리만 WAS로 넘긴다. 이점 셋 —
   WAS에 걸리는 과도한 부하를 막고, 보안에 유리하며(웹 서버 앞의 자물쇠 그림), 여러 WAS를 붙이기 쉽다. p388–p392
@@ -689,6 +689,22 @@ TCP Tahoe(빠른 회복 안 함)와 TCP Reno(빠른 회복 함)(p326 — 두 이
 그림의 Reno가 ssthresh 6으로 떨어진 뒤 곧바로 1씩 느는 것은 빠른 회복 동안 ssthresh + 3 × SMSS로 부풀렸다가 새 ACK에 ssthresh로 줄이는 과정을 줄여 그린 것이고, 빠른 회복이 끝난 뒤의 값은 표준과 같다. ssthresh를 12의 절반으로 그린 것은 L55),
 p327 상태 전이도의 차례(타임아웃이면 느린 시작, 중복 ACK 3개면 빠른 회복, 빠른 회복 중 새 ACK면 혼잡 회피, 빠른 회복 중 중복 ACK마다 cwnd + MSS — RFC 5681 §3.1·§3.2. ssthresh의 셈은 L55).
 흐름 제어 방식으로 시험이 드는 XON/XOFF는 강의에 없어 V.42 §7.3.1과 termios(3)·stty(1)만 근거로 쓰고, Stop-and-Wait을 흐름 제어 방식으로 보는 시험의 판정은 `exam-notes.md` E57이다.
+phase 85 step 0에서 `uri-web-server` 주제(Ch5-2·Ch5-3)의 개념 아홉(URI, URL과 URN, URL의 구조, 호스트와 포트, 경로와 쿼리, 프래그먼트, 웹 서버, WAS, 웹 서버와 WAS를 나눈 구성)이 쓸 사실을 표준·공식 문서 쪽에서 확인하며 더한 것:
+L56(URI를 URL과 URN 둘로 나눔), L57(authority의 사용자 정보로 인증한다는 설명과 연습 URL의 `john.doe@`), L58(웹 서버와 WAS를 정적·동적 자원으로 나누고 제품을 예로 듦).
+근거 문서는 rfc-editor.org의 RFC 원문(텍스트판과 상태 `…/rfcNNNN.json` — RFC 3986·8141·2648·6963·6068·9110·9112), IANA 레지스트리 XML(URI Schemes 2026-12-07판·URN Namespaces 2026-10-28판), MDN 문서의 `index.json`, Apache HTTP Server 2.4 문서를 IPv4로 내려받아 절까지 확인했다(2026-12-11).
+그림 슬라이드 p358·p360·p384·p391은 렌더해서 봤다. 이미 있던 L16의 처리는 그대로다. 이 주제의 기출은 없다(0/11회).
+Ch5-2·Ch5-3의 나머지는 표준·공식 문서와 어긋나지 않았다 —
+자원이 네트워크로 주고받는 정보라는 것(p354–p355 — RFC 3986 §1.1은 자원의 범위를 묶지 않아 인터넷으로 닿지 않는 것까지 자원이라 부르고, RFC 9110 §3.1은 HTTP 요청의 대상을 자원이라 부른다. 강의는 그 가운데 네트워크로 주고받는 정보를 다룬다),
+URI가 자원을 가리키는 글자열이라는 것(p356 — RFC 3986 §1.1, MDN 용어집 「URI」), URL의 다섯 부분(p361 — RFC 3986 §3. 다섯은 URI 일반 문법의 부분이고, 그 가운데 스킴과 경로만 늘 있다),
+스킴이 대개 프로토콜의 이름이고 목록이 IANA URI Schemes에 있다는 것(p362 — RFC 3986 §1.2.2는 많은 스킴이 프로토콜 이름을 땄지만 그 프로토콜로 닿는다는 뜻은 아니라고 한다. 「일반적으로」라는 강의의 말과 맞고, 등록부에는 `mailto`·`urn`처럼 프로토콜 이름이 아닌 스킴도 있다),
+authority의 꼴과 호스트·포트(p363 — RFC 3986 §3.2·§3.2.2·§3.2.3. 사용자 정보는 L57),
+경로가 자원이 있는 곳을 가리킨다는 것(p364 — RFC 3986 §3.3, RFC 9110 §4.2.1. MDN 「What is a URL?」은 지금의 경로가 대개 실제 파일 위치가 아닌 추상적인 이름이라고 적는다 — 본문은 「경로가 서버의 파일 위치와 같을 필요는 없다」를 한 줄로 쓸 수 있다),
+프래그먼트가 자원의 일부를 가리킨다는 것(p366 — RFC 3986 §3.5), 서버는 응답하고 클라이언트는 요청한다는 것(p375 — `network-basics.client-server`와 같다),
+정적 자원과 동적 자원의 뜻과 동적 자원에 데이터베이스를 많이 쓴다는 것(p377–p382 — MDN 「What is a web server?」·「Client-server overview」),
+정적 화면에 방문자 수가 붙으면 동적이 된다는 그림(p385–p387 — MDN 「Introduction to the server side」의 동적 사이트: 같은 URL에도 다른 데이터를 돌려줄 수 있다),
+웹 서버를 앞에, WAS를 뒤에 두고 동적 처리만 넘기는 구성과 이점 셋(p388–p392 — MDN 「Client-server overview」 「Anatomy of a dynamic request」, Apache 「Reverse Proxy Guide」, RFC 9110 §3.7. 보안의 이점은 「뒤쪽 서버를 바깥 네트워크에서 떼어 두고 클라이언트에게는 앞의 서버만 보인다」까지가 근거다).
+면접 Q34의 처리(로드 밸런서·오토 스케일링·DB 이중화는 강의 범위 밖)는 `interview-facts.md` 그대로다. p370–p372의 개발자 도구 화면은 실습 화면이라 쓰지 않는다.
+강의 예시 URL(p360·p362·p364–p369)과 그림의 이름·값(p380·p381·p385–p387)은 `phases/85-network-uri-http-messages/guide.md` 「예시 값」대로 옮기지 않는다. 강의가 드는 제품 이름 가운데 NGINX·Apache Tomcat·JBoss·IBM WebSphere(p383–p384)는 허용한 출처에 문서가 없어 강의의 이름으로만 쓴다.
 
 ### L1 — 이더타입/길이 필드가 1500 이하일 때 (Ch2-1 p67) [후보 a]
 
@@ -1218,3 +1234,45 @@ p327 상태 전이도의 차례(타임아웃이면 느린 시작, 중복 ACK 3�
   보낸 쪽이 혼잡 윈도우만큼 꽉 채워 보내고 있었으면 둘이 같다. 재전송 타이머가 끝났을 때, 그 세그먼트를 이미 타이머로 한 번 이상 다시 보낸 적이 있으면 ssthresh를 그대로 둔다.
 - 근거: RFC 5681 §3.1(식 (4)와 그 뒤 Implementation Note), §3.2(2단계) — https://www.rfc-editor.org/rfc/rfc5681
 - 처리: 고쳐 쓴다 — 「FlightSize의 절반(2×SMSS 이상)」으로 쓰고, 계산 예는 FlightSize를 따로 밝힌다(혼잡 윈도우만큼 보내고 있었다고 두면 같은 값이 된다). L14의 「p327의 교재 그림은 이와 맞는다」는 상태 사이의 차례에 대한 말이고, ssthresh의 셈은 이 항목대로 쓴다.
+
+### L56 — 「URI는 위치 혹은 이름으로 분류 가능하다」 — URL과 URN 둘로 나눔 (Ch5-2 p357–p360) [phase 85에서 찾음]
+
+- 강의: URI를 위치나 이름으로 분류할 수 있다며 URL(위치 기반 자원 식별)과 URN(이름 기반 자원 식별) 둘을 든다. p360 그림은 RFC 3986 §3의 두 예(`foo://…`와 `urn:example:animal:ferret:nose`)를 함께 보인다.
+  URI가 URL 아니면 URN 가운데 하나로 갈리는 것처럼 읽힌다.
+- 표준: URI는 위치로, 이름으로, **또는 둘 다로** 나눠 볼 수 있다. 한 스킴이 이름과 위치 가운데 하나로만 갈리지도 않는다 — 같은 스킴의 URI도 이름·위치·둘 다의 성질을 가질 수 있고, 그것은 스킴의 성질보다 이름을 붙이는 쪽이 얼마나 오래·꼼꼼히 관리하느냐에 달렸다.
+  그래서 RFC 3986은 앞으로의 명세와 문서가 좁은 말 URL·URN보다 넓은 말 URI를 쓰는 것이 좋다고 한다. URN이라는 말도 그동안 `urn` 스킴의 URI와, 이름의 성질을 가진 다른 URI를 함께 가리켜 왔다(RFC 3986 §1.1.3).
+  지금의 URN 문서는 URN을 `urn` 스킴과 IANA에 등록된 URN 네임스페이스 아래 붙인, 오래 남고 위치에 매이지 않는 URI로 정의한다(RFC 8141 §1·§2). 브라우저 주소 창의 `https://…`가 URL이라는 것과 `urn:` URI가 URN이라는 것은 표준과 맞다(RFC 3986 §1.1.3, RFC 8141 §1, MDN 용어집 「URL」·「URN」).
+  p360 그림의 `urn:example:animal:ferret:nose`는 RFC 3986이 문법을 보이려고 든 예이고, `example`은 문서·시험용으로 남겨 둔 URN 네임스페이스다(RFC 6963, IANA URN Namespaces).
+- 근거: RFC 3986 §1.1.3, §3 — https://www.rfc-editor.org/rfc/rfc3986 , RFC 8141 §1, §1.2.1, §2 — https://www.rfc-editor.org/rfc/rfc8141 , RFC 6963 Abstract — https://www.rfc-editor.org/rfc/rfc6963 ,
+  IANA 「Uniform Resource Names (URN) Namespaces」 — https://www.iana.org/assignments/urn-namespaces/urn-namespaces.xml , MDN 용어집 「URL」·「URN」 — https://developer.mozilla.org/en-US/docs/Glossary/URL , https://developer.mozilla.org/en-US/docs/Glossary/URN
+- 처리: 한정해 쓴다 — URL은 자원이 있는 곳과 닿는 방법으로, URN은 바뀌지 않는 이름으로 자원을 가리킨다고 설명하되, 「URI는 URL 아니면 URN 둘 가운데 하나다」로 가르치지 않는다. 한 URI가 둘 다일 수 있고 표준은 URI 하나로 부르기를 권한다는 것을 밝힌다.
+  문항이 「URL인가 URN인가」를 묻는다면 `https://…`(URL)와 `urn:…`(URN)처럼 표준으로 갈리는 경우만 쓴다. URN의 예는 `urn:ietf:rfc:3986`(RFC 2648의 `ietf` 네임스페이스)을 쓰고, p360 그림의 예는 옮기지 않는다.
+
+### L57 — authority의 사용자 정보를 「사용자 이름을 이용한 인증 가능 – 생략 가능」으로 설명하고, 연습 URL에 `https://john.doe@…`를 듦 (Ch5-2 p363, p367) [phase 85에서 찾음]
+
+- 강의: authority = `[userinfo "@"] host [":" port]`를 보이며 사용자 정보는 사용자 이름으로 인증하는 자리이고 생략할 수 있다고 한다. 연습 URL `https://john.doe@www.example.com:123/forum/questions/?tag=networking&order=newest#top`에 사용자 정보가 들어 있다.
+  웹 주소(`http`·`https`)에서 사용자 정보로 인증하는 것이 보통의 쓰임처럼 읽힌다.
+- 표준: 일반 문법은 authority에 사용자 정보(사용자 이름과, 그 스킴이 정하는 접근 허가 정보)를 둘 수 있게 하지만, 그 안에 `사용자:비밀번호` 꼴을 쓰는 것은 쓰지 않도록 했다 — 인증 정보를 암호화하지 않은 글자로 넘기는 일이 거의 늘 보안 문제가 됐다는 까닭이다(RFC 3986 §3.2.1).
+  사용자 정보는 드물게 쓰이고 호스트 앞에 놓이므로, 믿을 만한 이름처럼 꾸민 글자 뒤에 실제 호스트를 감춰 사람을 속이는 데 쓰일 수 있다(RFC 3986 §7.6).
+  `http`·`https` URI에서는 메시지 안에 대상 URI나 필드 값으로 URI를 만들 때 사용자 정보와 `@`를 만들면 안 되고(MUST NOT), 믿을 수 없는 곳에서 받은 URI에 사용자 정보가 있으면 피싱 시도로 보고 오류로 다루는 것이 좋다(SHOULD — RFC 9110 §4.2.4).
+  HTTP/1.1 요청의 Host 헤더에도 authority에서 사용자 정보를 뺀 값을 적는다(RFC 9112 §3.2). MDN도 HTTP URL에 사용자 정보를 직접 넣는 것을 권하지 않고 HTTP 인증이나 세션 쿠키를 쓰라고 한다(「URI authority」).
+- 근거: RFC 3986 §3.2.1, §7.6 — https://www.rfc-editor.org/rfc/rfc3986 , RFC 9110 §4.2.4 — https://www.rfc-editor.org/rfc/rfc9110 , RFC 9112 §3.2 — https://www.rfc-editor.org/rfc/rfc9112 ,
+  MDN 「URI authority」 — https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Authority
+- 처리: 한정해 쓴다 — authority의 꼴 `[사용자 정보 "@"] 호스트 [":" 포트]`와 사용자 정보가 사용자 이름 같은 것을 담는 자리라는 것까지 쓰고, `http`·`https` URL에서는 이 자리를 쓰지 않도록 정했다는 것과 그 까닭(실제 호스트를 가리는 데 악용된다, 비밀번호가 글자 그대로 드러난다)을 쓴다.
+  「URL로 인증할 수 있다」를 가르치지 않는다. p367의 연습 URL과 사용자 정보가 든 예, 비밀번호를 URL에 적는 꼴은 개념·문항·도식에 옮기지 않는다.
+
+### L58 — 「정적인 자원을 응답하는 웹 서버, 동적인 정보를 생성해 응답하는 웹 어플리케이션 서버」 (Ch5-3 p383–p384) [phase 85에서 찾음]
+
+- 강의: 정적 자원을 응답하는 것을 웹 서버(예 Apache HTTP Server·NGINX·Microsoft IIS), 동적 정보를 만들어 응답하는 것을 웹 어플리케이션 서버(WAS — 예 Apache Tomcat·JBoss·IBM WebSphere)로 나눈다.
+  웹 서버라는 제품은 정적 자원만 낼 수 있는 것처럼 읽힌다.
+- 표준·공식 문서: MDN은 웹 서버를 적어도 HTTP 서버를 갖춘 하드웨어·소프트웨어로 보고, 올려 둔 파일을 그대로 보내는 것을 정적 웹 서버, 거기에 애플리케이션 서버와 데이터베이스를 더해 보내기 전에 내용을 만들거나 고치는 것을 동적 웹 서버라 부른다(「What is a web server?」).
+  곧 「정적 자원은 HTTP 서버가, 동적 내용은 애플리케이션 서버가」라는 일의 나눔은 MDN과 맞다. 그러나 웹 서버라 부르는 제품도 동적 내용을 낼 수 있다 — Apache HTTP Server 문서는 httpd가 정적·동적 내용을 직접 내준다고 하고(「Reverse Proxy Guide」 머리 문단) CGI 스크립트로 프로그램을 실행할 수 있다고 적으며(「Security Tips」),
+  IIS는 FastCGI로 PHP 같은 웹 응용 프로그램 프레임워크를 실행한다(Microsoft Learn `<fastCgi>`). MDN의 처리 차례도 요청한 URL에 맞는 파일이 없으면 그 요청에 파일을 동적으로 만들어야 하는지 본다고 적는다.
+  「웹 애플리케이션 서버(WAS)」라는 이름은 허용한 출처에서 찾지 못했다 — MDN은 「애플리케이션 서버」, 서버 쪽 코드를 「웹 애플리케이션」이라 부른다(「Client-server overview」). 강의가 드는 NGINX·Tomcat·JBoss·WebSphere는 허용한 출처에 문서가 없다.
+- 근거: MDN 「What is a web server?」 Summary·「Communicating through HTTP」·「Static vs. dynamic content」 — https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server ,
+  MDN 「Client-server overview」 — https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview ,
+  Apache HTTP Server 2.4 「Reverse Proxy Guide」 — https://httpd.apache.org/docs/2.4/howto/reverse_proxy.html , 「Security Tips」 — https://httpd.apache.org/docs/2.4/misc/security_tips.html ,
+  Microsoft Learn `<fastCgi>` — https://learn.microsoft.com/en-us/iis/configuration/system.webserver/fastcgi/
+- 처리: 한정해 쓴다 — 웹 서버와 WAS를 **맡는 일**로 가른다: 저장해 둔 파일을 찾아 그대로 내주는 일과, 프로그램을 실행해 그 요청에 맞는 응답 내용을 만드는 일. 「웹 서버 제품은 동적 내용을 만들지 못한다」로 가르치지 않는다 —
+  Apache·IIS 같은 웹 서버도 프로그램을 붙여 동적 내용을 낼 수 있다는 것을 한 줄로 밝힐 수 있다(`windows-server-roles.iis`가 이미 FastCGI·PHP를 쓴다). WAS·웹 애플리케이션 서버는 강의의 이름으로 쓰고, MDN은 같은 자리를 애플리케이션 서버라 부른다는 것을 덧붙일 수 있다.
+  제품 이름은 강의가 든 이름으로만 쓰고 그 제품의 사실은 더하지 않는다. IIS 문서의 「WAS」(Windows Process Activation Service)는 다른 것이라 끌어오지 않는다.

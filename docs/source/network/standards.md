@@ -224,6 +224,12 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 **흐름 제어의 근거는 TCP 쪽(RFC 9293 §3.3.1·§3.8.6, RFC 2914 §3.1, RFC 1122 §1.1.2·§1.1.3)과 계층의 기능(ITU-T X.200), 윈도우로 하는 일반 절차(X.25 §4.4.1), 글자로 하는 흐름 제어(V.42 §7.3.1, termios(3)·stty(1))다.** 혼잡 제어는 RFC 5681과 원칙 문서 RFC 2914(BCP 41)로 확인했고, 혼잡 붕괴를 처음 적은 RFC 896(지금은 Historic)과 폐기된 RFC 2001은 역사로만 읽었다.
 **「Loop/Echo」라는 방식과 「Stop-and-Wait은 흐름 제어 방식이다」라는 말은 허용 출처에서 찾지 못했다**(`exam-notes.md` E57과 「phase 84 step 6」 문단). 「dynamic sliding window」라는 낱말도 없지만, 뜻은 표준의 윈도우 알림과 맞다.
 **기출이 묻지 않는 것은 사실로 가져오지 않았다** — 실리 윈도우 신드롬(SWS) 회피의 세부, 윈도우 줄이기, 네이글 알고리즘, 지연 ACK의 세부, 윈도우 크기 조절 옵션, ECN, 제한 전송(RFC 3042), NewReno의 부분 확인 응답 처리, CUBIC(RFC 9438)·BBR, 라우터의 큐 관리(RED·AQM), 혼잡 윈도우 검증(RFC 7661), 유휴 뒤 재시작 윈도우. 강의가 그림 출처로 가리킨 교재(Kurose)는 쓰지 않았다.
+「(phase 85 step 0)」이 붙은 줄과 항목은 phase 85 step 0에서 `uri-web-server` 주제의 개념 아홉(URI, URL과 URN, URL의 구조, 호스트와 포트, 경로와 쿼리, 프래그먼트, 웹 서버, WAS, 웹 서버와 WAS를 나눈 구성)이 쓸 사실을 확인하며 더했다(확인한 날 2026-12-11).
+이 주제는 강의 주제라 강의(Ch5-2·Ch5-3)·표준·면접을 쓴다. RFC는 rfc-editor.org의 텍스트판과 json(상태)을, IANA 레지스트리(URI Schemes·URN Namespaces)는 XML판을, MDN은 문서마다 `index.json`(본문과 고친 날)을, Apache HTTP Server 문서는 페이지를 IPv4로 받아 절을 직접 읽었다.
+**웹 서버·정적 자원·동적 자원·애플리케이션 서버의 근거는 MDN(「What is a web server?」·「Client-server overview」·「Introduction to the server side」)과 Apache HTTP Server 문서다** — RFC에는 이 말들이 없다. 「웹 애플리케이션 서버(WAS)」라는 이름은 허용한 출처에서 찾지 못해 강의(p383–p384)의 이름으로 쓴다 — MDN은 같은 자리의 소프트웨어를 「애플리케이션 서버」(application server)라 부른다.
+강의가 드는 NGINX·Apache Tomcat·JBoss·IBM WebSphere는 허용한 출처가 아니라 그 문서를 열지 않았다 — 강의의 이름으로만 쓴다.
+**기출이 묻지 않는 것은 사실로 가져오지 않았다** — URI의 ABNF 전체, 퍼센트 인코딩, 상대 참조의 해석과 점 세그먼트, IRI, URN 네임스페이스 등록 절차와 URN의 r·q 컴포넌트, 텍스트·미디어 프래그먼트, 웹 서버 설정 지시자(`ProxyPass` 등), 로드 밸런서·오토 스케일링.
+이 주제의 기출은 없다(0/11회) — 그래서 `exam-notes.md`에 문단을 두지 않았다. HTTP의 특성·메시지는 step 6·11의 몫이라 정리하지 않았고, 읽다가 본 요청 대상의 꼴(RFC 9112 §3.2.1)만 `http-messages.http-message`가 쓰도록 그 항목에 적어 두었다.
 
 ---
 
@@ -1159,6 +1165,9 @@ https://www.rfc-editor.org/rfc/rfc6068
 
 - mailto URI의 문법은 `mailto:` 바로 뒤에 받는 주소가 온다. `//`가 없다 — §2
 - 예: `mailto:chris@example.com` — §6.1
+- (phase 85 step 0, 2026-12-11 텍스트판과 json을 IPv4로 다시 받아 읽음 — Proposed Standard, 2010-10, RFC 2368을 폐기, 이 문서를 고치거나 폐기한 RFC 없음) `mailto` URI는 인터넷 메일로 닿는 대상, 곧 메일 주소를 가리키는 URI다 — Abstract.
+  IANA URI Schemes에는 설명 「Electronic mail address」로 등록돼 있다(아래 「(phase 85 step 0) IANA — Uniform Resource Identifier (URI) Schemes」). RFC 3986의 일반 문법으로 읽으면 받는 주소는 **경로** 자리에 놓인다 — `mailto:fred@example.com`의 경로는 `fred@example.com`이고 authority가 없다(RFC 3986 §3.3)
+  쓰일 곳: `uri-web-server.uri`(웹 주소만 URI인 것이 아니다 — 예 `mailto:help@example.com`, `//`가 없다 — L16), `uri-web-server.url-structure`(authority가 없는 URI는 스킴과 경로뿐이다)
 
 쓰인 곳: 강의 수정 이력 L16
 
@@ -1180,6 +1189,40 @@ https://www.rfc-editor.org/rfc/rfc3986
   경로는 보통 층 모양으로 짜인 데이터이고, 쿼리와 함께 그 스킴과 authority(호스트와 포트) 안에서 자원 하나를 가리킨다. authority가 있으면 경로는 비어 있거나 `/`로 시작하고, 첫 `?`나 `#`나 URI 끝에서 끝난다 — §3.3.
   본문은 「서버 이름 뒤에 `/`로 시작해 붙는 부분」으로 줄여 쓴다(포트를 적은 URL은 포트 뒤에 붙는다 — 위 「(phase 77)」 줄)
   쓰인 곳: `network-devices.l7-switch`(문단 1 — 경로의 뜻, 그 서버 안의 자원을 가리킨다, `/`로 나뉜 층 모양), 도식 `l7-switch-url`의 경로 노드, 문항 n338
+- (phase 85 step 0, 2026-12-11 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard(STD 66), 2005-01, RFC 1808·2396·2732를 폐기하고 RFC 1738을 고쳤다. RFC 7320·8820(URI 설계와 소유, BCP 190)이 고쳤고 이 문서를 폐기한 RFC는 없다) **URI라는 이름의 세 낱말**(§1.1):
+  - Uniform(통일된): 종류가 다른 식별자들을 같은 문법 규칙으로 적고 읽게 한다. 그래서 자원에 닿는 방법이 서로 달라도 한자리에서 함께 쓸 수 있고, 새 종류의 식별자를 들여와도 있던 식별자의 쓰임을 흐트러뜨리지 않는다
+  - Resource(자원): 이 문서는 자원의 범위를 묶지 않고, URI로 가리킬 수 있는 것이면 무엇이든 자원이라 부른다. 예로 전자 문서, 그림, 늘 같은 목적의 정보원(어느 도시의 오늘 날씨 같은 것), 서비스, 다른 자원들의 묶음을 든다.
+    인터넷으로 닿을 수 없는 것(사람, 회사, 도서관의 책)이나 추상적인 개념도 자원이 될 수 있다
+  - Identifier(식별자): 가리키려는 대상을 그 범위 안의 다른 모든 것과 가려내는 데 필요한 정보다. 이름으로 가르든 주소로 가르든 맥락으로 가르든 상관없다. URI를 쓰는 시스템이 그 자원에 꼭 닿으려는 것도 아니다 — 닿을 생각 없이 가리키기만 하는 데도 쓴다
+  - URI는 §3의 문법을 따르는 **글자의 열**로 된 식별자이고, 어떻게 가리키고 누가 붙이는지는 스킴마다의 명세에 맡긴다 — §1.1. 모든 URI는 스킴 이름으로 시작하고, 그 스킴의 명세가 그 안의 식별자를 어떻게 붙일지 정하며 문법과 뜻을 더 좁힐 수 있다 — §1.1.1, §3.1
+- (phase 85 step 0) **가리키는 일과 닿는 일은 따로다**(§1.2.2): URI는 가리키기만 하고, URI가 있다고 그 자원에 닿을 수 있다는 보장은 없다. 그 URI로 무엇을 할지는 URI가 나오는 프로토콜·데이터 형식이 정한다.
+  **많은 스킴이 프로토콜의 이름을 땄지만, 그 URI를 쓴다고 그 이름의 프로토콜로 자원에 닿는 것은 아니다** — 가리키기만 하는 데 쓰기도 하고, 닿을 때도 게이트웨이·프록시·캐시·이름 풀이를 거칠 수 있으며, `http` URI의 원 서버에 닿는 데는 보통 DNS와 HTTP를 함께 쓴다
+- (phase 85 step 0) **URL·URN과 「URI」라는 말**(§1.1.3): URI는 위치(locator)로, 이름(name)으로, **또는 둘 다로** 나눠 볼 수 있다. URL의 뜻은 위 「(phase 81 step 6)」 줄이다.
+  URN이라는 말은 그동안 두 가지를 함께 가리켜 왔다 — `urn` 스킴의 URI(자원이 없어지거나 쓸 수 없게 돼도 세계에서 하나뿐이고 오래 남아야 한다)와, 이름의 성질을 가진 다른 URI다.
+  한 스킴이 이름과 위치 가운데 하나로만 갈리지 않는다 — 같은 스킴의 URI도 이름·위치·둘 다의 성질을 가질 수 있고, 그것은 스킴의 성질보다 이름을 붙이는 쪽이 얼마나 오래·꼼꼼히 관리하느냐에 달렸다.
+  그래서 앞으로의 명세와 문서는 좁은 말 URL·URN보다 넓은 말 URI를 쓰는 것이 좋다고 한다(소문자 should — RFC 2119의 강제어가 아니다). 강의 수정 이력 L56
+- (phase 85 step 0) **다섯 부분과 늘 있는 부분**(§3): 일반 문법은 스킴·authority·경로·쿼리·프래그먼트로 되어 있고, 꼴은 `스킴 ":" (["//" authority] 경로) ["?" 쿼리] ["#" 프래그먼트]`다. **스킴과 경로는 늘 있고, 경로는 빈 글자열일 수 있다.** authority·쿼리·프래그먼트는 없을 수 있다.
+  §3의 그림은 같은 문법으로 `foo://…` URI를 다섯 부분으로, `urn:example:animal:ferret:nose`를 스킴 `urn`과 경로 `example:animal:ferret:nose` 둘로 나눈다(강의 p360의 그림이 이것이다 — 예시는 옮기지 않는다). `/`·`?`·`#`는 일반 문법이 부분을 가르는 글자다 — §1.2.3
+- (phase 85 step 0) **스킴**(§3.1): 스킴 이름은 영문자로 시작하고 뒤에 영문자·숫자·`+`·`.`·`-`가 온다. 대소문자를 가리지 않지만 표준 꼴은 소문자다 — 구현은 `HTTP`도 `http`와 같게 받아 주되 만들 때는 소문자로 만드는 것이 좋다. 스킴 이름과 그 명세를 잇는 등록부는 IANA가 관리한다(§3.1, §8 — 아래 「(phase 85 step 0) IANA — Uniform Resource Identifier (URI) Schemes」)
+- (phase 85 step 0) **authority가 끝나는 곳**(§3.2): authority는 `//` 바로 뒤에 오고, 그다음에 나오는 `/`·`?`·`#`나 URI의 끝에서 끝난다. 사용자 정보나 포트를 받지 않는 스킴도 있다
+- (phase 85 step 0) **사용자 정보**(§3.2.1, §7.6): 사용자 정보는 사용자 이름과, 그 스킴이 정하는 접근 허가 정보를 담을 수 있고, 뒤에 `@`가 붙어 호스트와 갈린다. 그 안에 `사용자:비밀번호` 꼴을 쓰는 것은 쓰지 않도록 했고(위 줄),
+  응용은 사용자 정보의 첫 `:` 뒤 글자(비밀번호)를 화면에 그대로 보이지 않는 것이 좋다 — 인증 정보를 암호화하지 않은 글자로 넘기는 일이 써 온 거의 모든 곳에서 보안 문제가 됐다는 것이 그 까닭이다(§3.2.1).
+  사용자 정보는 드물게 쓰이고 호스트 **앞**에 놓이므로, 믿을 만한 이름처럼 보이는 글자를 사용자 정보에 넣고 실제 호스트를 그 뒤에 감춘 URI로 사람을 속일 수 있다(§7.6). 강의 수정 이력 L57
+- (phase 85 step 0) **호스트**(§3.2.2): 호스트는 대괄호로 감싼 IP 주소(IPv6 주소는 이렇게 적는다 — URI 문법에서 대괄호가 쓰이는 유일한 자리다), 점으로 구분한 십진 IPv4 주소, 등록된 이름(보통 DNS 이름) 가운데 하나이고 대소문자를 가리지 않는다.
+  URI에 호스트가 있다고 그 스킴이 인터넷의 그 호스트에 닿아야 한다는 뜻은 아니다
+- (phase 85 step 0) **경로**(§3.3): 경로는 `/`로 나눈 세그먼트의 열이고, 모든 URI에 경로가 있지만 그 길이는 0일 수 있다. authority가 없으면 경로가 `//`로 시작할 수 없다. `/`로 층을 나타내는 것은 그 URI가 상대 참조의 바탕으로 쓰일 때만 꼭 필요하다
+- (phase 85 step 0) **쿼리**(§3.4): 쿼리는 처음 나오는 `?` 뒤부터 `#`나 URI 끝까지이고, **층이 없는** 데이터로서 경로의 데이터와 함께 그 스킴·authority의 범위 안에서 자원 하나를 가리키는 데 쓰인다. `key=value` 짝은 흔한 쓰임일 뿐이다(위 줄 — L16)
+- (phase 85 step 0) **프래그먼트**(§3.5): 프래그먼트는 `#` 뒤부터 URI 끝까지이고, 주된 자원(primary resource)을 거쳐 그 자원의 한 부분·부분 집합·보기 같은 **두 번째 자원**을 간접으로 가리킨다.
+  프래그먼트가 무엇을 뜻하는지는 주된 자원을 가져왔을 때 받는 표현의 **미디어 타입**이 정하고, 스킴의 명세가 그것을 바꿔 정할 수 없다.
+  URI를 역참조(그 URI로 실제로 자원에 닿는 일)하기 **전에** 프래그먼트를 떼어 내고, 프래그먼트 안의 정보는 스킴과 상관없이 **사용자 에이전트(웹 브라우저 같은 클라이언트 프로그램)만** 처리한다 — 클라이언트 쪽에서 간접으로 가리키는 주된 수단이다
+- (phase 85 step 0) **같은 URI인가**(§6.1, §6.2.1): 자원 자체를 견줄 수는 없으므로, 두 URI가 같은지는 글자열 비교(와 스킴이 정한 규칙)로 정한다 — 글자 하나하나가 모두 같으면 같은 URI로 봐도 된다.
+  그러나 비교로 두 URI가 **다른 자원**을 가리키는지까지 정할 수는 없다 — 한 주인이 서로 다른 두 도메인 이름으로 같은 자원을 낼 수 있다. 자원을 가져오는 일처럼 네트워크 동작을 고르려고 견줄 때는 프래그먼트를 빼고 견주는 것이 좋다.
+  그러니 쿼리가 다른 두 URI는 서로 다른 URI이고(다른 자원인지는 서버가 정한다 — 아래 RFC 9110 항목의 §4.2.1 줄), 프래그먼트만 다른 두 URI는 가져오는 일에서 같은 요청이 된다
+- (phase 85 step 0) **한국어 이름**: resource → 자원(강의 p354의 이름), identifier → 식별자(강의 p355 「식별자(identifier)」), URI·URL·URN → 약어 그대로(강의도 옮기지 않는다 — 세 낱말을 풀어 쓴다), scheme → 스킴(강의는 영문 「scheme」 그대로 쓴다 — 소리대로 적는다),
+  authority → authority(강의도 영문 그대로이고 들어맞는 우리말이 없다 — 개념 이름 「호스트와 포트 (authority)」처럼 하는 일로 풀어 쓴다), host → 호스트(강의 「호스트 이름」), port → 포트(`ports` 주제), userinfo → 사용자 정보(위 「(phase 77)」 줄과 같다),
+  path → 경로(강의 「자원이 있는 경로」, `network-devices.l7-switch`와 같다), query → 쿼리(강의는 영문 「query」 — 소리대로 적는다), fragment → 프래그먼트(강의는 「자원의 조각(fragment)」 — 소리대로 적고 「조각」으로 풀어 쓴다), primary resource → 주된 자원, dereference → 역참조(풀어 쓴다)
+- (phase 85 step 0에서 쓰일 곳) `uri-web-server.uri`(§1.1 세 낱말·자원의 넓은 뜻·글자의 열, §1.1.1·§3.1 스킴으로 시작, §1.2.2 가리키는 일과 닿는 일), `uri-web-server.url-urn`(§1.1.3 — L56), `uri-web-server.url-structure`(§3 다섯 부분과 늘 있는 부분, §1.2.3 구분 글자, §3.1 스킴, §1.2.2 스킴과 프로토콜),
+  `uri-web-server.url-authority`(§3.2·§3.2.1·§3.2.2·§3.2.3, §7.6 — L57), `uri-web-server.url-path-query`(§3.3·§3.4·§6.1), `uri-web-server.url-fragment`(§3.5·§6.1)
 
 쓰인 곳: 강의 수정 이력 L16, (phase 73에서 쓰일 곳) `ip-protocol.ipv4-address`(점으로 구분한 십진 표기, §3.2.2)
 (phase 77에서 쓰일 곳) `ports.port-number`(§3.2·§3.2.3 — 주소 뒤에 `:포트`를 붙여 적는 꼴), `ports.well-known-ports`(§3.2.3 — 기본 포트는 스킴이 정하고, 다른 포트는 주소에 적는다)
@@ -1190,8 +1233,15 @@ https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechani
 
 - `?` 뒤의 파라미터는 `&`로 구분한 키/값 짝의 목록이고, 파라미터를 어떻게 다룰지는 웹 서버마다 규칙이 다르다 — 「Parameters」
 - `#` 뒤의 프래그먼트 식별자는 요청에 실려 서버로 가지 않는다 — 「Anchor」
+- (phase 85 step 0, 2026-12-11 `index.json`을 IPv4로 받아 읽음 — 문서 제목 「What is a URL?」, 고친 날 2026-01-08) **경로**: 웹의 초기에는 `/path/to/myfile.html` 같은 경로가 웹 서버의 실제 파일 위치를 나타냈지만, 지금은 대부분 웹 서버가 다루는 추상적인 이름일 뿐 실제 파일과 이어져 있지 않다 — 「Path to resource」
+- (phase 85 step 0) **앵커(프래그먼트)**: `#` 뒤는 자원 안의 다른 자리를 가리키는 일종의 책갈피이고, HTML 문서면 브라우저가 그 앵커가 정의된 자리로 화면을 옮기고 동영상·소리 문서면 그 앵커가 나타내는 시각으로 가려 한다 — 「Anchor」
+- (phase 85 step 0) **스킴**: 이 문서는 스킴을 「브라우저가 자원을 요청할 때 쓸 프로토콜」로 소개하고 웹 페이지는 `https`·`http`를 쓴다고 한 뒤, `mailto:`(메일 프로그램을 연다)처럼 다른 스킴도 브라우저가 다룬다고 덧붙인다 — 「Scheme」.
+  `mailto`·`urn`·`file`처럼 이름이 프로토콜이 아닌 스킴도 있으므로(아래 IANA 항목), 본문은 「스킴은 프로토콜의 이름을 딴 것이 많지만 늘 그렇지는 않다」는 RFC 3986 §1.2.2를 따른다
+- (phase 85 step 0) **authority**: `://`의 `:`는 스킴과 그 뒤를 가르고, `//`는 다음 부분이 authority라는 표시다. authority의 도메인은 어느 웹 서버에 요청하는지 가리키고(보통 도메인 이름, IP 주소도 되지만 드물다), 포트는 웹 서버의 자원에 닿는 「문」이다 — HTTP의 기본 포트(`http` 80, `https` 443)를 쓰면 보통 생략한다 — 「Authority」
 
 쓰인 곳: 강의 수정 이력 L16
+(phase 85 step 0에서 쓰일 곳) `uri-web-server.url-structure`(「Scheme」 — 스킴과 프로토콜, 「Authority」 — `://`의 두 부분), `uri-web-server.url-authority`(「Authority」), `uri-web-server.url-path-query`(「Path to resource」 — 경로가 실제 파일 위치와 같을 필요가 없다, 「Parameters」 — 이름=값 짝을 `&`로 잇는 것과 읽는 법은 서버마다 다르다),
+`uri-web-server.url-fragment`(「Anchor」 — 요청에 실리지 않는다, HTML 문서에서는 그 자리로 화면을 옮긴다)
 
 ## RFC 9112 — HTTP/1.1
 https://www.rfc-editor.org/rfc/rfc9112
@@ -1209,6 +1259,10 @@ https://www.rfc-editor.org/rfc/rfc9112
 - (phase 82 step 13, 2026-11-20 rfc-editor.org 텍스트판과 json을 IPv4로 받아 읽음 — Internet Standard, 2022-06, RFC 9931이 고침) HTTP 구현은 연결을 관리한다 — 새 연결을 맺거나 있던 연결을 다시 쓰고, 연결로 받은 메시지를 처리하고, 연결을 닫는다 — §9.
   HTTP 연결 하나는 아래 전송 계층의 연결 하나에 대응하고(§9.1), 요청과 응답은 한 연결 위에서 차례대로 오간다(§9.2). 곧 요청은 먼저 맺은 연결 위로 보낸다 — 아래 RFC 7098 §3의 「들어오는 TCP 연결과 그 위의 HTTP 요청」과 함께 본다
   쓰인 곳: `network-devices.l7-switch`(문단 2 — 클라이언트는 TCP로 연결을 맺은 뒤 그 연결로 HTTP 요청을 보낸다, 그래서 URL을 읽으려면 연결을 받아야 한다), `network-devices.l4-switch`(문단 4 — 포트 번호 `80`은 HTTP에 정해 둔 번호 — §9의 기본 TCP 포트), 문항 n338 해설
+- (phase 85 step 0, 2026-12-11 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, RFC 7230을 폐기, RFC 9931이 고침) **요청 대상**(§3.2, §3.2.1): 요청줄의 요청 대상은 요청을 적용할 대상 자원을 가리키고, 클라이언트가 원하는 대상 URI에서 만든다.
+  가장 흔한 꼴은 origin-form이다 — 원 서버에 바로 보내는 요청(CONNECT와 서버 전체에 묻는 OPTIONS를 빼고)에는 대상 URI의 **절대 경로와 쿼리만** 요청 대상으로 보내고, 경로가 비어 있으면 `/`를 보낸다. 예로 `http://www.example.org/where?q=now`를 가져오려는 클라이언트는 `www.example.org`의 80번 포트로 TCP 연결을 열고(또는 있던 연결을 다시 쓰고) `GET /where?q=now HTTP/1.1`과 `Host: www.example.org`로 시작하는 요청을 보낸다.
+  HTTP/1.1 요청에는 Host 헤더를 꼭 보내야 하고(MUST), 대상 URI에 authority가 있으면 Host 값은 그 authority에서 **사용자 정보와 `@`를 뺀 것**과 같아야 한다 — §3.2. 프래그먼트는 이 꼴 어디에도 들어가지 않는다(아래 RFC 9110 항목의 §7.1 줄)
+  쓰일 곳: (phase 85에서 쓰일 곳) `http-messages.http-message`(요청 대상은 보통 URL의 경로와 쿼리, 프래그먼트는 들어가지 않는다 — step 11이 다시 확인한다), `uri-web-server.url-fragment`(프래그먼트가 요청에 실리지 않는다), `uri-web-server.url-authority`(Host에도 사용자 정보는 빼고 적는다 — L57)
 
 쓰인 곳: 강의 수정 이력 L17, L19, 면접 수정 이력 I15
 (phase 77 step 3에서 쓰일 곳) `tcp-udp.transport-choice`(§9 — HTTP/1.1은 기본으로 TCP 위에서)
@@ -1317,6 +1371,21 @@ https://www.rfc-editor.org/rfc/rfc9110
 - (phase 82 step 12) 쓰일 곳: (phase 82 step 13에서 쓰일 곳) `network-devices.l7-switch`(§3.7 — 게이트웨이(역방향 프록시)는 바깥 연결에 대해 원 서버처럼 동작하므로 클라이언트가 맺은 연결은 그 장치에서 끝나고, 장치는 받은 요청을 안쪽 서버로 넘기며, HTTP 서비스의 부하 분산에 흔히 쓰인다 — 위 「(phase 82 step 8)」 줄),
   기출 대조(`exam-notes.md` 「phase 82 step 12」 문단 — [기출 2026-02-01 #49])
 - (phase 82 step 13) 쓰인 곳: `network-devices.l7-switch`(문단 2 — 클라이언트를 대신해 요청과 응답을 넘기는 L7 스위치는 역방향 프록시로 동작한다 — §3.7의 게이트웨이), `network-devices.l4-switch`(문단 4 — 포트 번호 `80`은 HTTP에 정해 둔 번호 — §4.2.1)
+- (phase 85 step 0, 2026-12-11 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, 폐기·개정 없음) **자원과 URI**(§3.1, §4): HTTP 요청의 대상을 자원이라 부른다. HTTP는 자원이 무엇인지 묶지 않고 자원과 주고받는 틀만 정하며, 대부분의 자원은 URI로 가리킨다 — HTTP는 대상 자원을 가리키는 데 URI 표준(RFC 3986)에 기댄다
+- (phase 85 step 0) **`http`·`https` 스킴의 꼴**(§4.2, §4.2.1, §4.2.2): 두 스킴은 HTTP 서버가 본디 쓰는 스킴이고 IANA URI Schemes 등록부에 올라 있다. 꼴은 둘 다 `스킴 "://" authority 경로 ["?" 쿼리]`이고, 호스트가 빈 URI는 만들면 안 된다(MUST NOT).
+  **authority**(호스트와 포트)가 원 서버를 가리키고, **경로와 쿼리**가 그 원 서버의 이름 공간 안에서 대상 자원을 가리킨다. 포트가 없으면 `http`는 TCP 80, `https`는 TCP 443이다(위 「(phase 77)」 줄).
+  `http`·`https` URI가 있다고 그 자리에 HTTP 서버가 늘 기다리고 있는 것은 아니다 — 서버가 있든 없든 누구나 URI를 만들 수 있다(§4.2)
+- (phase 85 step 0) **`http`·`https` URI의 비교**(§4.2.3): 포트가 그 스킴의 기본 포트와 같으면 포트를 빼는 것이 표준 꼴이고, OPTIONS의 대상이 아니면 빈 경로는 `/`와 같다. 스킴과 호스트는 대소문자를 가리지 않고 보통 소문자로 적으며, **그 밖의 부분은 대소문자를 가린다**.
+  예로 `http://example.com:80/~smith/home.html`과 `http://EXAMPLE.com/%7Esmith/home.html`은 같은 URI로 본다
+- (phase 85 step 0) **`http`·`https` URI의 사용자 정보**(§4.2.4): 일반 문법의 authority에는 사용자 인증 정보를 넣는 사용자 정보가 있지만 그 안의 `사용자:비밀번호` 꼴은 쓰지 않도록 했다. 명령 옵션·설정 파일·책갈피에 인증 정보를 적는 데 쓰는 구현도 있지만 사용자 이름이나 비밀번호가 드러날 수 있다.
+  메시지 안에 대상 URI나 필드 값으로 `http`·`https` URI를 만들 때는 사용자 정보와 `@`를 **만들면 안 되고**(MUST NOT), 믿을 수 없는 곳에서 받은 `http`·`https` URI에 사용자 정보가 있으면 **오류로 다루는 것이 좋다**(SHOULD) — 피싱을 하려고 진짜 authority를 가리는 데 쓰였을 가능성이 크기 때문이다. 강의 수정 이력 L57
+- (phase 85 step 0) **프래그먼트와 대상 URI**(§4.2.5, §7.1): 프래그먼트는 스킴과 상관없이 두 번째 자원을 간접으로 가리키는 것이라 `http`·`https` 스킴의 꼴에 들어 있지 않다. 클라이언트가 요청할 「대상 URI」를 만들 때는 **프래그먼트를 뺀다** — 프래그먼트는 클라이언트 쪽에서 처리하도록 남겨 둔 것이기 때문이다.
+  클라이언트는 대상 URI의 부분 가운데 받는 쪽이 같은 자원을 알아볼 만큼을 요청에 담아 보내고(이것을 요청 대상이라 부르며 메시지의 제어 데이터와 Host 헤더에 싣는다), 서버는 받은 부분으로 대상 URI를 다시 짜 맞춘다 — §7.1(HTTP/1.1의 꼴은 위 RFC 9112 항목의 「(phase 85 step 0)」 줄)
+- (phase 85 step 0) **웹 서버와 WAS를 나눈 구성과 게이트웨이**(§3.7 — 위 「(phase 82 step 8)」 줄): 게이트웨이(역방향 프록시)는 바깥 연결에는 원 서버처럼 동작하면서 받은 요청을 안쪽 서버로 넘기는 중개자이고, HTTP 서비스를 여러 기계로 나누거나 부하를 나누는 데 흔히 쓰이며, 안쪽 서버와는 어떤 프로토콜로든 통신할 수 있다.
+  웹 서버가 동적 처리가 필요한 요청을 WAS에 넘기고 응답을 받아 클라이언트에 돌려주는 구성은 이 정의에 맞는다(두 문서를 이은 것 — 아래 「(phase 85 step 0) Apache HTTP Server 2.4 문서 — Reverse Proxy Guide」가 웹 서버 소프트웨어가 이렇게 동작할 수 있다고 적는다)
+- (phase 85 step 0) **한국어 이름**: origin server → 원 서버(`network-devices` 주제가 쓴 이름), target resource → 대상 자원, target URI → 대상 URI, request target → 요청 대상(guide.md의 이름), gateway → 게이트웨이(역방향 프록시라고도 한다 — `network-devices.proxy-server`와 같다)
+  쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.uri`(§3.1 — HTTP 요청의 대상이 자원이고 자원은 URI로 가리킨다), `uri-web-server.url-structure`(§4.2.1·§4.2.2 — `http`·`https`의 꼴과 기본 포트, §4.2.3 — 스킴·호스트만 대소문자를 가리지 않는다), `uri-web-server.url-authority`(§4.2.1·§4.2.2 — authority가 원 서버를 가리킨다, §4.2.4 — L57),
+  `uri-web-server.url-path-query`(§4.2.1 — 경로와 쿼리가 원 서버 안의 대상 자원을 가리킨다, §4.2.3 — 빈 경로는 `/`), `uri-web-server.url-fragment`(§4.2.5·§7.1 — 프래그먼트는 대상 URI에서 빠진다), `uri-web-server.web-was-separation`(§3.7 — 게이트웨이)
 쓰인 곳: 강의 수정 이력 L20, L21, L22, 면접 수정 이력 I6, I7, I12, I14, I15, `protocols-encapsulation.tcp-ip-model`, `protocols-encapsulation.pdu-names`,
 `protocols-encapsulation.encapsulation`, `protocols-encapsulation.decapsulation`
 (phase 77에서 쓰일 곳) `ports.well-known-ports`(§4.2.1 — HTTP는 TCP 80, §4.2.2 — HTTPS는 TLS로 보호하고 TCP 443, 둘 다 「기본」이고 주소에 다른 포트를 적을 수 있다), `exam-notes.md` E28
@@ -2722,6 +2791,7 @@ RFC 5737·3849·9637은 Informational, RFC 2606은 BCP 32다.
 `ip-addressing`의 예는 모두 이 안에서 만든다 — 서브네팅 예 `192.0.2.0/24`를 `/26` 넷으로(`192.0.2.0`·`.64`·`.128`·`.192`, 서브넷마다 주소 64개·호스트 62개), AND 예 `192.0.2.130` AND `255.255.255.192` = `192.0.2.128`(마지막 옥텟 `10000010` AND `11000000` = `10000000`) — 계산으로 확인(2026-10-29)
 (phase 77 step 2) `ports.well-known-ports`(RFC 2606 §3 — DNS 항목의 예 `www.example.com`과 웹 주소의 예 `http://www.example.com:8080/`), `ports.client-server-ports`(RFC 5737 §3 — 클라이언트 `192.0.2.10`·`192.0.2.11`, 서버 `198.51.100.10`), 문항 n174(`www.example.com`)·n175(`192.0.2.20`·`198.51.100.20`)
 (phase 79 step 0에서 쓰일 곳) `phases/79-network-dns-linux-servers/guide.md` 「예시 값」 — `dns`·`linux-servers`의 본문·문항·도식에 쓰는 주소(RFC 5737)와 이름(RFC 2606 §3 — `example.com`은 문서의 예로 쓰라고 남겨 둔 **2단계 도메인 이름**이다. 「2단계 도메인」이라는 말의 근거로도 쓴다 — 강의 p342의 Second Level Domain)
+(phase 85 step 0에서 쓰일 곳) `phases/85-network-uri-http-messages/guide.md` 「예시 값」 — `uri-web-server`의 본문·문항·도식에 쓰는 이름(RFC 2606 §3 — `www.example.com`, `mailto:help@example.com`의 `example.com`)과, IPv6 주소를 대괄호로 감싼 호스트를 예로 들 때의 주소(RFC 3849 — `2001:db8::`로 시작하는 주소)
 
 ## (phase 73 step 1) RFC 826 — An Ethernet Address Resolution Protocol
 https://www.rfc-editor.org/rfc/rfc826
@@ -7247,6 +7317,9 @@ IIS 문서는 「Applies to」 줄이 없고 「Compatibility」 표에 IIS 판�
   있는 사이트의 풀을 바꾸려면 「연결」 창에서 「사이트」를 펼쳐 그 사이트를 고르고 「작업」 창 「고급 설정...」 → 「고급 설정」 대화 상자 「일반」의 「응용 프로그램 풀」 항목 → 줄임표 단추 → 「응용 프로그램 풀 선택」 대화 상자에서 풀을 고른다. 한국어판은 「애플리케이션 풀」·「애플리케이션 풀 추가」·「애플리케이션 풀 선택」·「고급 설정」·「일반」으로 옮긴다
 - (phase 81 step 5) **`%SystemDrive%`**: Windows 폴더가 들어 있는 드라이브이고 값은 `C:`처럼 드라이브 이름이다 — 「Recognized environment variables」 표(SYSTEMDRIVE). 그러니 Default Web Site의 `%SystemDrive%\inetpub\wwwroot`는 Windows가 들어 있는 드라이브의 `inetpub\wwwroot` 폴더다
 - (phase 81 step 5) 쓰인 곳: `windows-server-roles.iis`(응용 프로그램의 뜻, 사이트를 풀에 맡기는 값과 IIS 관리자의 차례, 한 풀이 두 사이트를 맡는 예, Default Web Site 폴더가 놓이는 드라이브), `windows-server-roles.iis-site-bindings`(호스트 이름에 따라 요청이 사이트로 간다), 문항 n292·n293
+- (phase 85 step 0, 새로 읽은 문서 없음 — 위 줄들을 다시 봄) **웹 서버(IIS)도 동적 내용을 낸다**: 위 「IIS」 줄(웹 사이트·서비스·응용 프로그램을 올려 내준다)과 「PHP와 FastCGI」 줄(FastCGI로 PHP 같은 웹 응용 프로그램 프레임워크를 실행한다)을 이으면, 강의가 「정적 자원을 응답하는 웹 서버」의 예로 드는 IIS도 프로그램을 붙여 동적 내용을 만들 수 있다(강의 수정 이력 L58).
+  **이 문서의 WAS는 다른 말이다** — 위 「요청을 처리하는 차례」 줄의 WAS는 Windows Process Activation Service(작업자 프로세스를 관리하는 IIS의 구성 요소)이고, 강의의 WAS(웹 애플리케이션 서버)와 이름만 같다. `uri-web-server.was`는 이 줄을 근거로 IIS의 WAS를 끌어오지 않는다
+  쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.web-server`(웹 서버 제품도 프로그램을 붙여 동적 내용을 낼 수 있다 — 한 줄, L58)
 
 쓰인 곳: (phase 81 step 5에서 쓰일 곳) `windows-server-roles.iis`(IIS와 웹 서버(IIS) 역할·설치, IIS 관리자와 여는 방법·실행 파일 `inetmgr.exe`, 사이트와 Default Web Site의 이름·바인딩·실제 경로, HTTPS 바인딩과 서버 인증서, CGI 역할 서비스와 FastCGI로 PHP, 응용 프로그램 풀의 뜻·격리·응용 프로그램 하나 이상·`DefaultAppPool`·`w3wp.exe`, 사이트와 응용 프로그램 풀의 차이),
 `windows-server-roles.iis-site-bindings`(바인딩의 네 값과 「사이트 바인딩 추가」의 칸, `*`와 「할당되지 않은 모든 항목」, 한 서버의 여러 사이트는 IP·포트·호스트 이름 가운데 하나가 달라야 하고 HTTP는 호스트 이름으로 가른다, 연결 제한 셋의 뜻과 기본값과 「고급 설정」의 「제한」, 포트 번호와 시리얼 포트의 차이);
@@ -9906,3 +9979,114 @@ RFC 2001(1997-01)은 RFC 2581이 폐기했고 RFC 2581은 RFC 5681이 폐기했�
 - **한국어 이름**: initial window → 초기 윈도우, Tahoe TCP·Reno TCP → TCP Tahoe·TCP Reno(강의 p326의 이름 — 표준 문서는 「Tahoe TCP」·「Reno TCP」로 쓴다), NewReno → NewReno
 
 쓰일 곳: (phase 84 step 10·11에서 쓰일 곳) `tcp-flow-congestion.slow-start`(초기 윈도우 상한의 바탕 RFC 3390 §1, 실험 RFC 6928 §2 — 쓴다면 한 줄), `tcp-flow-congestion.fast-recovery`(Tahoe·Reno의 뜻 — RFC 3390 부록 A, RFC 6582 §1, RFC 2001 §4), 강의 수정 이력 L54
+
+## (phase 85 step 0) IANA — Uniform Resource Identifier (URI) Schemes
+https://www.iana.org/assignments/uri-schemes/uri-schemes.xhtml
+https://www.iana.org/assignments/uri-schemes/uri-schemes.xml
+
+판: 레지스트리 「Uniform Resource Identifier (URI) Schemes」, 마지막 갱신 2026-12-07(XML판의 `updated`). 레지스트리가 근거로 드는 등록 절차 문서는 RFC 7595다. XML판을 IPv4로 받아 읽었다(2026-12-11).
+
+- 이 레지스트리는 URI 스킴의 이름과 그 스킴을 정한 명세를 잇는 IANA의 등록부다 — 강의 p362가 가리킨 곳이고, RFC 3986 §3.1·§8과 RFC 9110 §4.2가 이 등록부를 가리킨다
+- 스킴마다 등록 상태가 셋 가운데 하나다 — Permanent(전문가 검토를 거쳐 등록), Provisional(먼저 신청한 대로 등록), Historical. 이날 등록된 스킴은 462개(Permanent 99·Provisional 345·Historical 18)다 — 개수는 계속 바뀌므로 본문에 쓰지 않는다
+- 이 주제가 쓰는 스킴의 행: `http`(설명 Hypertext Transfer Protocol, Permanent, RFC 9110 §4.2.1), `https`(Hypertext Transfer Protocol Secure, Permanent, RFC 9110 §4.2.2), `mailto`(Electronic mail address, Permanent, RFC 6068),
+  `urn`(Uniform Resource Names, Permanent, RFC 8141 — 다시 URN 네임스페이스 등록부로 이어진다)
+- **스킴 이름과 프로토콜 이름**: `http`·`https`·`ftp`(설명 File Transfer Protocol)처럼 프로토콜 이름을 딴 스킴이 있는가 하면, `mailto`(메일 주소)·`urn`(URN)·`file`(설명 Host-specific file names)처럼 이름이 프로토콜이 아닌 스킴도 있다 —
+  RFC 3986 §1.2.2의 「많은 스킴이 프로토콜 이름을 땄지만 그 프로토콜로 닿는다는 뜻은 아니다」(위 RFC 3986 항목의 「(phase 85 step 0)」 줄)와 맞는다
+- **한국어 이름**: URI scheme → 스킴, registry → 등록부(레지스트리), Permanent·Provisional·Historical → 등록 상태의 이름(본문에 쓰지 않는다)
+
+쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.url-structure`(쓸 수 있는 스킴은 IANA 등록부에 모여 있다 — 강의 p362, 스킴과 프로토콜 이름), `uri-web-server.uri`(`mailto`·`urn`도 등록된 스킴이다)
+
+## (phase 85 step 0) RFC 8141 — Uniform Resource Names (URNs); RFC 2648 — A URN Namespace for IETF Documents; RFC 6963 — A Uniform Resource Name (URN) Namespace for Examples; IANA — Uniform Resource Names (URN) Namespaces
+https://www.rfc-editor.org/rfc/rfc8141
+https://www.rfc-editor.org/rfc/rfc2648
+https://www.rfc-editor.org/rfc/rfc6963
+https://www.iana.org/assignments/urn-namespaces/urn-namespaces.xml
+
+판: RFC 8141은 Proposed Standard(2017-04)이고 RFC 2141·3406을 폐기했다. 이 문서를 고치거나 폐기한 RFC는 없다. RFC 2648은 Informational(1999-08)이고 RFC 6924·9141이 고쳤으며 폐기되지 않았다.
+RFC 6963은 Best Current Practice(2013-05)이고 고침·폐기가 없다. IANA 레지스트리 「Uniform Resource Names (URN) Namespaces」는 마지막 갱신 2026-10-28(XML판). 텍스트판·json·XML판을 IPv4로 받아 읽었다(2026-12-11).
+
+- URN은 `urn` 스킴과 특정한 URN 네임스페이스 아래 붙인 URI이고, 오래 남고(persistent) 위치에 매이지 않는(location-independent) 식별자로 쓰려는 것이다 — RFC 8141 §1
+- 꼴은 `urn:` 다음에 네임스페이스 식별자(NID), `:`, 그 네임스페이스 안의 이름(NSS)이 오는 `urn:<NID>:<NSS>`다 — RFC 8141 §2. NID는 IANA에 등록돼 있어야 하며, `urn:`으로 시작한다는 것만으로는 올바른 URN이 되지 않는다 — RFC 8141 §1
+- URN을 붙이는 일은 관리되는 과정이다 — 그 네임스페이스를 위임받은 조직이 정한 규칙대로 붙인다. ISBN·ISSN·RFC 번호처럼 URN 밖에서 이미 만든 이름을 바탕으로 URN을 붙이는 네임스페이스도 있다 — RFC 8141 §1
+- **URL과의 차이**(RFC 8141 §1.2.1): URL은 닿는 방법을 정해 그것으로 자원의 표현(문서 같은 것)을 가져오는 데 쓰인다. URN은 하나 이상의 위치(URL)로 바꿔 쓰는 등 해석(resolution)이 더 여러 가지다.
+  가장 큰 차이는 오래 남는다는 것이다 — 바꿔 쓸 위치가 달라져도(도메인 이름의 주인이 바뀌었는데 URL은 고치지 않은 경우처럼) 해석해 주는 쪽이 대응을 새로 해 두었으면 그 URN으로 맞는 문서를 얻을 수 있다
+- **`ietf` 네임스페이스**(RFC 2648 §2 「Specification Template」, §3): RFC·STD·FYI·BCP 같은 IETF 문서를 가리킨다. RFC는 `urn:ietf:rfc:` 뒤에 RFC 번호를 붙인다(문법 `rfc-nss = "rfc:" 1*DIGIT`). 이 문서가 드는 예는 `urn:ietf:rfc:2141`이고,
+  같은 꼴로 RFC 3986 자신은 `urn:ietf:rfc:3986`이다(문법대로 만든 것). 한 번 붙인 URN은 다른 자원에 다시 붙이지 않는다 — §2 「Identifier persistence considerations」. IANA URN Namespaces의 정식 네임스페이스 목록에 `ietf`가 RFC 2648로 올라 있다
+- **`example` 네임스페이스**: 문서·시험·실험에 예로 쓰라고 남겨 둔 NID다(도메인 `example.com`과 같은 쓰임) — RFC 6963 Abstract, RFC 8141 §1의 예 `urn:example:foo`. IANA 목록에 RFC 6963으로 올라 있다.
+  RFC 3986 §3의 그림(강의 p360)에 나오는 `urn:example:animal:ferret:nose`가 이 네임스페이스를 쓴다
+- 쓰지 않는 것: URN의 r·q·f 컴포넌트(`?+`·`?=`·`#`), URN끼리 같은지 가리는 규칙, 네임스페이스를 정하고 등록하는 절차(RFC 8141 §2.3·§3·§6), `ietf` 네임스페이스의 회의록·인터넷 드래프트 갈래
+- **한국어 이름**: Uniform Resource Name → URN(약어 그대로 — 강의도 「이름 기반 자원 식별」로 풀어 쓸 뿐 옮기지 않는다), namespace → 네임스페이스(「이름을 붙이는 영역」으로 풀어 쓴다), NID → 네임스페이스 식별자,
+  resolution → 해석(URN을 위치 같은 것으로 바꿔 쓰는 일 — 풀어 쓴다), persistent → 오래 남는(바뀌지 않는)
+
+쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.url-urn`(URN의 정의와 꼴 — RFC 8141 §1·§2, URL과의 차이 — §1.2.1, 본문 예 `urn:ietf:rfc:3986` — RFC 2648 §2·§3, 예시용 네임스페이스 — RFC 6963, 강의 수정 이력 L56), `uri-web-server.uri`(URL·URN을 이름과 한 줄만)
+
+## (phase 85 step 0) MDN — What is a web server?, Client-server overview, Introduction to the server side, URI 참조(URIs·URI schemes·URI authority·URI path·URI query·URI fragment), 용어집(URI·URL·URN·Server)
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_web_server
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Client-Server_overview
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Introduction
+https://developer.mozilla.org/en-US/docs/Web/URI
+https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes
+https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Authority
+https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Path
+https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Query
+https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment
+https://developer.mozilla.org/en-US/docs/Glossary/URI
+https://developer.mozilla.org/en-US/docs/Glossary/URL
+https://developer.mozilla.org/en-US/docs/Glossary/URN
+https://developer.mozilla.org/en-US/docs/Glossary/Server
+
+판: 문서마다 `index.json`이 밝힌 고친 날 — 「What is a web server?」 2026-11-05, 「Client-server overview」 2026-09-10, 「Introduction to the server side」 2026-09-12, 「URIs」·「URI authority」·「URI path」·「URI query」·「URI fragment」 2026-06-22, 「URI schemes」 2026-09-17,
+용어집 「URI」·「URN」·「Server」 2025-07-11, 「URL」 2026-02-06. 2026-12-11에 IPv4로 받아 읽었다.
+
+- **웹 서버**(「What is a web server?」 「Summary」): 「웹 서버」는 컴퓨터(하드웨어)를 가리킬 때도, 그 위에서 도는 프로그램(소프트웨어)을 가리킬 때도, 둘을 한데 가리킬 때도 있다. 컴퓨터로서의 웹 서버는 웹 서버 프로그램과, 웹 사이트를 이루는 파일(HTML 문서·그림·CSS·JavaScript 파일 같은 것)을 담아 두고 인터넷에 이어져 있다.
+  소프트웨어 쪽은 웹 사용자가 올려 둔 파일에 어떻게 닿을지 다스리는 부분들이고 적어도 **HTTP 서버**가 있다 — URL과 HTTP를 알아듣는 소프트웨어로, 그 서버에 둔 웹 사이트의 도메인 이름으로 찾아온 요청에 사이트의 내용을 내준다
+- **요청을 처리하는 차례**(같은 문서 「Summary」·「Communicating through HTTP」): 브라우저는 웹 서버에 둔 파일이 필요하면 HTTP로 그 파일을 요청한다. 요청이 그 웹 서버에 닿으면 HTTP 서버가 요청을 받아 요청한 문서를 찾고 HTTP로 브라우저에 돌려보낸다.
+  HTTP 서버는 요청받은 URL에 맞는 파일이 있는지 보고, 있으면 그 파일의 내용을 보내고, 없으면 그 요청에 파일을 동적으로 만들어야 하는지 본다. 둘 다 아니면 오류(대개 404 Not Found)로 답한다. 웹 서버는 모든 HTTP 요청에 적어도 오류 메시지로라도 답해야 한다.
+  같은 절이 HTTP를 글자로 된·상태가 없는 프로토콜로 소개하는 대목은 이 step에서 정리하지 않았다(`http-basics` — step 6의 몫)
+- **정적·동적 웹 서버**(같은 문서 「Summary」·「Static vs. dynamic content」): 정적 웹 서버는 컴퓨터(하드웨어)와 HTTP 서버(소프트웨어)로 되어 있고, 올려 둔 파일을 **있는 그대로** 브라우저에 보내서 「정적」이라 부른다.
+  동적 웹 서버는 정적 웹 서버에 소프트웨어를 더한 것이고, 가장 흔하게 **애플리케이션 서버와 데이터베이스**를 더한다 — 애플리케이션 서버가 HTTP 서버를 거쳐 브라우저에 보내기 전에 내용을 고쳐서 「동적」이라 부른다. 예로 애플리케이션 서버는 데이터베이스의 내용으로 HTML 틀(템플릿)을 채워 브라우저가 볼 웹 페이지를 만든다.
+  「동적」은 서버가 내용을 처리하거나 그때그때 데이터베이스에서 만들어 낸다는 뜻이다
+- **정적 사이트·동적 사이트**(「Client-server overview」 「Static sites」·「Dynamic sites」, 「Introduction to the server side」 「Static sites」·「Dynamic sites」): 정적 사이트는 어떤 자원이 요청될 때마다 늘 같은, 미리 정해 둔 내용을 돌려준다 — 같은 페이지가 모든 사용자에게 간다.
+  서버는 요청한 문서를 파일 시스템에서 꺼내 성공 상태(보통 200 OK)와 함께 돌려주고, 꺼내지 못하면 오류 상태로 답한다. 정적 자원은 바뀌지 않는 파일이다(CSS·JavaScript·그림·미리 만든 PDF 같은 것).
+  동적 사이트는 요청한 URL과 데이터에 따라 내용을 만들어 돌려준다 — 데이터를 낱낱의 HTML 파일이 아니라 데이터베이스에 두고, 요청이 오면 필요한 데이터를 꺼내 HTML 틀에 넣어 페이지를 만든다. 같은 URL에도 사용자가 준 정보나 저장된 설정에 따라 다른 데이터를 돌려줄 수 있다
+- **동적 요청의 차례**(「Client-server overview」 「Anatomy of a dynamic request」, 「Introduction to the server side」 「Dynamic sites」): 웹 서버는 요청이 「동적」인지 알아보고(설정에 적어 둔 URL 패턴 규칙으로 URL마다 어떻게 다룰지 정한다) 동적 요청이면 처리를 **웹 애플리케이션**(HTTP 요청을 처리해 HTTP 응답을 돌려주는 서버 쪽 코드)에 넘긴다.
+  웹 애플리케이션은 URL에서 무엇을 원하는지 알아내 데이터베이스에서 필요한 정보를 가져오고, 그 데이터를 HTML 틀의 빈자리에 넣어 HTML 페이지를 만들어 **웹 서버를 거쳐** 브라우저에 돌려준다(성공이면 200, 요청한 것이 없을 때처럼 돌려줄 수 없으면 404 같은 다른 코드).
+  브라우저가 받은 HTML이 가리키는 CSS·JavaScript 파일을 따로 요청하면, 웹 서버는 그런 정적 파일을 파일 시스템에서 꺼내 **곧바로** 돌려준다. 곧 정적 자원 요청은 정적 사이트에서와 똑같이 처리된다
+- **웹 애플리케이션이 하는 일**(「Client-server overview」 「Doing other work」·「Returning something other than HTML」): 웹 애플리케이션의 일은 HTTP 요청을 받아 HTTP 응답을 돌려주는 것이다. 데이터베이스를 읽고 고치는 일이 매우 흔하지만 데이터베이스를 쓰지 않을 수도 있고,
+  HTML 말고 다른 파일(PDF 등)이나 데이터(JSON·XML)를 만들어 돌려줄 수도 있다
+- **경로가 파일을 가리키지 않는 예**(「Client-server overview」 「Anatomy of a dynamic request」): 같은 요청 정보를 URL 파라미터(쿼리)로 싣기도 하고 URL 패턴, 곧 경로의 일부로 싣기도 한다 — 경로가 저장된 파일을 가리키지 않을 수 있다는 예다(문서의 예시 값은 옮기지 않는다)
+- **URI 참조**(「URIs」·「URI authority」·「URI path」·「URI query」·「URI fragment」): URI는 웹의 자원을 가리키는 데 쓰고, 가장 흔한 종류가 URL(웹 주소)이다. authority는 스킴 뒤·경로 앞의 부분이고 사용자 정보·호스트·포트 셋까지 가질 수 있다.
+  호스트는 보통 자원을 가진 서버의 도메인 이름이나 IP 주소이고, 도메인 이름은 DNS로 IP 주소로 바꾼다. 포트는 서버가 요청을 기다리는 번호이고 생략하면 HTTP 80·HTTPS 443이다(「URI authority」).
+  사용자 정보는 인증에 쓰는 자리이지만 웹 URI에서는 잘 쓰지 않는다. HTTP URL에 사용자 정보를 직접 넣는 것은 민감한 정보가 드러날 수 있어 권하지 않고 HTTP 인증이나 세션 쿠키를 쓰라고 하며, 사용자 정보 자리를 도메인 이름처럼 꾸며 사람을 속이는 피싱 사이트가 있다고 경고한다(「URI authority」 — L57).
+  모든 URI에 경로가 있다 — `https://example.com/`의 경로는 `/`이고 `https://example.com`의 경로는 빈 경로이며, 브라우저는 빈 경로를 `/`로 바꾼다(「URI path」). 쿼리의 정확한 꼴은 자원 쪽이 정하고, 웹 서버는 파라미터로 거르기·검색·정렬 같은 일을 할 수 있지만 그것은 구현마다 다르다(「URI query」).
+  프래그먼트는 요청할 때 서버로 보내지 않고 자원을 받은 뒤 클라이언트(브라우저)가 처리한다. HTML 문서에서는 그 앵커가 정의된 곳으로 화면을 옮기는데, 그 이름은 요소의 `id` 속성일 수 있다 — 예로 `#syntax`는 `id="syntax"`인 요소로 옮겨 간다.
+  동영상·소리에서는 재생 시각을 가리킬 수 있다(「URI fragment」 — 미디어·텍스트 프래그먼트의 꼴은 쓰지 않는다). 「URI schemes」는 스킴을 「브라우저가 자원을 가져올 때 쓸 프로토콜」로 소개하지만 같은 목록에 `mailto`(메일 주소)·`urn`·`file`이 있다 — 본문은 RFC 3986 §1.2.2를 따른다
+- **용어집**: URI는 자원을 가리키는 글자열이고, 가장 흔한 URL은 웹에서의 위치를 주어 자원을 가리키며, URN은 네임스페이스 안의 이름(책의 ISBN 같은 것)으로 가리킨다(「URI」). URN은 위치나 그 자원이 있는지를 밝히지 않고 자원을 가리키는 URI다(「URN」).
+  URL은 웹 페이지·그림·동영상 같은 자원이 인터넷 어디에 있는지 적은 글자열이고, HTTP에서는 흔히 웹 주소라 부르며 브라우저의 주소 창에 보인다(「URL」). 서버는 클라이언트라 부르는 사용자에게 서비스를 주는 소프트웨어나 하드웨어다 — 하드웨어 서버는 네트워크의 공유 컴퓨터이고,
+  소프트웨어 서버는 (흔히 하드웨어 서버 위에서 돌며) 클라이언트 프로그램에 서비스를 주는 프로그램이다. 예로 웹 서버가 HTML 파일을 브라우저에 보낸다(「Server」)
+- **한국어 이름**: web server → 웹 서버(강의·`linux-servers`·`windows-server-roles`와 같다), HTTP server → HTTP 서버, static·dynamic → 정적·동적(강의 p377의 「정적인 자원」·「동적인 자원」), static resource → 정적 자원, dynamic resource → 동적 자원,
+  application server → 애플리케이션 서버(MDN의 이름), web application → 웹 애플리케이션(강의 p376 「웹 어플리케이션 서버」의 「어플리케이션」을 외래어 표기대로 적은 것. `windows-server-roles` 주제는 Microsoft 한국어 문서를 따라 「웹 응용 프로그램」이라 부른다 — 같은 것을 가리킨다),
+  WAS → WAS(웹 애플리케이션 서버 — 강의의 이름), database → 데이터베이스, template → (HTML) 틀
+
+쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.web-server`(「What is a web server?」 — 하드웨어와 소프트웨어, HTTP 서버, 처리 차례와 404, 정적 웹 서버. 「Client-server overview」 — 정적 사이트와 정적 자원, 강의 수정 이력 L58),
+`uri-web-server.was`(「What is a web server?」 — 동적 웹 서버·애플리케이션 서버·데이터베이스·틀, 「Client-server overview」 — 동적 사이트와 웹 애플리케이션이 하는 일, 「Introduction」 — 같은 URL에도 다른 데이터, L58),
+`uri-web-server.web-was-separation`(「Client-server overview」·「Introduction」 — 동적 요청은 웹 애플리케이션에 넘기고 정적 파일은 웹 서버가 곧바로 돌려주며, 웹 애플리케이션의 응답은 웹 서버를 거쳐 간다),
+`uri-web-server.uri`(「URIs」), `uri-web-server.url-urn`(용어집 「URI」·「URN」·「URL」), `uri-web-server.url-authority`(「URI authority」 — L57), `uri-web-server.url-path-query`(「URI path」·「URI query」, 「Client-server overview」의 URL 패턴), `uri-web-server.url-fragment`(「URI fragment」 — `id`)
+
+## (phase 85 step 0) Apache HTTP Server 2.4 문서 — Reverse Proxy Guide
+https://httpd.apache.org/docs/2.4/howto/reverse_proxy.html
+
+판: Apache HTTP Server 2.4 문서, 페이지의 Last-Modified 2026-12-01. IPv4로 받아 읽었다(2026-12-11). 설정 지시자(`ProxyPass`·`BalancerMember` 등)는 쓰지 않는다.
+
+- Apache httpd는 정적·동적 내용을 **직접 내주는 것 말고도** 역방향 프록시(게이트웨이라고도 한다)로 동작할 수 있다 — 머리 문단. 곧 웹 서버라 부르는 소프트웨어도 동적 내용을 직접 낼 수 있다(강의 수정 이력 L58)
+- 그 모드에서 httpd는 내용을 스스로 만들지 않고, 받은 클라이언트 요청을 바깥 네트워크와 바로 이어져 있지 않은 뒤쪽(backend) 서버 하나 이상에 넘긴다. 뒤쪽 서버가 요청을 처리해 내용을 httpd에 돌려주면, httpd가 HTTP 응답을 클라이언트에 보낸다 — 머리 문단
+- 이렇게 쓰는 흔한 까닭으로 보안, 높은 가용성, 부하 분산, 인증을 한곳에서 하기를 든다. 뒤쪽 서버들은 바깥 네트워크에서 떼어 두는 것이 좋고, 클라이언트가 보기에는 역방향 프록시가 모든 내용을 내주는 유일한 곳이다 — 머리 문단
+- 뒤쪽 서버가 하나뿐이면 그 서버가 멈추거나 부하가 넘칠 때 내용을 낼 수 없다. 그래서 뒤쪽 서버 여러 대를 한 묶음으로 두고 그 사이에 요청을 나누거나 멈춘 서버를 대신하게 할 수 있다. 문서의 예는 경로가 `/images`인 요청만 뒤쪽 서버 둘 가운데 하나로 넘긴다 — 「Clusters and Balancers」(지시자와 예시 값은 쓰지 않는다)
+- (두 문서를 이은 것) 위 MDN 항목의 「동적 요청은 웹 애플리케이션에 넘기고 정적 파일은 곧바로 돌려준다」와 이으면, 웹 서버를 앞에 두고 WAS를 뒤에 둔 구성에서 웹 서버는 넘기는 요청에 대해 역방향 프록시(RFC 9110 §3.7의 게이트웨이)로 일한다 —
+  클라이언트의 연결은 웹 서버에서 끝나고, WAS는 클라이언트와 바로 이어지지 않는다
+- 강의 p390–p392의 이점 셋과 대어 보면 — 「WAS에 걸리는 과도한 부하를 막는다」: 정적 파일 요청은 웹 서버가 곧바로 처리해 WAS로 가지 않는다(MDN). 「보안에 유리하다」: 뒤쪽 서버를 바깥 네트워크에서 떼어 두고 클라이언트에게는 앞의 서버만 보인다는 것까지가 근거다 — 이 문서는 보안을 까닭으로 이름만 들고 무엇을 어떻게 막는지는 말하지 않는다.
+  「여러 WAS를 붙이기 쉽다」: 뒤쪽 서버 여럿에 요청을 나누는 부하 분산(이 문서 「Clusters and Balancers」, RFC 9110 §3.7). 이 문서는 이런 구성을 쓰는 흔한 까닭을 들 뿐, 꼭 그렇게 나눠야 한다고 하지는 않는다
+- **한국어 이름**: reverse proxy → 역방향 프록시(`network-devices.proxy-server`와 같다), gateway → 게이트웨이, backend server → 뒤쪽 서버(본문은 「뒤에 둔 서버」처럼 풀어 쓴다), load balancing → 부하 분산(`network-devices.load-balancing`과 같다)
+
+쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.web-was-separation`(웹 서버가 요청을 뒤쪽 서버에 넘기고 응답을 받아 돌려준다, 흔한 까닭 — 보안·부하 분산, 뒤쪽 서버를 바깥 네트워크에서 떼어 둔다, 여러 대에 나눈다 — 면접 Q34의 「서버를 늘린다」),
+`uri-web-server.web-server`(웹 서버 소프트웨어도 동적 내용을 직접 낼 수 있다 — L58)
