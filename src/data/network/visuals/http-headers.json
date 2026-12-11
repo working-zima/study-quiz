@@ -106,6 +106,102 @@
       "sources": [
         "http-headers.user-agent-referer"
       ]
+    },
+    "server-date-headers": {
+      "label": "서버가 돌려준 응답의 Date 줄과 Server 줄이 저마다 응답을 만든 시각과 응답을 만든 서버 소프트웨어를 알리는 것을 보이는 도식",
+      "svgLabel": "응답 메시지 박스 안에 HTTP/1.1 200 OK, Date:와 Sat, 12 Dec 2026 09:00:00 GMT, Server:와 Apache를 위에서 아래로 쌓고, 박스 아래에 응답을 만든 시각과 응답을 만든 서버 소프트웨어를 놓은 그림",
+      "question": "응답의 Date와 Server 줄은 무엇을 알려 줄까?",
+      "idleCaption": "서버 www.example.com이 브라우저에 돌려준 응답 메시지의 시작줄과 헤더 줄 둘을 위에서부터 쌓고, 헤더 줄은 쌍점 앞의 이름과 뒤의 값으로 나눠 그렸다. 버튼을 고르면 Date 줄과 Server 줄이 저마다 무엇을 알리는지 볼 수 있다.",
+      "legend": "상자 하나가 메시지의 한 줄이고, 헤더 줄은 이름과 값 두 칸으로 나눴다. 응답 메시지 박스 아래의 상자는 헤더 줄이 알리는 것이고, 화살표는 어느 줄이 그것을 알리는지 가리킨다.",
+      "nodes": {
+        "res-line": "HTTP/1.1 200 OK",
+        "date-name": "Date:",
+        "date-value": "Sat, 12 Dec 2026 09:00:00 GMT",
+        "server-name": "Server:",
+        "server-value": "Apache",
+        "date-meaning": "응답을 만든 시각",
+        "server-meaning": "응답을 만든 서버 소프트웨어"
+      },
+      "groups": {
+        "response": "응답 메시지"
+      },
+      "scenarios": [
+        {
+          "id": "date",
+          "label": "Date",
+          "caption": "Date 줄은 서버가 이 응답 메시지를 만든 날짜와 시각을 알린다. 값 Sat, 12 Dec 2026 09:00:00 GMT는 2026년 12월 12일 토요일 9시 0분 0초이고, 끝의 GMT는 서버가 있는 나라의 시각이 아니라 세계가 함께 쓰는 기준 시각으로 적었다는 표시다.",
+          "sources": [
+            "http-headers.server-date"
+          ]
+        },
+        {
+          "id": "server",
+          "label": "Server",
+          "caption": "Server 줄은 요청을 받아 이 응답을 만든 서버 소프트웨어를 알린다. 값 Apache처럼 이름만 적은 짧은 꼴이 좋다. 판까지 자세히 적을수록 공격자가 그 판에 알려진 보안 구멍을 찾아 쓰기가 조금 쉬워질 수 있기 때문이다.",
+          "sources": [
+            "http-headers.server-date"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.server-date"
+      ]
+    },
+    "representation-headers": {
+      "label": "서버가 돌려준 응답에서 Content-Type·Content-Language·Content-Length 세 줄이 저마다 빈 줄 뒤의 본문에 대해 무엇을 알리는지 보이는 도식",
+      "svgLabel": "응답 메시지 박스 안에 HTTP/1.1 200 OK, Content-Type:과 text/html; charset=utf-8, Content-Language:와 ko-KR, Content-Length:와 2048, 글자 없음, HTML 문서 내용을 위에서 아래로 쌓은 그림",
+      "question": "본문을 설명하는 헤더는 무엇을 알려 줄까?",
+      "idleCaption": "서버 www.example.com이 /docs/guide 요청에 돌려준 응답 메시지를 줄마다 위에서부터 쌓았다. 시작줄 아래의 세 줄이 본문을 설명하는 표현 헤더이고, 그 뒤에 빈 줄과 본문이 온다. 버튼을 고르면 세 줄이 저마다 본문의 무엇을 알리는지 볼 수 있다.",
+      "legend": "상자 하나가 메시지의 한 줄이고, 헤더 줄은 이름과 값 두 칸으로 나눴다. 글자 없음 상자는 빈 줄이고, 화살표는 그 헤더 줄이 빈 줄 뒤의 본문을 설명한다는 것을 가리킨다.",
+      "nodes": {
+        "res-line": "HTTP/1.1 200 OK",
+        "type-name": "Content-Type:",
+        "type-value": "text/html; charset=utf-8",
+        "language-name": "Content-Language:",
+        "language-value": "ko-KR",
+        "length-name": "Content-Length:",
+        "length-value": "2048",
+        "empty": "글자 없음",
+        "body": "HTML 문서 내용"
+      },
+      "groups": {
+        "response": "응답 메시지"
+      },
+      "notes": {
+        "start-note": "시작줄",
+        "headers-note": "표현 헤더",
+        "empty-note": "빈 줄",
+        "body-note": "본문"
+      },
+      "scenarios": [
+        {
+          "id": "type",
+          "label": "종류",
+          "caption": "Content-Type 줄은 빈 줄 뒤의 본문이 HTML 문서이고, 그 글자를 UTF-8이라는 방식으로 바이트로 바꿔 적었다는 것을 알린다. 브라우저는 이 줄을 보고 본문을 HTML 문서로 읽는다.",
+          "sources": [
+            "http-headers.representation-headers"
+          ]
+        },
+        {
+          "id": "language",
+          "label": "언어",
+          "caption": "Content-Language 줄의 값 ko-KR은 빈 줄 뒤의 본문이 한국에서 쓰는 한국어의 독자를 위한 것이라는 것을 알린다. 본문에 들어 있는 언어를 모두 적는 것이 아니라 본문이 겨냥한 독자의 언어를 적는다.",
+          "sources": [
+            "http-headers.representation-headers"
+          ]
+        },
+        {
+          "id": "length",
+          "label": "크기",
+          "caption": "Content-Length 줄은 빈 줄 뒤의 본문 크기가 2048바이트라는 것을 알린다. 브라우저는 빈 줄 뒤로 2048바이트를 받으면 본문이 끝났다는 것을 안다.",
+          "sources": [
+            "http-headers.representation-headers"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.representation-headers"
+      ]
     }
   },
   "tables": {},

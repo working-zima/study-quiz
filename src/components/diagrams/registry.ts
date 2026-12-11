@@ -334,6 +334,7 @@ import { RegionConditionDiagram } from './RegionConditionDiagram'
 import { RegionPairDiagram } from './RegionPairDiagram'
 import { RemoteAccessServicesDiagram } from './RemoteAccessServicesDiagram'
 import { RepeaterRegenerateDiagram } from './RepeaterRegenerateDiagram'
+import { RepresentationHeadersDiagram } from './RepresentationHeadersDiagram'
 import { RequestBodyLimitDiagram } from './RequestBodyLimitDiagram'
 import { RequestFilteringDiagram } from './RequestFilteringDiagram'
 import { ReservedAddressesDiagram } from './ReservedAddressesDiagram'
@@ -367,6 +368,7 @@ import { SendLimitDiagram } from './SendLimitDiagram'
 import { SensitivityLabelDiagram } from './SensitivityLabelDiagram'
 import { SentinelFlowDiagram } from './SentinelFlowDiagram'
 import { SequenceNumbersDiagram } from './SequenceNumbersDiagram'
+import { ServerDateHeadersDiagram } from './ServerDateHeadersDiagram'
 import { ServerErrorCodesDiagram } from './ServerErrorCodesDiagram'
 import { ServerStaticIpDiagram } from './ServerStaticIpDiagram'
 import { ServerlessDutiesDiagram } from './ServerlessDutiesDiagram'
@@ -814,6 +816,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-messages.server-error-5xx': ServerErrorCodesDiagram,
   'http-headers.http-header': HeaderFieldLinesDiagram,
   'http-headers.user-agent-referer': UserAgentRefererDiagram,
+  'http-headers.server-date': ServerDateHeadersDiagram,
+  'http-headers.representation-headers': RepresentationHeadersDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
