@@ -1,0 +1,521 @@
+{
+  "diagrams": {
+    "http-message-parts": {
+      "label": "브라우저가 보낸 HTTP 요청 메시지와 서버가 돌려준 응답 메시지를 시작줄·헤더·빈 줄·본문으로 나눠 줄마다 쌓은 도식",
+      "svgLabel": "요청 메시지 박스 안에 GET, /docs/guide, HTTP/1.1과 Host: www.example.com, 글자 없음을, 응답 메시지 박스 안에 HTTP/1.1, 200, OK와 Content-Type: text/html, 글자 없음, HTML 문서 내용을 위에서 아래로 쌓은 그림",
+      "question": "HTTP 메시지는 어떤 줄로 이루어질까?",
+      "idleCaption": "브라우저가 www.example.com에 보낸 요청 메시지와 서버가 돌려준 응답 메시지를 줄마다 나눠 위에서부터 차례대로 쌓았다. 버튼을 고르면 요청줄과 상태줄의 세 칸이 저마다 무엇인지 볼 수 있다.",
+      "legend": "상자 하나가 메시지의 한 줄이고, 왼쪽 곁말은 그 줄이 메시지의 어느 부분인지 알린다. 첫 줄은 칸마다 나눠 그렸고, 글자 없음 상자는 아무 글자도 없는 빈 줄이다.",
+      "nodes": {
+        "req-method": "GET",
+        "req-target": "/docs/guide",
+        "req-version": "HTTP/1.1",
+        "req-host": "Host: www.example.com",
+        "req-empty": "글자 없음",
+        "res-version": "HTTP/1.1",
+        "res-code": "200",
+        "res-reason": "OK",
+        "res-type": "Content-Type: text/html",
+        "res-empty": "글자 없음",
+        "res-body": "HTML 문서 내용"
+      },
+      "groups": {
+        "request": "요청 메시지",
+        "response": "응답 메시지"
+      },
+      "notes": {
+        "request-line": "요청줄",
+        "request-header": "헤더",
+        "request-empty": "빈 줄",
+        "status-line": "상태줄",
+        "response-header": "헤더",
+        "response-empty": "빈 줄",
+        "response-body": "본문",
+        "method-name": "메서드",
+        "target-name": "요청 대상",
+        "request-version-name": "버전",
+        "response-version-name": "버전",
+        "code-name": "상태 코드",
+        "reason-name": "이유 문구"
+      },
+      "scenarios": [
+        {
+          "id": "request",
+          "label": "요청 메시지",
+          "caption": "요청 메시지의 첫 줄은 요청줄이고, 메서드 GET, 요청 대상 /docs/guide, 버전 HTTP/1.1 차례로 적는다. 그 아래 Host 헤더가 요청이 향하는 서버의 이름을 알린다. 이 요청은 실어 보낼 내용이 없어 빈 줄에서 메시지가 끝난다.",
+          "sources": [
+            "http-messages.http-message"
+          ]
+        },
+        {
+          "id": "response",
+          "label": "응답 메시지",
+          "caption": "응답 메시지의 첫 줄은 상태줄이고, 버전 HTTP/1.1, 상태 코드 200, 이유 문구 OK 차례로 적어 요청을 잘 처리했다고 알린다. 헤더 Content-Type이 본문의 종류를 알리고, 빈 줄 다음부터 HTML 문서의 내용이 본문으로 이어진다.",
+          "sources": [
+            "http-messages.http-message"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.http-message"
+      ]
+    },
+    "http-methods": {
+      "label": "같은 요청 대상 /notes/42에 메서드 GET·HEAD·DELETE를 바꿔 보낼 때 서버가 하는 일이 달라지는 것을 보이는 도식",
+      "svgLabel": "GET, HEAD, DELETE 상자가 /notes/42 상자로 이어지고, 그 너머에 메모 내용을 돌려준다, 본문 없이 헤더를 돌려준다, 메모를 지운다 상자를 둔 그림",
+      "question": "같은 주소에 메서드만 바꾸면 무엇이 달라질까?",
+      "idleCaption": "서버 www.example.com의 메모 /notes/42 하나에 브라우저가 메서드를 바꿔 가며 요청하는 그림이다. 버튼을 고르면 GET·HEAD·DELETE마다 서버가 그 메모에 무엇을 하는지 볼 수 있다.",
+      "legend": "메서드 상자에서 나온 화살표는 요청 대상 /notes/42로 가고, 거기서 나온 화살표는 서버가 그 요청을 받아 하는 일을 가리킨다.",
+      "nodes": {
+        "get": "GET",
+        "head": "HEAD",
+        "delete": "DELETE",
+        "resource": "/notes/42",
+        "result-get": "메모 내용을 돌려준다",
+        "result-head": "본문 없이 헤더를 돌려준다",
+        "result-delete": "메모를 지운다"
+      },
+      "scenarios": [
+        {
+          "id": "get",
+          "label": "GET",
+          "caption": "요청줄 GET /notes/42 HTTP/1.1로 요청하면, 서버는 42번 메모의 내용을 본문에 담아 돌려준다. GET은 요청 대상이 가리키는 자원의 지금 내용을 보내 달라는 메서드다.",
+          "sources": [
+            "http-messages.http-methods"
+          ]
+        },
+        {
+          "id": "head",
+          "label": "HEAD",
+          "caption": "같은 요청 대상에 HEAD로 요청하면, 서버는 GET일 때와 같은 헤더를 돌려주고 메모 내용을 담은 본문은 보내지 않는다. 내용을 내려받지 않고 정보만 알아볼 때 쓴다.",
+          "sources": [
+            "http-messages.http-methods"
+          ]
+        },
+        {
+          "id": "delete",
+          "label": "DELETE",
+          "caption": "같은 요청 대상에 DELETE로 요청하면, 서버는 42번 메모를 지우고 그 뒤로는 이 요청 대상으로 그 메모를 내주지 않는다. 요청 대상은 그대로이고 메서드만 바뀌었다.",
+          "sources": [
+            "http-messages.http-methods"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.http-methods"
+      ]
+    },
+    "get-post": {
+      "label": "브라우저가 보내는 GET 요청과 POST 요청 메시지를 줄마다 나눠 쌓아, 보낼 데이터가 어느 자리에 실리는지 견주는 도식",
+      "svgLabel": "GET 요청 박스 안에 GET, /search, ?, q=network, HTTP/1.1과 Host: www.example.com, 빈 줄을, POST 요청 박스 안에 POST, /orders, HTTP/1.1과 Host: www.example.com, 빈 줄, 주문 내용을 위에서 아래로 쌓은 그림",
+      "question": "보낼 데이터는 요청의 어디에 실릴까?",
+      "idleCaption": "브라우저가 www.example.com에 보내는 GET 요청과 POST 요청을 줄마다 나눠 위에서부터 차례대로 쌓았다. 버튼을 고르면 두 요청이 보낼 데이터를 메시지의 어느 자리에 싣는지 볼 수 있다.",
+      "legend": "상자 하나가 메시지의 한 줄이고, 본문은 상자 하나로 묶어 그렸다. 첫 줄인 요청줄은 칸마다 나눠 그렸고, 빈 줄 상자는 아무 글자도 없는 줄이다.",
+      "nodes": {
+        "get-method": "GET",
+        "get-path": "/search",
+        "get-mark": "?",
+        "get-query": "q=network",
+        "get-version": "HTTP/1.1",
+        "get-host": "Host: www.example.com",
+        "get-empty": "빈 줄",
+        "post-method": "POST",
+        "post-target": "/orders",
+        "post-version": "HTTP/1.1",
+        "post-host": "Host: www.example.com",
+        "post-empty": "빈 줄",
+        "post-body": "주문 내용"
+      },
+      "groups": {
+        "get": "GET 요청",
+        "post": "POST 요청"
+      },
+      "notes": {
+        "query-note": "조건을 실은 쿼리",
+        "no-body": "본문 없음",
+        "body-note": "데이터를 실은 본문"
+      },
+      "scenarios": [
+        {
+          "id": "get",
+          "label": "GET",
+          "caption": "GET 요청은 찾을 조건을 요청 대상의 ? 뒤 쿼리 q=network에 실어 요청줄에 적는다. 조건이 이미 요청줄에 실렸으므로 본문 없이 빈 줄에서 메시지가 끝난다.",
+          "sources": [
+            "http-messages.get-post"
+          ]
+        },
+        {
+          "id": "post",
+          "label": "POST",
+          "caption": "POST 요청은 요청 대상 /orders에 쿼리를 붙이지 않고, 처리해 달라는 주문 내용을 빈 줄 다음의 본문에 싣는다. 서버는 받은 주문 내용으로 새 주문을 만든다.",
+          "sources": [
+            "http-messages.get-post"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.get-post"
+      ]
+    },
+    "put-patch": {
+      "label": "사용자 자원 /users/7에 PUT과 PATCH로 일부 값만 담아 보낸 뒤, 자원에 남는 값이 어떻게 다른지 견주는 도식",
+      "svgLabel": "바꾸기 전 /users/7 박스에 이름, 이메일, 전화번호 칸이 있고, PUT 요청 본문 박스에 이름과 새 이메일, PATCH 요청 본문 박스에 새 이메일, PUT 뒤 /users/7 박스에 이름과 새 이메일, PATCH 뒤 /users/7 박스에 이름, 새 이메일, 전화번호 칸을 둔 그림",
+      "question": "일부만 보내면 나머지는 어떻게 될까?",
+      "idleCaption": "이름, 이메일, 전화번호를 가진 사용자 자원 /users/7에 클라이언트가 PUT과 PATCH로 일부 값만 담아 보낸 뒤의 모습을 견준 그림이다. 버튼을 고르면 두 요청이 무엇을 보내고 자원에 무엇이 남는지 볼 수 있다.",
+      "legend": "칸 하나가 값 하나다. PATCH 요청 본문의 새 이메일 칸은 이메일을 새 값으로 바꾸라는 변경 사항을 나타낸다.",
+      "nodes": {
+        "before-name": "이름",
+        "before-email": "이메일",
+        "before-phone": "전화번호",
+        "put-body-name": "이름",
+        "put-body-email": "새 이메일",
+        "patch-body-email": "새 이메일",
+        "put-after-name": "이름",
+        "put-after-email": "새 이메일",
+        "patch-after-name": "이름",
+        "patch-after-email": "새 이메일",
+        "patch-after-phone": "전화번호"
+      },
+      "groups": {
+        "before": "바꾸기 전 /users/7",
+        "put-body": "PUT 요청 본문",
+        "patch-body": "PATCH 요청 본문",
+        "put-after": "PUT 뒤 /users/7",
+        "patch-after": "PATCH 뒤 /users/7"
+      },
+      "notes": {
+        "phone-gone": "전화번호가 사라짐",
+        "rest-kept": "이름과 전화번호는 그대로"
+      },
+      "scenarios": [
+        {
+          "id": "put",
+          "label": "PUT",
+          "caption": "PUT 요청 본문에 이름과 새 이메일 두 값만 담아 보내면, PUT의 뜻대로 처리하는 서버는 그 두 값을 /users/7의 새 상태로 삼는다. 본문에 없던 전화번호는 새 상태에 남지 않는다.",
+          "sources": [
+            "http-messages.put-patch"
+          ]
+        },
+        {
+          "id": "patch",
+          "label": "PATCH",
+          "caption": "PATCH 요청 본문에 이메일을 새 값으로 바꾸라는 변경 사항 하나만 담아 보내면, 서버는 지금의 /users/7에 그 변경만 적용한다. 이메일만 바뀌고 이름과 전화번호는 그대로 남는다.",
+          "sources": [
+            "http-messages.put-patch"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.put-patch"
+      ]
+    },
+    "safe-idempotent": {
+      "label": "표준이 정한 메서드 아홉을 안전한가와 멱등인가로 나눠, 안전하고 멱등인 것, 안전하지 않지만 멱등인 것, 안전하지 않고 멱등도 아닌 것 세 묶음으로 보이는 도식",
+      "svgLabel": "안전하고 멱등 박스에 GET, HEAD, OPTIONS, TRACE, 안전하지 않지만 멱등 박스에 PUT, DELETE, 안전하지 않고 멱등도 아님 박스에 POST, PATCH, CONNECT 상자를 둔 그림",
+      "question": "여러 번 보내도 괜찮은 메서드는 무엇일까?",
+      "idleCaption": "표준이 정한 메서드 아홉을, 요청이 서버의 자원을 바꾸는가와 같은 요청을 여러 번 보내도 서버에 남는 결과가 같은가로 나눠 세 묶음에 담은 그림이다. 버튼을 고르면 안전한 메서드, 멱등 메서드, 멱등이 아닌 메서드가 어느 것인지 볼 수 있다.",
+      "legend": "박스 하나가 메서드 묶음 하나다. 박스 안의 곁말은 그 묶음의 메서드로 같은 요청을 거듭 보냈을 때 서버에 남는 결과를 적은 것이다.",
+      "nodes": {
+        "get": "GET",
+        "head": "HEAD",
+        "options": "OPTIONS",
+        "trace": "TRACE",
+        "put": "PUT",
+        "delete": "DELETE",
+        "post": "POST",
+        "patch": "PATCH",
+        "connect": "CONNECT"
+      },
+      "groups": {
+        "safe-box": "안전하고 멱등",
+        "idempotent-box": "안전하지 않지만 멱등",
+        "neither-box": "안전하지 않고 멱등도 아님"
+      },
+      "notes": {
+        "safe-note": "몇 번 보내도 자원이 그대로",
+        "idempotent-note": "몇 번 보내도 한 번 보낸 것과 같은 상태",
+        "neither-note": "다시 보내면 결과가 달라질 수 있음"
+      },
+      "scenarios": [
+        {
+          "id": "safe",
+          "label": "안전한 메서드",
+          "caption": "GET·HEAD·OPTIONS·TRACE는 안전한 메서드다. 표준이 정한 뜻이 자원을 읽기만 하는 것이라 요청해도 서버의 자원이 바뀌지 않으니, 같은 요청을 몇 번 보내도 자원은 그대로다.",
+          "sources": [
+            "http-messages.safe-idempotent"
+          ]
+        },
+        {
+          "id": "idempotent",
+          "label": "멱등 메서드",
+          "caption": "멱등 메서드는 같은 요청을 여러 번 보내도 서버에 남는 결과가 한 번 보낸 것과 같다. 안전한 메서드 넷이 모두 여기에 들고, 자원을 바꾸는 PUT과 DELETE도 멱등이다.",
+          "sources": [
+            "http-messages.safe-idempotent"
+          ]
+        },
+        {
+          "id": "neither",
+          "label": "멱등이 아닌 메서드",
+          "caption": "POST·PATCH·CONNECT는 멱등으로 정해진 메서드가 아니어서, 같은 요청을 다시 보내면 서버에 남는 결과가 달라질 수 있다. 받은 주문마다 새 주문을 만드는 서버에 같은 POST를 두 번 보내면 주문이 둘 생길 수 있다.",
+          "sources": [
+            "http-messages.safe-idempotent"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.safe-idempotent"
+      ]
+    },
+    "status-code-classes": {
+      "label": "응답의 상태줄 HTTP/1.1 404 Not Found를 세 칸으로 나누고, 상태 코드의 첫 자리로 응답을 다섯 범주로 가르는 것을 보이는 도식",
+      "svgLabel": "HTTP/1.1, 404, Not Found 칸을 이은 상태줄과, 1xx 정보, 2xx 성공, 3xx 리다이렉션, 4xx 클라이언트 오류, 5xx 서버 오류 상자를 위에서 아래로 쌓은 범주를 둔 그림",
+      "question": "상태 코드의 첫 자리는 무엇을 알려 줄까?",
+      "idleCaption": "브라우저가 받은 응답의 상태줄 HTTP/1.1 404 Not Found와, 상태 코드를 첫 자리로 가른 다섯 범주를 함께 둔 그림이다. 버튼을 고르면 상태줄의 세 칸이 무엇인지와, 이 상태 코드가 어느 범주에 드는지 볼 수 있다.",
+      "legend": "범주 상자 다섯은 상태 코드의 첫 자리로 가른 것이고, 상자 곁의 「예:」 뒤 번호는 그 범주에 드는 상태 코드다.",
+      "nodes": {
+        "version": "HTTP/1.1",
+        "code": "404",
+        "reason": "Not Found",
+        "class-1xx": "1xx 정보",
+        "class-2xx": "2xx 성공",
+        "class-3xx": "3xx 리다이렉션",
+        "class-4xx": "4xx 클라이언트 오류",
+        "class-5xx": "5xx 서버 오류"
+      },
+      "notes": {
+        "version-name": "버전",
+        "code-name": "상태 코드",
+        "reason-name": "이유 문구",
+        "first-digit": "첫 자리가 4",
+        "example-2xx": "예: 200",
+        "example-3xx": "예: 301",
+        "example-4xx": "예: 404",
+        "example-5xx": "예: 500"
+      },
+      "scenarios": [
+        {
+          "id": "line",
+          "label": "상태줄의 세 칸",
+          "caption": "상태줄 HTTP/1.1 404 Not Found는 버전, 상태 코드, 이유 문구 세 칸이다. 프로그램은 둘째 칸의 상태 코드 404를 읽고, 셋째 칸의 이유 문구 Not Found는 사람이 읽으라고 붙인 말이라 바꾸거나 빼도 된다.",
+          "sources": [
+            "http-messages.status-codes"
+          ]
+        },
+        {
+          "id": "classes",
+          "label": "첫 자리로 가르기",
+          "caption": "상태 코드 404의 첫 자리는 4다. 첫 자리가 범주를 정하므로 이 응답은 4xx 클라이언트 오류 범주에 들고, 뒤의 두 자리는 범주를 가르는 데 쓰이지 않는다.",
+          "sources": [
+            "http-messages.status-codes"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.status-codes"
+      ]
+    },
+    "success-codes": {
+      "label": "2xx 성공 범주의 상태 코드 200 OK, 201 Created, 202 Accepted, 204 No Content와, 서버가 각 코드로 응답하는 조건을 줄마다 나란히 보이는 도식",
+      "svgLabel": "2xx 성공 박스 안에 200 OK, 201 Created, 202 Accepted, 204 No Content 상자를 위에서 아래로 쌓고, 줄마다 오른쪽에 결과를 본문에 담음, 새 자원을 만듦, 처리를 아직 마치지 않음, 돌려줄 본문이 없음 상자를 둔 그림",
+      "question": "성공 응답은 어떤 경우에 어떤 코드일까?",
+      "idleCaption": "2xx 성공 범주의 코드 넷을 위에서 아래로 놓고, 줄마다 서버가 그 코드로 응답하는 조건을 오른쪽에 둔 그림이다. 버튼을 고르면 본문이 있는가로 갈리는 200과 204, 처리가 끝났는가로 갈리는 201과 202를 나눠 볼 수 있다.",
+      "legend": "줄마다 왼쪽은 상태 코드이고, 오른쪽은 서버가 그 코드로 응답하는 조건이다.",
+      "nodes": {
+        "code-200": "200 OK",
+        "code-201": "201 Created",
+        "code-202": "202 Accepted",
+        "code-204": "204 No Content",
+        "when-200": "결과를 본문에 담음",
+        "when-201": "새 자원을 만듦",
+        "when-202": "처리를 아직 마치지 않음",
+        "when-204": "돌려줄 본문이 없음"
+      },
+      "groups": {
+        "success": "2xx 성공"
+      },
+      "notes": {
+        "by-body": "본문이 있는가로 갈림",
+        "by-done": "처리가 끝났는가로 갈림"
+      },
+      "scenarios": [
+        {
+          "id": "body",
+          "label": "본문이 있나",
+          "caption": "200과 204는 둘 다 요청을 처리했다는 성공이다. 처리 결과나 요청한 자원의 내용을 본문에 담아 돌려주면 200이고, 처리를 마쳤어도 돌려줄 본문이 없으면 204다. 204 응답은 본문 없이 빈 줄에서 끝난다.",
+          "sources": [
+            "http-messages.success-2xx"
+          ]
+        },
+        {
+          "id": "done",
+          "label": "끝났나",
+          "caption": "201과 202는 둘 다 요청을 받아들였다는 성공이다. 처리를 마쳐 새 자원을 만들었으면 201이고 그 자리를 Location 헤더로 알린다. 받아들이기만 하고 처리가 아직 남았으면 202다.",
+          "sources": [
+            "http-messages.success-2xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.success-2xx"
+      ]
+    },
+    "redirect-codes": {
+      "label": "브라우저가 301 응답의 Location을 따라 옮겨 간 문서를 새 주소로 다시 요청하는 차례와, 저장해 둔 사본을 확인한 요청에 304가 와서 그 사본을 쓰는 차례를 보이는 도식",
+      "svgLabel": "브라우저 기둥 안에 GET /old-guide, GET /docs/guide, GET /docs/guide, 저장해 둔 사본을 씀 상자를, 서버 www.example.com 기둥 안에 301, 200, 304 상자를 위에서 아래로 엇갈려 놓은 그림",
+      "question": "3xx를 받은 브라우저는 무엇을 할까?",
+      "idleCaption": "브라우저가 서버 www.example.com과 주고받는 차례를 위에서 아래로 놓은 그림이다. 버튼을 고르면 301을 받아 새 주소로 다시 요청하는 차례와, 304를 받아 저장해 둔 사본을 쓰는 차례를 나눠 볼 수 있다.",
+      "legend": "요청은 브라우저 기둥 안에, 응답은 서버 기둥 안에 있고, 화살표는 메시지를 받는 쪽을 가리킨다. 위에서 아래로 주고받는 차례다. 응답 상자 아래의 곁말은 그 응답에 담긴 것이다.",
+      "nodes": {
+        "req-old": "GET /old-guide",
+        "res-301": "301",
+        "req-new": "GET /docs/guide",
+        "res-200": "200",
+        "req-check": "GET /docs/guide",
+        "res-304": "304",
+        "use-copy": "저장해 둔 사본을 씀"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "location": "Location: /docs/guide",
+        "no-body": "본문 없음",
+        "check": "사본이 그대로인지 확인",
+        "retry": "새 주소로 다시 요청"
+      },
+      "scenarios": [
+        {
+          "id": "moved",
+          "label": "301",
+          "caption": "브라우저가 GET /old-guide로 요청하면 서버는 301과 Location: /docs/guide를 돌려준다. 브라우저는 Location의 새 주소로 곧바로 GET /docs/guide를 다시 요청하고, 서버가 200과 문서를 돌려준다.",
+          "sources": [
+            "http-messages.redirection-3xx"
+          ]
+        },
+        {
+          "id": "not-modified",
+          "label": "304",
+          "caption": "저장해 둔 사본이 아직 그대로인지 확인하는 요청에, 문서가 바뀌지 않았으면 서버는 본문 없이 304로 응답한다. 304는 다른 주소로 보내지 않으므로, 브라우저는 다시 요청하지 않고 저장해 둔 사본을 그대로 쓴다.",
+          "sources": [
+            "http-messages.redirection-3xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.redirection-3xx"
+      ]
+    },
+    "client-error-codes": {
+      "label": "같은 경로 /admin에 보낸 요청이라도 인증 정보가 없으면 401, 인증 정보가 있어도 관리자가 아니면 403으로 답하고, 없는 경로 /adimn에는 404로 답하는 차례를 보이는 도식",
+      "svgLabel": "브라우저 기둥 안에 GET /admin, GET /admin, GET /adimn 상자를, 서버 www.example.com 기둥 안에 인증 정보 없음과 401, 관리자가 아님과 403, 없는 경로와 404 상자를 위에서 아래로 놓은 그림",
+      "question": "같은 주소인데 왜 받는 오류가 다를까?",
+      "idleCaption": "브라우저가 서버 www.example.com에 보낸 요청 셋과 그 응답을 위에서 아래로 놓은 그림이다. 버튼을 고르면 같은 /admin 요청에 401이 오는 때와 403이 오는 때, 없는 경로 요청에 404가 오는 때를 나눠 볼 수 있다.",
+      "legend": "요청은 브라우저 기둥 안에, 서버가 요청에서 알아낸 것과 응답은 서버 기둥 안에 있고, 화살표는 차례대로 다음 일을 가리킨다. 요청 상자 아래의 곁말은 그 요청을 어떻게 보냈는지, 응답 화살표 옆의 곁말은 그 상태 코드가 알리는 것이다.",
+      "nodes": {
+        "req-guest": "GET /admin",
+        "no-credentials": "인증 정보 없음",
+        "res-401": "401",
+        "req-user": "GET /admin",
+        "not-admin": "관리자가 아님",
+        "res-403": "403",
+        "req-typo": "GET /adimn",
+        "no-path": "없는 경로",
+        "res-404": "404"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "guest-sent": "인증 정보 없이 보냄",
+        "guest-meaning": "누구인지 확인되지 않음",
+        "user-sent": "인증 정보를 실어 보냄",
+        "user-meaning": "들어주기를 거부",
+        "typo-sent": "주소를 잘못 입력함",
+        "typo-meaning": "찾지 못함"
+      },
+      "scenarios": [
+        {
+          "id": "unauthenticated",
+          "label": "로그인 안 함",
+          "caption": "로그인하지 않은 사람의 브라우저가 인증 정보 없이 GET /admin을 보내면, 서버는 누가 보냈는지 확인할 수 없으므로 401로 답하고, WWW-Authenticate 헤더로 어떤 방식으로 인증하면 되는지 알린다.",
+          "sources": [
+            "http-messages.client-error-4xx"
+          ]
+        },
+        {
+          "id": "forbidden",
+          "label": "권한 없음",
+          "caption": "로그인한 일반 사용자의 브라우저는 인증 정보를 실어 같은 GET /admin을 보낸다. 서버는 누가 보냈는지는 확인했지만 관리자가 아니므로 들어주기를 거부하고 403으로 답한다. 같은 인증 정보로 다시 보내도 결과는 같을 것으로 봐야 한다.",
+          "sources": [
+            "http-messages.client-error-4xx"
+          ]
+        },
+        {
+          "id": "not-found",
+          "label": "없는 자원",
+          "caption": "주소를 잘못 입력해 서버에 없는 경로 /adimn을 요청하면, 서버는 그 경로의 자원을 찾지 못하므로 404로 답한다.",
+          "sources": [
+            "http-messages.client-error-4xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.client-error-4xx"
+      ]
+    },
+    "server-error-codes": {
+      "label": "서버가 예상하지 못한 오류를 만나면 500으로 답하고, 점검 중이면 503과 Retry-After: 120으로 답했다가 120초 뒤 다시 보낸 같은 요청은 처리해 200으로 답하는 차례를 보이는 도식",
+      "svgLabel": "브라우저 기둥 안에 POST /orders, GET /docs/guide, GET /docs/guide 상자를, 서버 www.example.com 기둥 안에 예상하지 못한 오류와 500, 점검 중과 503과 Retry-After: 120, 점검 끝남과 200 상자를 위에서 아래로 놓은 그림",
+      "question": "서버 오류 가운데 기다리면 되는 것은 무엇일까?",
+      "idleCaption": "브라우저가 서버 www.example.com에 보낸 요청과 그 응답을 위에서 아래로 놓은 그림이다. 버튼을 고르면 서버가 예상하지 못한 오류를 만나 500으로 답하는 때와, 점검 중이라 503으로 답했다가 기다린 뒤 다시 보낸 요청은 처리하는 때를 나눠 볼 수 있다.",
+      "legend": "요청은 브라우저 기둥 안에, 요청을 받았을 때 서버의 상태와 응답은 서버 기둥 안에 있고, 화살표는 차례대로 다음 일을 가리킨다. 503 바로 아래의 Retry-After: 120은 그 503 응답에 함께 든 헤더 줄이다. 응답 화살표 옆의 곁말은 그 응답이 알리는 것이다.",
+      "nodes": {
+        "req-order": "POST /orders",
+        "unexpected": "예상하지 못한 오류",
+        "res-500": "500",
+        "req-guide": "GET /docs/guide",
+        "maintenance": "점검 중",
+        "res-503": "503",
+        "retry-after": "Retry-After: 120",
+        "req-again": "GET /docs/guide",
+        "maintenance-done": "점검 끝남",
+        "res-200": "200"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "internal-meaning": "서버 안의 오류",
+        "unavailable-meaning": "지금은 처리할 수 없음",
+        "retry-wait": "120초 뒤 다시 요청",
+        "retry-meaning": "요청을 처리함"
+      },
+      "scenarios": [
+        {
+          "id": "internal",
+          "label": "500",
+          "caption": "브라우저가 POST /orders로 주문을 보냈는데, 서버에서 주문을 처리하던 WAS가 예상하지 못한 오류를 만나 끝까지 처리하지 못하면, 서버는 500으로 답한다. 500은 예상하지 못한 일이 생겼다는 것만 알리고, 그 상태가 곧 풀릴 것으로 본다는 뜻은 담지 않는다.",
+          "sources": [
+            "http-messages.server-error-5xx"
+          ]
+        },
+        {
+          "id": "unavailable",
+          "label": "503",
+          "caption": "점검 중인 서버는 GET /docs/guide 요청을 지금은 처리할 수 없어 503으로 답하고, Retry-After: 120으로 120초를 기다린 뒤 다시 요청하라고 알린다. 120초가 지난 뒤 다시 보낸 같은 요청은 점검이 끝나 있으면 처리되어 200이 온다.",
+          "sources": [
+            "http-messages.server-error-5xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.server-error-5xx"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}
