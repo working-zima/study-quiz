@@ -50,7 +50,7 @@ const question = '문서가 다른 곳으로 옮겨지면 어떤 이름이 남�
 const figureName = '같은 문서를 URL과 URN으로 가리킬 때, 문서를 다른 서버로 옮기기 전과 뒤에 두 식별자가 어디에 닿는지 견주는 도식'
 const svgName = '위에 https://www.example.com/docs/guide와 urn:ietf:rfc:3986을 두고, 아래에 서버 www.example.com 박스와 다른 서버 박스를 나란히 놓아 각각에 RFC 3986 문서를 둔 그림'
 const idleCaption = '같은 문서를 URL과 URN 두 가지로 가리킨다. 버튼을 고르면 문서를 다른 서버로 옮기기 전과 옮긴 뒤에, 두 식별자가 각각 그 문서에 닿는지 볼 수 있다.'
-const legend = '위의 두 상자는 같은 문서를 가리키는 URL과 URN이고, 아래 두 박스는 문서가 놓이는 서버다. 화살표는 식별자가 가리키는 곳으로 간다. 곁말 닿지 못함은 그 URL로는 문서에 닿지 못한다는 뜻이다.'
+const legend = '위의 두 상자는 같은 문서를 가리키는 URL과 URN이고, 아래 두 박스는 문서가 놓이는 서버다. 화살표는 식별자가 가리키는 곳으로 간다. 곁말 「닿지 못함」은 그 URL로는 문서에 닿지 못한다는 뜻이다.'
 const expectedScenarios = [
   {
     id: 'before', label: '옮기기 전',

@@ -8,7 +8,7 @@ const text = visualsByTopicId['http-basics'].diagrams['http3-quic']
 // 위 박스는 HTTP/2의 연결 하나, 아래 박스는 HTTP/3의 연결 하나다. 박스마다 왼쪽에 그 연결의 층을 위 층부터 틈 없이 쌓고
 // (HTTP/2·TCP, HTTP/3·QUIC·UDP), 오른쪽 위에 그림 a·그림 b의 스트림을, 그 아래에 그 그림의 데이터가 어떻게 되는지를 둔다.
 // 그림 a의 데이터를 담은 패킷은 오는 길에 사라지므로 그림 a 스트림의 화살표는 아래 노드에 닿지 않고 끊긴다.
-// HTTP/2는 두 스트림이 TCP 재전송 기다림 하나로 모이고, HTTP/3은 그림 a만 재전송을 기다리고 그림 b는 먼저 끝난다. 노드는 모두 회색이다.
+// HTTP/2는 두 스트림이 TCP 재전송 기다림 하나로 모이고, HTTP/3는 그림 a만 재전송을 기다리고 그림 b는 먼저 끝난다. 노드는 모두 회색이다.
 const nodes = [
   { id: 'h2-l-http', x: 12, y: 28, width: 52 },
   { id: 'h2-l-tcp', x: 12, y: 60, width: 52 },

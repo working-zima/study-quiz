@@ -32,7 +32,7 @@ const noteLabels: Record<string, string> = {
   'v10-note': '요청마다 연결',
   'v11-note': '한 연결에서 차례대로',
   'v2-note': '한 연결에서 섞어서 동시에',
-  'same-note': 'HTTP/1.1·HTTP/2·HTTP/3이 함께 따른다',
+  'same-note': 'HTTP/1.1·HTTP/2·HTTP/3가 함께 따른다',
 }
 const noteScenarios: Record<string, string[]> = { 'v10-note': ['v10'], 'v11-note': ['v11'], 'v2-note': ['v2'], 'same-note': ['v11', 'v2'] }
 // 판마다의 곁말은 그 판의 묶음 안에, 「함께 따른다」는 어느 묶음에도 들지 않고 맨 아래 뜻 노드 밑에 놓인다.
@@ -84,7 +84,7 @@ const question = '버전이 바뀌면 무엇이 달라졌을까?'
 const figureName = '브라우저가 서버 www.example.com에서 문서 하나와 그림 둘을 받을 때 HTTP/1.0, HTTP/1.1, HTTP/2가 연결을 몇 개 맺고 어떤 차례로 받는지 견주고, 지금 쓰이는 판들이 같은 뜻을 따른다는 것을 보이는 도식'
 const svgName = 'HTTP/1.0 박스에는 연결 1·2·3에서 문서, 그림 a, 그림 b로 가는 줄 셋을, HTTP/1.1 박스에는 연결 하나에서 문서, 그림 a, 그림 b로 차례대로 이어지는 줄을, HTTP/2 박스에는 연결 하나에서 문서 뒤에 그림 a와 그림 b가 나란히 이어지는 줄을 두고, 맨 아래에 메서드·상태 코드·헤더의 뜻 노드를 놓은 그림'
 const idleCaption = '브라우저가 서버 www.example.com에서 문서 /docs/guide와 그림 a, 그림 b를 받는 차례를 HTTP/1.0, HTTP/1.1, HTTP/2로 나눠 놓았다. 버튼을 고르면 판마다 연결을 몇 개 맺고 어떤 차례로 받는지 볼 수 있다.'
-const legend = '연결 노드에서 나온 화살표는 그 연결로 받는 차례다. HTTP/2 박스에서 같은 높이에 나란한 그림 a와 그림 b는 함께 받는 것이다. 맨 아래 노드는 지금 쓰이는 HTTP/1.1, HTTP/2, HTTP/3이 함께 따르는 뜻이다.'
+const legend = '연결 노드에서 나온 화살표는 그 연결로 받는 차례다. HTTP/2 박스에서 같은 높이에 나란한 그림 a와 그림 b는 함께 받는 것이다. 맨 아래 노드는 지금 쓰이는 HTTP/1.1, HTTP/2, HTTP/3가 함께 따르는 뜻이다.'
 const expectedScenarios = [
   {
     id: 'v10', label: 'HTTP/1.0',
@@ -96,7 +96,7 @@ const expectedScenarios = [
     id: 'v11', label: 'HTTP/1.1',
     nodes: [...members.v11, 'meaning'],
     paths: ['v11-open', 'v11-doc-a', 'v11-a-b'],
-    caption: 'HTTP/1.1에서는 연결 하나를 맺고 그 연결로 문서, 그림 a, 그림 b를 차례로 요청해 받는다. 한 연결에서 응답은 요청한 차례대로 온다. 메서드·상태 코드·헤더의 뜻은 HTTP/2·HTTP/3과 같다.',
+    caption: 'HTTP/1.1에서는 연결 하나를 맺고 그 연결로 문서, 그림 a, 그림 b를 차례로 요청해 받는다. 한 연결에서 응답은 요청한 차례대로 온다. 메서드·상태 코드·헤더의 뜻은 HTTP/2·HTTP/3와 같다.',
   },
   {
     id: 'v2', label: 'HTTP/2',
@@ -385,7 +385,7 @@ function layoutTests(wide: boolean) {
       '셋째, 그림 b를 받으려고 연결 3을 맺는다',
       '한 연결에서 응답은 요청한 차례대로 온다',
       '둘째, 같은 연결로 그림 a와 그림 b의 요청을 앞의 응답을 기다리지 않고 함께 보낸다',
-      '지금 쓰이는 HTTP/1.1, HTTP/2, HTTP/3은 메서드·상태 코드·헤더가 무엇을 뜻하는지를 정한 같은 표준 하나를 함께 따른다',
+      '지금 쓰이는 HTTP/1.1, HTTP/2, HTTP/3는 메서드·상태 코드·헤더가 무엇을 뜻하는지를 정한 같은 표준 하나를 함께 따른다',
     ]) expect(body, phrase).toContain(phrase)
   })
 }

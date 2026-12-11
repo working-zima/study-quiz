@@ -85,7 +85,7 @@ const expectedScenarios = [
     id: 'over-quic', label: 'HTTP/3',
     nodes: members['over-quic'],
     paths: ['h3-a-lost', 'h3-b-done'],
-    caption: 'HTTP/3은 UDP 위의 QUIC에서 스트림 여럿을 주고받는다. 그림 a의 데이터를 담은 패킷이 사라지면, QUIC은 그 데이터를 그림 a의 스트림으로 다시 보내고 그림 b의 데이터는 기다리지 않고 브라우저에 넘긴다. 그래서 그림 b는 그림 a보다 먼저 받기를 끝낼 수 있다.',
+    caption: 'HTTP/3는 UDP 위의 QUIC에서 스트림 여럿을 주고받는다. 그림 a의 데이터를 담은 패킷이 사라지면, QUIC은 그 데이터를 그림 a의 스트림으로 다시 보내고 그림 b의 데이터는 기다리지 않고 브라우저에 넘긴다. 그래서 그림 b는 그림 a보다 먼저 받기를 끝낼 수 있다.',
   },
 ]
 
@@ -391,7 +391,7 @@ function layoutTests(wide: boolean) {
 
     const body = topics.find(({ id }) => id === topicId)!.concepts.find(({ id }) => id === anchorConceptId)!.paragraphs.join('\n')
     for (const phrase of [
-      'HTTP/3은 TCP를 쓰지 않고, QUIC이라는 전송 프로토콜이 맺은 연결 위에서 주고받는다',
+      'HTTP/3는 TCP를 쓰지 않고, QUIC이라는 전송 프로토콜이 맺은 연결 위에서 주고받는다',
       'QUIC은 UDP 위에서 동작한다',
       '받는 쪽의 TCP는 데이터를 보낸 차례대로만 넘기므로, 그림 b의 데이터도 브라우저에 넘기지 않고 붙잡아 둔다',
       '그동안 그림 a의 스트림만 재전송을 기다린다',
