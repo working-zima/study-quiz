@@ -321,6 +321,7 @@ import { PublicPrivateCloudDiagram } from './PublicPrivateCloudDiagram'
 import { PurviewDataMapDiagram } from './PurviewDataMapDiagram'
 import { PutPatchDiagram } from './PutPatchDiagram'
 import { PxeBootDiagram } from './PxeBootDiagram'
+import { QualityValuesDiagram } from './QualityValuesDiagram'
 import { QueryModesDiagram } from './QueryModesDiagram'
 import { RaidArrayDiagram } from './RaidArrayDiagram'
 import { RaidMirroringDiagram } from './RaidMirroringDiagram'
@@ -826,6 +827,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-headers.content-encoding': ContentEncodingDiagram,
   'http-headers.content-negotiation': ContentNegotiationDiagram,
   'http-headers.accept-headers': AcceptHeadersDiagram,
+  'http-headers.quality-values': QualityValuesDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

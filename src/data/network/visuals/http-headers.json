@@ -420,6 +420,56 @@
       "sources": [
         "http-headers.accept-headers"
       ]
+    },
+    "quality-values": {
+      "label": "브라우저가 Accept-Language 줄에 적은 후보 셋을 품질 값이 큰 차례로 늘어놓고, 가진 문서가 다른 두 서버가 그 순위에 따라 무엇을 고르는지 보이는 도식",
+      "svgLabel": "맨 위 상자에 브라우저가 보낸 헤더 줄 Accept-Language:와 후보 ko-KR, ko;q=0.9, en;q=0.8을, 가운데 상자에 품질 값이 큰 차례로 ko-KR(1), ko(0.9), en(0.8)을 위에서 아래로, 아래쪽 두 상자에 한국어 문서와 영어 문서를 가진 서버와 영어 문서만 가진 서버를 놓은 그림",
+      "question": "여러 언어를 적으면 무엇이 먼저일까?",
+      "idleCaption": "브라우저가 Accept-Language: ko-KR, ko;q=0.9, en;q=0.8을 실어 보냈다. 맨 위에는 이 줄을 쉼표로 나눈 후보마다 칸을 나눴고, 가운데에는 후보를 품질 값이 큰 차례로 위에서 아래로 놓았다. 버튼을 고르면 가진 문서가 다른 두 서버가 무엇을 고르는지 볼 수 있다.",
+      "legend": "가운데 칸의 괄호 속 수는 그 후보의 품질 값이고, 품질 값을 적지 않은 ko-KR은 1이다. 화살표는 순위를 따르는 서버가 그 후보에 맞춰 고른 문서를 가리킨다.",
+      "nodes": {
+        "header-name": "Accept-Language:",
+        "cand-ko-kr": "ko-KR",
+        "cand-ko": "ko;q=0.9",
+        "cand-en": "en;q=0.8",
+        "rank-ko-kr": "ko-KR(1)",
+        "rank-ko": "ko(0.9)",
+        "rank-en": "en(0.8)",
+        "a-doc-ko": "한국어 문서",
+        "a-doc-en": "영어 문서",
+        "b-doc-en": "영어 문서"
+      },
+      "groups": {
+        "request": "브라우저가 보낸 헤더 줄",
+        "ranks": "품질 값이 큰 차례",
+        "server-a": "두 문서를 가진 서버",
+        "server-b": "영어 문서만 가진 서버"
+      },
+      "notes": {
+        "ko-kr-missing": "문서 없음",
+        "ko-missing": "문서 없음"
+      },
+      "scenarios": [
+        {
+          "id": "has-all",
+          "label": "다 가진 서버",
+          "caption": "ko-KR은 품질 값을 적지 않아 1이므로 0.9인 ko와 0.8인 en보다 앞선다. 한국어 문서와 영어 문서를 다 가진 서버가 이 순위를 따르면, 순위가 가장 높은 ko-KR에 맞는 한국어 문서를 골라 보낸다.",
+          "sources": [
+            "http-headers.quality-values"
+          ]
+        },
+        {
+          "id": "only-en",
+          "label": "영어만 가진 서버",
+          "caption": "영어 문서만 가진 서버에는 ko-KR과 ko에 맞는 문서가 없다. 이 서버가 순위를 따르면, 가진 것 가운데 순위가 가장 높은 en(0.8)에 맞는 영어 문서를 골라 보낸다. 0.8은 0이 아니므로 영어는 브라우저가 받겠다고 한 언어다.",
+          "sources": [
+            "http-headers.quality-values"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.quality-values"
+      ]
     }
   },
   "tables": {},
