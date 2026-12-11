@@ -231,6 +231,10 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 **기출이 묻지 않는 것은 사실로 가져오지 않았다** — URI의 ABNF 전체, 퍼센트 인코딩, 상대 참조의 해석과 점 세그먼트, IRI, URN 네임스페이스 등록 절차와 URN의 r·q 컴포넌트, 텍스트·미디어 프래그먼트, 웹 서버 설정 지시자(`ProxyPass` 등), 로드 밸런서·오토 스케일링.
 이 주제의 기출은 없다(0/11회) — 그래서 `exam-notes.md`에 문단을 두지 않았다. HTTP의 특성·메시지는 step 6·11의 몫이라 정리하지 않았고, 읽다가 본 요청 대상의 꼴(RFC 9112 §3.2.1)만 `http-messages.http-message`가 쓰도록 그 항목에 적어 두었다.
 「(phase 85 step 4)」가 붙은 줄은 phase 85 step 4에서 `uri-web-server.was`를 쓰며 아래 RFC 6265 항목에 더했다(2026-12-11) — WAS가 요청한 사람을 알아보는 데 쓰는 정보의 예로 쿠키를 한 줄 쓰려고 그 절을 다시 읽었다.
+「(phase 85 step 6)」이 붙은 줄과 항목은 phase 85 step 6에서 `http-basics` 주제의 개념 여섯(HTTP, 스테이트리스, 지속 연결, HTTP의 버전, HTTP/2, HTTP/3)이 쓸 사실을 확인하며 더했다(확인한 날 2026-12-11).
+이 주제는 강의 주제라 강의(Ch5-4)·표준·면접을 쓴다. RFC는 rfc-editor.org의 텍스트판과 json(상태)을, MDN은 문서마다 `index.json`(본문과 고친 날)을 IPv4로 받아 절을 직접 읽었다. 한국어 이름을 고르려고 MDN 한국어판(`/ko/` 아래의 같은 문서)도 받아 낱말만 확인했다 — 한국어판은 영문판보다 고친 날이 이르거나 늦어 내용이 다를 수 있으므로 사실은 영문판으로만 확인했다.
+**HTTP/1.0의 문서 RFC 1945(Informational)와 HTTP/2의 앞 판 RFC 7540(RFC 9113이 폐기)은 역사로만 읽었다.** 「HTTP/2는 SPDY를 바탕으로 했다」는 RFC 9113 본문에는 없고 MDN 「Evolution of HTTP」가 말한다 — RFC 7540의 감사의 글은 SPDY 기여자를 이름으로만 든다. 허용한 출처가 말하므로 `exam-notes.md`에 항목을 만들지 않았다.
+**기출이 묻지 않는 것은 사실로 가져오지 않았다** — HTTP/2의 프레임 형식·SETTINGS 같은 프레임 종류·HPACK의 세부·서버 푸시·스트림 우선순위·흐름 제어, QUIC의 패킷 형식·0-RTT·연결 이동, ALPN(`h3`)을 쓴 버전 협상의 세부, QPACK, HTTP/1.1의 파이프라이닝과 청크 전송의 세부, 콘텐츠 협상. 메시지의 꼴·메서드·상태 코드는 step 11, 헤더·캐시·쿠키의 세부는 phase 86의 몫이라 정리하지 않았다.
 
 ---
 
@@ -1264,6 +1268,18 @@ https://www.rfc-editor.org/rfc/rfc9112
   가장 흔한 꼴은 origin-form이다 — 원 서버에 바로 보내는 요청(CONNECT와 서버 전체에 묻는 OPTIONS를 빼고)에는 대상 URI의 **절대 경로와 쿼리만** 요청 대상으로 보내고, 경로가 비어 있으면 `/`를 보낸다. 예로 `http://www.example.org/where?q=now`를 가져오려는 클라이언트는 `www.example.org`의 80번 포트로 TCP 연결을 열고(또는 있던 연결을 다시 쓰고) `GET /where?q=now HTTP/1.1`과 `Host: www.example.org`로 시작하는 요청을 보낸다.
   HTTP/1.1 요청에는 Host 헤더를 꼭 보내야 하고(MUST), 대상 URI에 authority가 있으면 Host 값은 그 authority에서 **사용자 정보와 `@`를 뺀 것**과 같아야 한다 — §3.2. 프래그먼트는 이 꼴 어디에도 들어가지 않는다(아래 RFC 9110 항목의 §7.1 줄)
   쓰일 곳: (phase 85에서 쓰일 곳) `http-messages.http-message`(요청 대상은 보통 URL의 경로와 쿼리, 프래그먼트는 들어가지 않는다 — step 11이 다시 확인한다), `uri-web-server.url-fragment`(프래그먼트가 요청에 실리지 않는다), `uri-web-server.url-authority`(Host에도 사용자 정보는 빼고 적는다 — L57)
+- (phase 85 step 6, 2026-12-11 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, RFC 7230을 폐기, RFC 9931이 고침) **버전 이름이 적히는 자리**(§2.3): HTTP/1.x 메시지는 시작줄의 버전 칸에 `HTTP/1.1`처럼 「HTTP」, 「/」, 숫자 「.」 숫자를 적어 버전을 알린다. 이 칸은 대소문자를 가린다.
+  HTTP/1.1로 보낸 메시지는 새 기능을 모르는 HTTP/1.0 쪽이 새 기능을 무시하면 HTTP/1.0 메시지로 읽히도록 짠다(HTTP/2·HTTP/3 메시지에는 이 칸이 없다 — 아래 RFC 9113·9114 항목의 「(phase 85 step 6)」 줄)
+- (phase 85 step 6) **Host는 HTTP/1.1 요청에 꼭 있어야 한다**(§3.2): 클라이언트는 모든 HTTP/1.1 요청에 Host 헤더를 보내야 하고(MUST), 서버는 Host가 없는 HTTP/1.1 요청에 400으로 답해야 한다(MUST). Host 값의 뜻(요청이 향하는 서버의 이름과 포트)은 아래 RFC 9110 항목의 「(phase 81 step 5)」 줄(§7.2)
+- (phase 85 step 6) **응답은 요청한 차례대로 온다**(§9.2): HTTP/1.1 메시지에는 요청과 응답을 짝지을 번호가 없다. 그래서 한 연결에서는 응답이 요청을 보낸 차례 그대로 오는 것에 기대고, 클라이언트는 아직 최종 응답을 받지 못한 요청 가운데 가장 앞의 것에 받은 응답을 짝짓는다
+- (phase 85 step 6) **파이프라이닝은 응답 차례를 바꾸지 못한다**(§9.3.2): 지속 연결을 쓰는 클라이언트는 응답을 기다리지 않고 요청 여럿을 잇달아 보낼 수 있지만(MAY), 서버는 받은 요청의 차례대로 응답을 보내야 한다(MUST). 브라우저는 보통 이 방식을 쓰지 않는다(아래 MDN 「Connection management in HTTP/1.x」의 「(phase 85 step 6)」 줄).
+  그래서 「HTTP/1.1의 한 연결에서는 앞 응답이 끝나야 뒤 응답이 온다」는 파이프라이닝과 상관없이 맞고, 「앞 응답을 받아야 다음 요청을 보낸다」는 파이프라이닝을 쓰지 않을 때(브라우저의 기본)의 말이다. 파이프라이닝이라는 이름과 그 세부는 강의·기출에 없어 본문에 쓰지 않는 것을 권한다
+- (phase 85 step 6) **HOL 블로킹**(§9.4): 서버에서 처리하는 데 오래 걸리거나 내용이 아주 큰 요청 하나가 같은 연결의 뒤 요청들을 막는 문제를 head-of-line blocking이라 부른다. 클라이언트는 이것을 피하려고 서버에 연결을 여럿 열곤 하지만, 연결마다 서버 자원을 쓰고 연결이 많으면 혼잡한 네트워크를 더 혼잡하게 할 수 있어 연결 수를 아끼라고 한다
+- (phase 85 step 6) **놀고 있는 연결을 닫는다**(§9.5): 서버는 보통 요청이 오지 않는 연결을 얼마 동안 유지할지 시간 제한을 두고, 그 시간이 지나면 연결을 닫는다. 클라이언트·서버·프록시 누구든 언제든 연결을 닫을 수 있다. 지속 연결이 그 시간의 길이를 정하지는 않는다(Apache의 시간 설정은 `linux-servers.apache-keepalive`의 몫이라 이 주제에 쓰지 않는다)
+- (phase 85 step 6) **한국어 이름**: persistent connection → 지속 연결(강의 p406, `linux-servers.apache-keepalive`가 쓴 이름), head-of-line blocking → HOL 블로킹(강의·기출에 이 이름이 없다. MDN 한국어판은 「HOL 문제」라 부른다 — 「블로킹」은 blocking을 소리대로 적은 것이고, 처음 쓸 때 영문을 함께 적는다.
+  guide가 후보로 든 「머리 막힘」은 어느 출처에도 없는 직역이라 학습자가 밖에서 만날 수 없어 고르지 않았다), pipelining → 파이프라이닝(쓴다면)
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http-versions`(§2.3 — `HTTP/1.1`은 HTTP/1.x 메시지의 시작줄에 적힌다, §3.2 — HTTP/1.1 요청에는 Host가 있어야 한다), `http-basics.http2`(§9.2 — HTTP/1.1의 한 연결에서는 응답이 요청 차례대로, §9.4 — HOL 블로킹),
+  `http-basics.persistent-connection`(§9.5 — 놀고 있는 연결은 시간이 지나면 닫힌다, §9.4 — 연결마다 서버 자원을 쓴다)
 
 쓰인 곳: 강의 수정 이력 L17, L19, 면접 수정 이력 I15
 (phase 77 step 3에서 쓰일 곳) `tcp-udp.transport-choice`(§9 — HTTP/1.1은 기본으로 TCP 위에서)
@@ -1277,6 +1293,15 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview
 - HTTP는 상태가 없다(같은 연결의 두 요청 사이에 연결 고리가 없다). 쿠키를 쓰면 상태가 있는 세션을 만들 수 있다 — 「HTTP is stateless, but not sessionless」
 - 연결은 전송 계층이 다루는 일이라 HTTP의 범위 밖이다. HTTP는 전송이 연결형이기를 요구하지 않고 신뢰할 수 있기만을 요구하며, 그래서 TCP 위에서 돈다 — 「HTTP and connections」
 - HTTP/1.0의 기본 동작은 요청·응답 한 쌍마다 TCP 연결을 따로 여는 것이었고, HTTP/1.1이 지속 연결을 들여왔다. HTTP/2는 한 연결에 메시지를 다중화한다 — 「HTTP and connections」
+- (phase 85 step 6, 2026-12-11 `index.json`을 IPv4로 받아 읽음 — 문서 제목 「Overview of HTTP」, 고친 날 2026-10-08) **요청은 클라이언트가 시작한다**: HTTP는 클라이언트-서버 프로토콜이고 요청은 자원을 받아 갈 쪽(보통 웹 브라우저)이 시작한다. 클라이언트가 보내는 메시지를 요청, 서버가 답으로 보내는 메시지를 응답이라 부른다 — 도입 문단.
+  요청을 시작하는 쪽은 언제나 브라우저이고 서버가 아니다 — 서버가 먼저 보내는 것처럼 보이게 하는 장치가 나중에 더해졌을 뿐이다 — 「Client: the user-agent」(그 장치와 HTTP/2의 서버 푸시는 쓰지 않는다)
+- (phase 85 step 6) **응용 계층에서 TCP 위로**: HTTP는 응용 계층 프로토콜이고 TCP나 TLS로 암호화한 TCP 연결 위로 보낸다. 믿을 수 있는 전송이면 이론상 어느 것이든 쓸 수 있다 — 도입 문단, 「Components of HTTP-based systems」(라우터·모뎀 같은 것은 아래 계층에 감춰지고 HTTP는 맨 위 응용 계층에 있다)
+- (phase 85 step 6) **어떤 데이터든 나른다**: HTTP는 확장할 수 있는 프로토콜이라 하이퍼텍스트 문서만이 아니라 그림·동영상을 가져오고, HTML 폼의 결과처럼 서버로 내용을 올리는 데도 쓴다 — 도입 문단(강의 p398의 「미디어 독립적」과 맞다 — 아래 RFC 9110 항목의 「(phase 85 step 6)」 줄)
+- (phase 85 step 6) **중개자**: 브라우저와 서버 사이에서 응용 계층에서 일하며 HTTP 메시지를 넘기는 것들을 통틀어 프록시라 부르고, 게이트웨이나 캐시 같은 일을 한다 — 「Components of HTTP-based systems」, 「Proxies」
+- (phase 85 step 6) **서버 하나로 보이지만 여럿일 수 있다**: 서버는 겉으로는 기계 한 대처럼 보이지만 실제로는 부하를 나눠 맡는 서버 여럿일 수 있다(부하 분산). HTTP/1.1과 Host 헤더 덕분에 한 기계의 서버 소프트웨어 여럿이 IP 주소 하나를 함께 쓸 수도 있다 — 「The Web server」
+- (phase 85 step 6) **연결을 맺어야 주고받는다**: 클라이언트와 서버가 요청·응답 한 쌍을 주고받기 전에 TCP 연결을 맺어야 하고, 그 일에 왕복이 여러 번 든다. 요청이 잇달아 나갈 때는 연결 하나를 함께 쓰는 쪽이 요청마다 새로 여는 쪽보다 효율적이다 — 「HTTP and connections」
+- (phase 85 step 6) **한국어 이름**: client → 클라이언트, server → 서버, request → 요청, response → 응답(강의 p396 「요청 메세지」·「응답 메세지」 — 「메시지」로 적는다), user agent → 사용자 에이전트(앞 phase와 같다), proxy → 프록시, stateless → 스테이트리스(강의 p402 — MDN 한국어판 「HTTP 개요」는 「상태가 없는」으로 옮긴다. 본문은 강의의 이름을 먼저 쓰고 「상태가 없다」로 푼다)
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http`(요청은 클라이언트가 시작하고 서버는 그 요청에 응답한다, 응용 계층에서 TCP 위로, 어떤 데이터든 나른다, 프록시·게이트웨이 한 줄), `http-basics.stateless`(「HTTP is stateless, but not sessionless」 — 기존 줄, 서버 여럿이 부하를 나눈다)
 
 쓰인 곳: 강의 수정 이력 L17
 
@@ -1285,6 +1310,15 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_i
 
 - HTTP/1.0의 기본은 짧은 연결이다 — 요청마다 TCP 핸드셰이크를 새로 한다 — 「Short-lived connections」
 - HTTP/1.1에서는 지속 연결이 기본이고, 짧은 연결은 `Connection: close`를 보낼 때만 쓴다 — 「Short-lived connections」, 「Persistent connections」
+- (phase 85 step 6, 2026-12-11 `index.json`을 IPv4로 받아 읽음 — 문서 제목 「Connection management in HTTP/1.x」, 고친 날 2026-09-11) **요청마다 연결을 맺으면 늦다**: TCP 연결을 하나 열 때마다 클라이언트와 서버가 메시지를 여러 번 주고받아야 해서 자원과 시간이 든다. 요즘 웹 페이지는 요청이 열 개가 넘곤 해서 이 방식은 비효율적이다 — 도입 문단.
+  TCP 연결은 오래 쓰일수록 부하에 맞춰 더 효율적으로 데이터를 보내는데(데워진 연결), 요청마다 새로 맺은 차가운 연결로 보내면 이 효율을 쓰지 못한다 — 「Short-lived connections」, 「Persistent connections」(아래 「(phase 85 step 6) MDN — Evolution of HTTP …」의 「TCP 느린 시작」 줄과 이으면, 새 연결이 느린 까닭이 느린 시작이다)
+- (phase 85 step 6) **지속 연결**: 지속 연결은 얼마 동안 열어 두고 여러 요청에 다시 쓰는 연결이라 TCP 핸드셰이크를 새로 하지 않아도 된다. 「keep-alive 연결」이라고도 부른다. 지속 연결은 HTTP/1.1보다 먼저 생각된 것이고 HTTP/1.1이 기본으로 삼았다 — 「Persistent connections」
+- (phase 85 step 6) **놀고 있는 연결은 닫힌다**: 지속 연결도 영원히 열려 있지 않고, 요청 없이 놀고 있는 연결은 얼마 뒤 닫힌다. 놀고 있는 연결도 서버 자원을 쓰기 때문에 부하가 큰 서버에서는 짐이 된다 — 「Persistent connections」(RFC 9112 §9.5와 맞다 — 위 RFC 9112 항목의 「(phase 85 step 6)」 줄)
+- (phase 85 step 6) **기본은 차례대로, 브라우저는 연결을 여럿 연다**: HTTP/1.x에서 요청은 기본으로 하나씩 차례로 나가고, 지금 요청의 응답을 받아야 다음 요청이 나간다. 응답을 기다리지 않고 요청을 잇달아 보내는 파이프라이닝은 요즘 브라우저가 기본으로 켜지 않는다 — 「HTTP pipelining」.
+  그래서 브라우저는 도메인마다 연결을 여럿(흔히 6개까지) 열어 요청을 나란히 보낸다 — 「Domain sharding」. 곧 「지속 연결이면 연결은 하나」는 「연결 하나로 여러 요청을 차례로 주고받을 수 있다」로 써야 하고, 「브라우저는 늘 연결 하나만 쓴다」로 쓰지 않는다
+- (phase 85 step 6) **쓰지 않는 줄**: 이 문서의 「HTTP/1.0 연결은 Connection을 close가 아닌 값(보통 retry-after)으로 두면 지속된다」는 RFC 9112 §9.3(HTTP/1.0은 `keep-alive` 연결 옵션이 있고 받는 쪽이 받아들일 때만 연결을 잇는다)과 어긋나 쓰지 않는다 — I15의 처리를 따른다
+- (phase 85 step 6) **한국어 이름**: short-lived connection → 본문은 「요청마다 맺는 연결」로 풀어 쓴다(강의 p408 그림의 「Multiple Connections」 자리 — MDN 한국어판은 「단기 커넥션」, 기존 줄은 「짧은 연결」이라 적었지만 학습자가 뜻을 바로 알 이름을 고른다), persistent connection → 지속 연결(MDN 한국어판은 「영속적인 커넥션」·「지속적인 연결」을 섞어 쓴다 — 강의 p406의 이름을 쓴다), warm connection → 본문에 이름으로 쓰지 않는다
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.persistent-connection`(요청마다 연결을 맺으면 핸드셰이크와 느린 시작이 되풀이되어 늦다, 지속 연결의 뜻, 놀고 있는 연결은 닫힌다, 연결 하나로 여러 요청을 차례로), `http-basics.http2`(HTTP/1.x는 기본으로 한 연결에서 차례대로)
 
 쓰인 곳: 강의 수정 이력 L17
 
@@ -1292,6 +1326,21 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_i
 https://www.rfc-editor.org/rfc/rfc9113
 
 - 프로토콜 이름은 「HTTP version 2」, 줄여서 `HTTP/2`다. 필드 압축(HPACK)을 들이고 한 연결에서 여러 교환을 동시에 진행한다 — Abstract, §1, §4.3.1, §5
+- (phase 85 step 6, 2026-12-11 텍스트판과 json을 IPv4로 받아 읽음 — Proposed Standard, 2022-06, RFC 7540·8740을 폐기, 이 문서를 고치거나 폐기한 RFC 없음) **HTTP/1.x에서 무엇이 문제였나**(§1): HTTP/1.0은 TCP 연결 하나에 처리 중인 요청을 한 번에 하나만 둘 수 있었다. HTTP/1.1은 파이프라이닝을 더했지만 동시에 여럿을 처리하는 문제를 일부만 풀었고 응용 계층의 HOL 블로킹이 남았다.
+  그래서 HTTP/1.0·1.1 클라이언트는 동시에 요청하려고 서버에 연결을 여럿 연다. 또 헤더 필드가 되풀이되고 길어서 쓸데없는 트래픽을 만들고, 새 TCP 연결의 처음 혼잡 윈도우를 금세 채워 새 연결에서 요청 여럿을 보낼 때 지연이 커진다
+- (phase 85 step 6) **HTTP/2가 바꾼 것**(§1, §2): HTTP의 뜻을 아래 연결에 싣는 방식을 새로 정해, 한 연결에서 메시지들을 **엇갈려 섞어** 보내고 헤더 필드를 효율적으로 부호화(압축)한다. 이진(binary) 프레임으로 메시지를 짠다.
+  HTTP/1.x보다 TCP 연결을 적게 쓰므로 네트워크에도 덜 부담이 된다. 다만 **TCP의 HOL 블로킹은 이 프로토콜이 풀지 못한다** — §1
+- (phase 85 step 6) **TCP 위의 응용 계층 프로토콜**(§2): HTTP/2는 TCP 연결 위에서 도는 연결 지향 응용 계층 프로토콜이고, TCP 연결을 여는 쪽이 클라이언트다(기출 [기출 2025-08-24 #15]의 「HTTP/2는 TCP 연결을 쓴다」와 맞다)
+- (phase 85 step 6) **프레임과 스트림**(§2, §2.2, §5): HTTP/2에서 주고받는 가장 작은 단위는 프레임이다. 요청과 응답은 HEADERS·DATA 프레임으로 실린다. 요청·응답 한 쌍마다 **스트림**을 하나씩 두고, 스트림은 한 HTTP/2 연결 안에서 오가는 프레임의 양방향 흐름이다.
+  한 연결에 스트림 여럿이 동시에 열려 있을 수 있고 양쪽 모두 여러 스트림의 프레임을 엇갈려 보낼 수 있다. 스트림은 서로 거의 따로 움직여서 한 요청이나 응답이 막혀도 다른 스트림은 계속 나아간다 — 그래서 응답이 요청한 차례대로 올 필요가 없다(아래 「(phase 85 step 6) MDN — Evolution of HTTP …」 항목의 Messages 줄도 같은 말)
+- (phase 85 step 6) **헤더 압축**(§2, §4.3): 한 연결에서 쓰는 헤더 필드에는 겹치는 데이터가 많아서, 헤더를 담는 프레임을 압축한다. 압축의 세부는 HPACK(RFC 7541)이 정하고, 역사적인 까닭으로 그 문서는 이것을 헤더 압축이라 부른다 — §4.3(HPACK은 이름만 쓴다 — 아래 「(phase 85 step 6) RFC 7540 …」 항목)
+- (phase 85 step 6) **버전이 메시지에 없다**(§8.3.1, §8.3.2): HTTP/2 요청에는 프로토콜 버전을 따로 적지 않고 모든 요청·응답이 버전 「2.0」인 것으로 친다. 요청줄 대신 `:method`·`:path` 같은 가상 헤더 필드를 쓴다(가상 헤더의 세부는 쓰지 않는다)
+- (phase 85 step 6) **SPDY는 이 문서 본문에 없다**: 「SPDY」라는 말은 RFC 9113 어디에도 없다 — 전문 검색. 기여자 절은 이 문서가 바탕으로 삼은 글을 Mike Belshe와 Roberto Peon이 썼다고만 적는다. 「HTTP/2가 SPDY를 바탕으로 했다」의 근거는 아래 「(phase 85 step 6) MDN — Evolution of HTTP …」 항목(과 RFC 7540의 감사의 글)
+- (phase 85 step 6) 쓰지 않는 것: 프레임 형식과 SETTINGS·WINDOW_UPDATE·PUSH_PROMISE 같은 프레임 종류(§4·§6), 스트림 상태와 번호(§5.1), 흐름 제어(§5.2), 우선순위(§5.3 — 이 판에서 RFC 7540의 우선순위 신호는 폐기됐다), 서버 푸시(§8.4), 연결을 시작하는 법(§3)
+- (phase 85 step 6) **한국어 이름**: stream → 스트림, frame → 프레임(MDN 한국어판 「HTTP의 진화」·「HTTP 메시지」의 이름. 이더넷의 프레임과 이름이 같지만 다른 것이다 — 본문은 처음 쓸 때 「HTTP/2 메시지를 잘게 나눈 조각」으로 푼다), multiplexing → 다중화(MDN 한국어판 「다중화 프로토콜」.
+  `transmission-media.multiplexing`과 같은 이름이고 「한 통로에 여러 흐름을 함께 싣는다」는 뜻도 같다 — 여기서는 TCP 연결 하나에 스트림 여럿을 섞는다), header compression → 헤더 압축(강의 p411 「헤더 압축」 — 표준은 「필드 압축」이라고도 부른다), interleave → 「엇갈려 섞는다」로 풀어 쓴다
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http2`(§1·§2 — TCP 연결 하나, 스트림·프레임, 엇갈려 섞어 보내 요청 차례대로 응답할 필요가 없다, 헤더 압축, TCP의 HOL 블로킹은 남는다), `http-basics.http-versions`(§1 — HTTP/1.0은 연결 하나에 요청 하나씩, §8.3 — HTTP/2 메시지에는 버전 칸이 없다),
+  기출 대조(`exam-notes.md` 「phase 85 step 6」 문단 — [기출 2025-08-24 #15]의 보기 ②)
 
 쓰인 곳: 강의 수정 이력 L18
 
@@ -1303,6 +1352,19 @@ https://www.rfc-editor.org/rfc/rfc9114
 - (phase 77) 클라이언트는 `https` 주소의 자원에 닿을 때, 호스트 이름을 IP 주소로 바꾼 뒤 그 주소의 「주소에 적힌 포트」로 QUIC 연결을 맺고 그 위로 HTTP/3 요청을 보낼 수 있다(MAY).
   주소에는 포트가 적혀 있거나, 적혀 있지 않으면 그 스킴의 기본 포트(`https`는 443 — RFC 9110 §4.2.2)가 쓰인다. UDP가 막혀 QUIC 연결을 맺지 못하면 TCP 위의 HTTP로 돌아가는 것이 좋다(SHOULD) — §3.1.
   곧 HTTP/3로 가는 `https` 요청은 기본으로 **UDP 443**에 닿는다(IANA 레지스트리도 443을 TCP·UDP 둘 다 `https`로 둔다 — 아래 IANA 항목). `exam-notes.md` E28
+- (phase 85 step 6, 2026-12-11 텍스트판과 json을 IPv4로 받아 읽음 — Proposed Standard, 2022-06, 이 문서를 고치거나 폐기한 RFC 없음) **같은 뜻을 새 전송 위에**(§1): HTTP의 뜻(RFC 9110)은 주로 HTTP/1.1과 HTTP/2로 쓰여 왔고, HTTP/2는 주로 TCP 위의 TLS로 쓰였다. HTTP/3은 같은 뜻을 새 전송 프로토콜 QUIC 위에서 쓴다
+- (phase 85 step 6) **앞 버전들의 한계**(§1.1): HTTP/1.1은 메시지를 공백으로 나눈 글자로 적어 사람이 읽을 수 있다. 다중화 층이 없어 요청을 나란히 처리하려고 TCP 연결을 여럿 쓰곤 하는데, TCP는 연결끼리 혼잡 제어를 나누지 않아 혼잡 제어와 네트워크 효율에 나쁘다.
+  HTTP/2는 전송 계층을 바꾸지 않고 이진 프레임과 다중화 층을 더해 지연을 줄였지만, **HTTP/2의 다중화는 TCP의 손실 복구 장치에 보이지 않아서 패킷 하나를 잃거나 차례가 바뀌면 그 패킷과 상관없는 주고받기까지 모두 멈춘다**
+- (phase 85 step 6) **QUIC에 맡긴다**(§1.2, §2): QUIC은 HTTP/2의 프레임 층과 비슷한 스트림 다중화와 스트림마다의 흐름 제어를 갖추고, **믿을 수 있는 전달을 스트림 단위로** 하며 혼잡 제어는 연결 전체로 한다. TLS 1.3을 전송 계층에 품어 TCP 위의 TLS와 비슷한 기밀성·무결성을 준다.
+  HTTP/3은 기밀성·무결성·상대 인증과, 스트림마다 차례를 지켜 빠짐없이 전달하는 일을 QUIC에 맡긴다. 요청·응답 한 쌍이 QUIC 스트림 하나를 쓰고, 스트림은 서로 따로라서 한 스트림이 막히거나 패킷을 잃어도 다른 스트림은 계속 나아간다 — §2
+- (phase 85 step 6) **HTTP/3은 TCP를 쓰지 않는다**(§3.1.2): 이 절은 「HTTP/3은 TCP를 쓰지 않는다」고 적고, 그래서 `http` 주소(TCP 연결을 받는 서버를 가리킨다)의 서버에는 HTTP/3으로 바로 닿을 수 없다고 한다(기출 [기출 2025-08-24 #15]의 정답 판정과 맞다)
+- (phase 85 step 6) **HTTP/3을 쓸 수 있다고 알리는 길**(§3.1.1): 서버(원 서버)는 응답의 `Alt-Svc` 헤더(또는 HTTP/2의 ALTSVC 프레임)로 같은 내용을 HTTP/3으로도 낼 수 있는 곳을 알릴 수 있고, 이것을 받은 클라이언트는 알려 준 호스트·포트로 QUIC 연결을 맺어 볼 수 있다(MAY). 연결되면 그 뒤 요청을 HTTP/3으로 보낸다.
+  이 절의 예(UDP 포트 50781)는 옮기지 않는다. `Alt-Svc`의 값 꼴과 ALPN 토큰 `h3`은 쓰지 않는다(이름과 하는 일 한 줄만)
+- (phase 85 step 6) **버전이 메시지에 없다**(§4.3.1, §4.3.2): HTTP/3은 HTTP/1.1 요청줄·상태줄에 적히는 버전과 이유 문구를 실을 자리를 정하지 않았고, 요청·응답은 버전 「3.0」으로 친다
+- (phase 85 step 6) 쓰지 않는 것: QPACK(§2 — HPACK은 차례대로 오는 전달에 기대는데 QUIC은 스트림 사이의 차례를 보장하지 않아 HTTP/3은 HPACK 대신 QPACK을 쓴다 — 이름이 필요해도 강의·기출에 없어 권하지 않는다), 서버 푸시(§2), 연결 맺기의 세부(§3.2·§3.3), 프레임 종류(§7)
+- (phase 85 step 6) **한국어 이름**: QUIC → 이름 그대로(약어가 아니라 이름이라 풀네임이 없다 — RFC 9000 §1.2의 용어 「QUIC」. 본문은 풀네임을 붙이지 않는다), HTTP Alternative Services → 본문은 헤더 이름 `Alt-Svc`만 쓰고 「HTTP/3으로도 받을 수 있다고 알리는 헤더」로 풀어 쓴다
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http3`(§1 — 같은 뜻을 QUIC 위에, §1.1 — HTTP/2의 다중화는 TCP의 손실 복구에 보이지 않아 패킷 하나를 잃으면 모든 스트림이 멈춘다, §1.2·§2 — 스트림 단위의 믿을 수 있는 전달과 스트림의 독립, §3.1.2 — HTTP/3은 TCP를 쓰지 않는다, §3.1.1 — `Alt-Svc` 한 줄, §3.1 — UDP 443과 TCP로 돌아가기(기존 줄)),
+  `http-basics.http2`(§1.1 — 같은 줄, HTTP/2의 한계), `http-basics.http-versions`(§4.3 — HTTP/3 메시지에는 버전 칸이 없다), 기출 대조(`exam-notes.md` 「phase 85 step 6」 문단 — [기출 2025-08-24 #15]의 보기 ④)
 
 쓰인 곳: 강의 수정 이력 L18
 (phase 77에서 쓰일 곳) `exam-notes.md` E28(HTTPS와 UDP 443), (쓴다면) `ports.well-known-ports`의 HTTPS 항목
@@ -1387,6 +1449,29 @@ https://www.rfc-editor.org/rfc/rfc9110
 - (phase 85 step 0) **한국어 이름**: origin server → 원 서버(`network-devices` 주제가 쓴 이름), target resource → 대상 자원, target URI → 대상 URI, request target → 요청 대상(guide.md의 이름), gateway → 게이트웨이(역방향 프록시라고도 한다 — `network-devices.proxy-server`와 같다)
   쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.uri`(§3.1 — HTTP 요청의 대상이 자원이고 자원은 URI로 가리킨다), `uri-web-server.url-structure`(§4.2.1·§4.2.2 — `http`·`https`의 꼴과 기본 포트, §4.2.3 — 스킴·호스트만 대소문자를 가리지 않는다), `uri-web-server.url-authority`(§4.2.1·§4.2.2 — authority가 원 서버를 가리킨다, §4.2.4 — L57),
   `uri-web-server.url-path-query`(§4.2.1 — 경로와 쿼리가 원 서버 안의 대상 자원을 가리킨다, §4.2.3 — 빈 경로는 `/`), `uri-web-server.url-fragment`(§4.2.5·§7.1 — 프래그먼트는 대상 URI에서 빠진다), `uri-web-server.web-was-separation`(§3.7 — 게이트웨이)
+- (phase 85 step 6, 2026-12-11 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, 폐기·개정 없음) **HTTP는 무엇인가**(Abstract, §1.1): HTTP는 상태가 없는(stateless) **응용 수준**(application-level)의 요청/응답 프로토콜이다.
+  자원이 어떤 종류이든 상관없이 클라이언트에게 같은 방식의 인터페이스를 보여 주므로, 서버는 클라이언트가 무엇을 하려는지 알 필요가 없고 **요청 하나를 따로 떼어 보고 처리할 수 있다**(기출 [기출 2025-08-24 #15]의 「응용 계층에서 동작한다」와 `protocols-encapsulation.tcp-ip-model`의 응용 계층과 맞다)
+- (phase 85 step 6) **어떤 데이터든 나른다**(§1.2, §8.3, §8.3.1): HTTP는 처음에 경로로 가리킨 하이퍼텍스트 문서를 GET 하나로 가져오는 단순한 장치였고, 커 가며 MIME 비슷한 **미디어 타입**으로 어떤 데이터 형식이든 나르게 됐다 — §1.2.
+  `Content-Type` 헤더는 함께 실은 본문이 어떤 미디어 타입인지 알리고, 미디어 타입은 데이터의 형식과 받는 쪽이 그것을 어떻게 처리할지를 정한다 — §8.3. 미디어 타입의 꼴은 `종류/하위 종류`(예: `text/html`)이고 대소문자를 가리지 않는다 — §8.3.1.
+  강의 p398–p399의 「미디어 독립적」은 이 두 줄과 맞는다(그 이름은 표준의 말이 아니라 강의의 말이다). `Content-Type`의 규칙(매개변수·없을 때의 처리·MIME 스니핑)은 phase 86의 몫이라 쓰지 않는다
+- (phase 85 step 6) **클라이언트와 서버는 역할의 이름이다**(§3.3): HTTP는 믿을 수 있는 전송 계층(이나 세션 계층)의 연결 위에서 도는 클라이언트/서버 프로토콜이다. 클라이언트는 요청을 보내려고 서버에 연결을 맺는 프로그램, 서버는 연결을 받아 요청에 응답하는 프로그램이고,
+  **이 이름은 그 연결에서 맡은 역할만 가리킨다** — 같은 프로그램이 어떤 연결에서는 클라이언트, 다른 연결에서는 서버가 될 수 있다. 그래서 서버끼리도 HTTP로 주고받는다(강의 p397, 위 「(phase 82 step 8)」 줄의 중개자 — 프록시·게이트웨이는 받는 쪽에는 서버, 넘기는 쪽에는 클라이언트다. RFC 9113 §2.2도 중개자가 때에 따라 클라이언트도 서버도 된다고 적는다)
+- (phase 85 step 6) **스테이트리스의 뜻**(§3.3): HTTP는 상태가 없는 프로토콜로 정의되어 있다 — 요청 메시지 하나하나의 뜻을 **그것만 보고** 알 수 있고, 어느 연결로 왔는지가 그 메시지의 뜻에 영향을 주지 않는다는 뜻이다.
+  **많은 구현이 이 성질에 기대어 프록시를 거친 연결을 다시 쓰거나 요청들을 여러 서버에 그때그때 나눠 보낸다**(동적 부하 분산). 그래서 서버는 같은 연결로 온 두 요청이 같은 사용자 에이전트에게서 왔다고 여기면 안 된다(MUST NOT — 그 연결이 보호되어 그 사용자 에이전트 전용일 때는 빼고)
+- (phase 85 step 6) **요청마다 필요한 정보를 싣는다**(§16.4.2): HTTP 인증은 상태가 없다고 보고, 요청 하나를 인증하는 데 필요한 정보는 서버가 앞 요청을 기억하는 데 기대지 않고 **그 요청 안에** 모두 실어야 한다(MUST).
+  스테이트리스의 대가(요청마다 필요한 정보를 다시 실어야 한다)의 근거로 쓴다 — 인증 정보·쿠키(RFC 6265의 「(phase 85 step 4)」 줄 — 브라우저가 뒤의 요청마다 쿠키를 돌려준다)가 그 예다. 인증 방식의 세부(`WWW-Authenticate` 등)는 쓰지 않는다
+- (phase 85 step 6) **요청을 시작하는 쪽**(§3.5, §1.3): 사용자 에이전트는 요청을 시작하는 클라이언트 프로그램이고 가장 흔한 것이 웹 브라우저다. 클라이언트가 요청을 만들어 보내고, 서버는 요청을 기다리다 받으면 그 요청에 응답한다(§1.3·§3.4 — 기존 줄)
+- (phase 85 step 6) **버전이 바뀌어도 뜻은 같다**(§1.2, §2.5): 지금의 세 버전(HTTP/1.1·HTTP/2·HTTP/3)은 모두 이 문서가 정한 같은 뜻(semantics — 메서드가 뜻하는 것, 상태 코드, 헤더 같은 것 — §1.3)에 기대고, 서로를 폐기하지 않았다 — 쓰는 곳마다 장단점이 있어 구현이 알맞은 것을 고른다 — §1.2.
+  HTTP의 핵심 뜻은 버전이 바뀌어도 그대로이고, 바뀌는 것은 그 뜻을 선 위에서 나타내는 꼴이다. 그래서 그 꼴이 서로 맞지 않게 바뀔 때 버전 번호가 바뀐다. 버전 번호는 숫자 두 개를 「.」로 잇고, 앞 숫자(major)가 메시지 꼴을 가리킨다 — §2.5.
+  버전 「HTTP/1.1」은 이 문서·RFC 9111·RFC 9112를 함께 지킨다는 뜻이다 — §2.5
+- (phase 85 step 6) **버전마다의 줄기**(§1.2): HTTP는 1990년부터 웹의 주된 전송 프로토콜이었다. 처음에는 GET 하나로 경로가 가리킨 하이퍼텍스트 문서를 가져오는 단순한 장치였고, 웹이 커 가며 요청·응답을 메시지로 감싸고 미디어 타입으로 어떤 데이터 형식이든 나르고 중개자를 거치게 됐다. 이것들이 뒤에 HTTP/0.9와 HTTP/1.0으로 정리됐다(어느 것이 어느 버전인지는 아래 MDN 「Evolution of HTTP」 항목과 RFC 1945 항목).
+  HTTP/1.1은 글자로 된 메시지 꼴을 지키면서 기능을 다듬었고 그 가운데 하나가 **기본으로 쓰는 지속 연결**이다. HTTP/2는 TLS와 TCP 위에 다중화 층을 더해 동시에 오가는 메시지를 효율적인 필드 압축과 함께 주고받게 했고, HTTP/3은 TCP 대신 UDP 위의 QUIC을 써서 동시에 오가는 메시지들이 서로에게 덜 매이게 했다.
+  (연도는 문서마다 다르게 적혀 본문에 쓰지 않는 것을 권한다 — 아래 「(phase 85 step 6) RFC 1945」 항목)
+- (phase 85 step 6) **한국어 이름**: semantics → 뜻(본문은 「메서드·상태 코드·헤더가 무엇을 뜻하는지」로 풀어 쓴다), media type → 미디어 타입(강의 p399 그림의 「MIME 타입」 — MIME 타입이라고도 부른다는 것을 한 줄로 밝힐 수 있다), stateless → 스테이트리스(강의 p402), stateful → 스테이트풀(강의 p403),
+  application-level → 응용 계층(`protocols-encapsulation.tcp-ip-model`의 이름), intermediary → 중개자(위 「(phase 82 step 8)」 줄과 같다)
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http`(Abstract·§1.1 — 응용 계층의 요청/응답 프로토콜, §1.2·§8.3·§8.3.1 — 미디어 타입, §3.3 — 클라이언트·서버는 역할이라 서버끼리도 HTTP로, §3.5·§1.3 — 요청은 클라이언트가 시작한다, §4.2.1·§4.2.2 — 기본 포트(기존 줄)),
+  `http-basics.stateless`(§3.3 — 스테이트리스의 뜻과 여러 서버에 나눠 보내기, §16.4.2 — 요청마다 필요한 정보를 싣는다), `http-basics.http-versions`(§1.2 — 버전마다의 줄기, §2.5 — 뜻은 같고 꼴이 바뀐다), `http-basics.persistent-connection`(§1.2 — HTTP/1.1의 기본 지속 연결, §7.6.1 — Connection(기존 줄)),
+  기출 대조(`exam-notes.md` 「phase 85 step 6」 문단 — [기출 2025-08-24 #15]의 보기 ①·③)
 쓰인 곳: 강의 수정 이력 L20, L21, L22, 면접 수정 이력 I6, I7, I12, I14, I15, `protocols-encapsulation.tcp-ip-model`, `protocols-encapsulation.pdu-names`,
 `protocols-encapsulation.encapsulation`, `protocols-encapsulation.decapsulation`
 (phase 77에서 쓰일 곳) `ports.well-known-ports`(§4.2.1 — HTTP는 TCP 80, §4.2.2 — HTTPS는 TLS로 보호하고 TCP 443, 둘 다 「기본」이고 주소에 다른 포트를 적을 수 있다), `exam-notes.md` E28
@@ -1445,6 +1530,9 @@ https://www.rfc-editor.org/rfc/rfc6265
 - (phase 85 step 4, 2026-12-11 텍스트판과 json을 IPv4로 받아 읽음 — Proposed Standard, 2011-04, RFC 2965를 폐기, 이 문서를 고치거나 폐기한 RFC 없음) 서버는 Set-Cookie 헤더로 이름과 값의 짝(쿠키)을 사용자 에이전트(브라우저)에 보내고, 사용자 에이전트는 그 뒤 같은 서버로 보내는 요청에 그 짝을 Cookie 헤더에 담아 돌려준다 — §1, §3.1
 - (phase 85 step 4) 서버는 세션 정보를 쿠키에 바로 담는 대신 흔히 세션 식별자(그때그때 만든 값)를 담아 두고, 그 값이 실린 요청을 받으면 그것을 열쇠로 이어 둔 상태 정보를 찾는다 — §3.1, §8.4
   쓰인 곳: (phase 85 step 4) `uri-web-server.was`(WAS가 요청에 실려 온 정보로 요청한 사람을 알아낸다 — 그런 정보로 흔히 쓰이는 것이 쿠키이고, 서버가 앞서 브라우저에 맡겨 두었다가 뒤의 요청마다 돌려받는 짧은 정보라는 한 줄. `Set-Cookie`의 속성은 쓰지 않는다)
+- (phase 85 step 6, 새로 읽은 문서 없음 — 위 줄들과 Abstract를 다시 봄) **스테이트리스와 쿠키**: 「상태가 거의 없는 HTTP 위에서 쿠키로 상태 있는 세션을 잇는다」(Abstract)와 위 「(phase 85 step 4)」 두 줄(§1·§3.1 — 서버가 맡겨 두고 뒤의 요청마다 돌려받는다)로 `http-basics.stateless`의 쿠키 한 줄에 충분하다 — 따로 더 찾지 않았다.
+  MDN 「An overview of HTTP」의 「HTTP is stateless, but not sessionless」(기존 줄)와 같은 말이다. 속성(`Domain`·`Secure`·`HttpOnly` 등)과 `Set-Cookie`의 꼴은 phase 86(`http-cookie`)의 몫이라 쓰지 않는다
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.stateless`(로그인처럼 상태가 필요한 일은 쿠키 — 서버가 맡겨 두고 다음 요청마다 돌려받는 작은 정보 — 로 잇는다, 면접 Q26)
 
 쓰인 곳: 강의 수정 이력 L23, L24
 
@@ -5023,6 +5111,15 @@ Proposed Standard이고 폐기되지 않았다(rfc-editor 상태 2026-11-09). **
 - QUIC 패킷은 **UDP 데이터그램에 실려** 간다 — 지금의 시스템과 네트워크에 쉽게 놓으려고 — §1
 - QUIC은 **믿을 수 있는 전달과 혼잡 제어**에 필요한 피드백을 갖춘다. 잃은 데이터를 찾아 되살리는 방법은 RFC 9002가 정한다(9002는 읽지 않았다) — §1
 - HTTP/3는 HTTP를 QUIC 위에 옮긴 것이다 — RFC 9114 Abstract(위 항목)
+- (phase 85 step 6, 2026-12-11 텍스트판과 json을 IPv4로 다시 받아 읽음 — Proposed Standard, 2021-05, 폐기·개정 없음) 이 step부터는 아래 줄의 범위(스트림과 스트림마다의 재전송)까지 가져온다. 패킷 형식·핸드셰이크의 세부·0-RTT·연결 이동은 여전히 가져오지 않는다.
+- (phase 85 step 6) **이름**: QUIC은 약어가 아니라 이름이다 — §1.2의 용어 「QUIC」
+- (phase 85 step 6) **스트림**(§1, §2): 응용 프로토콜은 QUIC 연결 위에서 **스트림**, 곧 차례가 있는 바이트의 흐름으로 정보를 주고받는다. 스트림은 양쪽이 다 보내는 양방향과 한쪽만 보내는 단방향이 있다 — §1.
+  스트림은 양쪽 누구나 열 수 있고 다른 스트림과 엇갈려 동시에 데이터를 보낼 수 있다. **QUIC은 서로 다른 스트림의 바이트 사이에는 차례를 맞춰 주지 않는다** — §2
+- (phase 85 step 6) **스트림 안의 차례**(§2.2): 받는 쪽은 스트림의 데이터를 그 스트림 안에서는 차례대로 응용 프로그램에 넘겨야 하므로(MUST), 차례가 어긋나 온 데이터는 그 스트림 안에서 모아 두었다가 넘긴다
+- (phase 85 step 6) **잃은 것은 그 스트림의 데이터로 다시 보낸다**(§13.3): 잃었다고 판단한 QUIC 패킷은 통째로 다시 보내지 않고, 그 안에 있던 정보를 필요한 만큼 새 프레임에 담아 다시 보낸다. 응용 데이터는 그 스트림의 새 STREAM 프레임으로 다시 보낸다.
+  위 세 줄과 RFC 9114 §2(한 스트림이 막히거나 패킷을 잃어도 다른 스트림은 계속 나아간다 — 위 RFC 9114 항목의 「(phase 85 step 6)」 줄)를 이으면, **QUIC에서는 한 스트림의 데이터를 잃어도 그 스트림만 다시 온 데이터를 기다리고 다른 스트림은 받은 데이터를 바로 넘긴다** — MDN 「Evolution of HTTP」의 HTTP/3 절도 같은 말을 한다(아래 「(phase 85 step 6) MDN — Evolution of HTTP …」 항목)
+- (phase 85 step 6) **한국어 이름**: stream → 스트림(RFC 9113의 스트림과 같은 이름 — MDN 한국어판 「HTTP의 진화」도 QUIC의 스트림을 「스트림」이라 부른다), retransmission → 재전송·다시 보내기(`tcp-retransmission` 주제가 쓴 이름)
+  쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http3`(§1 — QUIC 패킷은 UDP에 실리고 TLS를 품는다(기존 줄), §1·§2 — 스트림, §2·§2.2 — 스트림 사이에는 차례를 맞추지 않고 스트림 안에서만 맞춘다, §13.3 — 잃은 데이터를 그 스트림으로 다시 보낸다)
 
 쓰인 곳: (phase 77 step 3에서 쓰일 곳) `tcp-udp.transport-choice`(UDP 위에서 프로그램 쪽이 신뢰성을 더하는 예 — HTTP/3가 쓰는 QUIC), `exam-notes.md` E28
 (phase 77 step 8) `tcp-udp.transport-choice`(§1 — QUIC 패킷은 UDP 데이터그램에 실리고 믿을 수 있는 전달과 혼잡 제어를 갖춘다)
@@ -10094,3 +10191,62 @@ https://httpd.apache.org/docs/2.4/howto/reverse_proxy.html
 
 쓰일 곳: (phase 85 step 0에서 쓰일 곳) `uri-web-server.web-was-separation`(웹 서버가 요청을 뒤쪽 서버에 넘기고 응답을 받아 돌려준다, 흔한 까닭 — 보안·부하 분산, 뒤쪽 서버를 바깥 네트워크에서 떼어 둔다, 여러 대에 나눈다 — 면접 Q34의 「서버를 늘린다」),
 `uri-web-server.web-server`(웹 서버 소프트웨어도 동적 내용을 직접 낼 수 있다 — L58)
+
+## (phase 85 step 6) MDN — Evolution of HTTP, HTTP messages(「HTTP/2 messages」 절과 도입 문단)
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages
+
+판: MDN 영문판, 문서마다 `index.json`을 IPv4로 받아 읽었다(2026-12-11) — 「Evolution of HTTP」 고친 날 2026-03-20, 「HTTP messages」 고친 날 2026-07-28.
+한국어 이름을 고르려고 같은 문서의 한국어판(`/ko/docs/Web/HTTP/Guides/…` — 「HTTP의 진화」 2025-12-04, 「HTTP 메시지」 2025-07-07, 「HTTP 개요」 2026-12-01, 「HTTP/1.x의 커넥션 관리」 2025-07-07)에서 낱말만 확인했다. 사실은 영문판으로만 확인한다.
+
+- **HTTP/0.9**: 처음 판에는 버전 번호가 없었고 뒤의 판과 가르려고 나중에 0.9라 불렀다. 요청은 한 줄이고 쓸 수 있는 메서드는 GET 하나이며 그 뒤에 자원의 경로가 온다. 응답은 파일 자체뿐이다. HTTP 헤더가 없어 HTML 파일만 보낼 수 있었고 상태 코드·오류 코드도 없었다 — 「HTTP/0.9 – The one-line protocol」.
+  응답 뒤 연결을 닫는다는 말은 이 문서에 없다 — 그 근거는 아래 RFC 1945 항목의 §1.3(강의 p411의 「비지속 연결」과 맞다)
+- **HTTP/1.0**: 요청마다 버전 정보(GET 줄 끝의 `HTTP/1.0`)를 보내고, 응답 맨 앞에 상태 코드 줄을 보내 브라우저가 요청의 성공·실패를 알게 했다. 요청과 응답에 HTTP 헤더를 들여 기능을 넓히기 쉬워졌고, `Content-Type` 헤더 덕분에 HTML이 아닌 문서도 보낼 수 있게 됐다.
+  이 문서의 예는 HTML 문서를 받은 뒤 그 안의 그림을 **두 번째 연결**로 다시 요청한다 — 「HTTP/1.0 – Building extensibility」(요청마다 연결을 따로 맺는 HTTP/1.0의 기본 동작 — 위 MDN 「An overview of HTTP」의 기존 줄과 같다)
+- **HTTP/1.1**: 연결을 다시 쓸 수 있게 되어, 한 문서에 든 자원들을 보여 주려고 연결을 여러 번 열지 않아도 된다. **Host 헤더 덕분에 IP 주소 하나에 서로 다른 도메인을 함께 둘 수 있게 됐다**(그 밖에 파이프라이닝·청크 응답·캐시 제어·콘텐츠 협상이 더해졌다 — 이 주제에는 쓰지 않는다) — 「HTTP/1.1 – The standardized protocol」
+- **새 연결은 느리다**: TCP 연결을 맺는 것은 주고받기에서 비싼 부분이고, **TCP의 느린 시작 때문에 오래 쓴 연결이 새로 맺은 연결보다 빠르다**. HTTP/1.1은 TCP 연결 하나를 여러 요청·응답에 다시 써서 요청마다 새 연결을 맺지 않게 한다 — 같은 절(위 MDN 「Connection management in HTTP/1.x」의 「(phase 85 step 6)」 줄과 함께 `persistent-connection`의 근거)
+- **HTTP/1.1의 HOL 블로킹**: 그래도 클라이언트는 자원 하나를 다 받아야 다음 것을 요청할 수 있었고 이것을 head-of-line blocking이라 부른다. 이를 피하려고 대부분 브라우저는 웹 사이트(출처)마다 TCP 연결을 6개까지 연다 — 같은 절(RFC 9112 §9.4와 같은 이름 — 위 RFC 9112 항목의 「(phase 85 step 6)」 줄)
+- **SPDY와 HTTP/2**: 웹 페이지가 복잡해지며 HTTP/1.1 연결에 짐이 커지자 Google이 2010년대 초에 실험용 프로토콜 SPDY를 구현했고, **SPDY가 HTTP/2 프로토콜의 바탕이 됐다** — 「HTTP/2 – A protocol for greater performance」(기출 [기출 2025-08-24 #15]의 보기 ② 「HTTP/2는 SPDY를 바탕으로」와 맞다. SPDY는 이름과 이 한 줄만 쓰고, Google이 만든 프로토콜이라는 것 말고 SPDY의 동작은 쓰지 않는다)
+- **HTTP/2가 HTTP/1.1과 다른 점 셋**: 글자가 아니라 이진(binary) 프로토콜이라 사람이 직접 읽고 쓸 수 없다. 다중화 프로토콜이라 같은 연결에서 요청 여럿을 나란히 보낼 수 있다. 요청들 사이에 비슷한 헤더가 많아 헤더를 압축한다 — 같은 절. HTTP/2는 2015년 5월에 표준이 됐다(RFC 7540 — 아래 항목)
+- **Alt-Svc**: 2016년에 나온 확장으로, 어떤 자원을 가리키는 이름과 그 자원을 실제로 받는 곳을 떼어 놓을 수 있게 했다 — 「Post-HTTP/2 evolution」(HTTP/3을 알리는 쓰임은 RFC 9114 §3.1.1 — 위 RFC 9114 항목)
+- **HTTP/3**: HTTP/3은 앞 버전들과 같은 뜻(semantics)을 갖지만 전송 계층 부분에 TCP 대신 QUIC을 쓴다. QUIC도 HTTP/2처럼 다중화 프로토콜이지만, HTTP/2는 TCP 연결 하나 위에서 돌아서 **TCP 계층이 하는 패킷 손실 감지와 재전송이 모든 스트림을 막을 수 있다**.
+  QUIC은 UDP 위에서 스트림 여럿을 돌리고 **스트림마다 따로** 패킷 손실을 감지하고 재전송하므로, 잃은 패킷에 데이터가 있던 스트림만 막힌다 — 「HTTP/3 - HTTP over QUIC」(RFC 9114 §1.1·§2, RFC 9000 §2·§13.3과 맞다)
+- **HTTP/2부터는 메시지에 버전이 없다**: HTTP/2 이상에서는 버전을 연결을 맺을 때 알게 되므로 메시지에 적지 않는다 — Messages 「HTTP requests」(HTTP/1.x의 요청줄에는 버전이 적힌다). HTTP/2 메시지는 이진 프레임으로 감싸 읽기 어렵지만 **밑바탕의 뜻은 같아서** HTTP/1.x의 글자 메시지로 익힌 구조와 뜻을 HTTP/2 이후에도 그대로 쓸 수 있다 — Messages 도입 문단
+- **HTTP/2의 스트림은 차례를 기다리지 않는다**: HTTP/2는 메시지를 이진 프레임으로 감싸 연결 위의 번호 붙은 스트림으로 보내서 TCP 연결 하나로 여러 요청과 응답을 동시에 주고받는다. 데이터 프레임과 헤더 프레임을 따로 다뤄 헤더를 HPACK으로 압축한다.
+  요청이 꼭 차례대로일 필요가 없어서 한 스트림이 다른 스트림이 끝나기를 기다리지 않고, 여러 스트림의 데이터가 연결 위에서 엇갈려 와서 클라이언트가 동시에 받을 수 있다 — Messages 「HTTP/2 messages」(스트림 번호와 우선순위, 가상 헤더, `nghttp`의 출력은 쓰지 않는다)
+- **연도를 쓰지 않는 까닭**: 이 문서는 RFC 1945가 1996년 11월에 나왔다고 적지만 RFC 1945 머리와 rfc-editor의 문서 정보는 1996년 5월이다(아래 RFC 1945 항목). 강의(p409–p412)도 연도를 쓰지 않으므로 본문은 버전의 차례만 쓰고 연도는 쓰지 않는 것을 권한다
+- **한국어 이름**: multiplexing → 다중화(한국어판 「HTTP의 진화」의 「다중화 프로토콜」), stream → 스트림, frame → 프레임(한국어판 「HTTP 메시지」), binary → 이진, head-of-line blocking → HOL 블로킹(한국어판 「HTTP/1.x의 커넥션 관리」는 「HOL 문제」 — 위 RFC 9112 항목의 「(phase 85 step 6)」 한국어 이름 줄), semantics → 뜻(한국어판 「HTTP의 진화」는 「의미」)
+
+쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http-versions`(HTTP/0.9·1.0·1.1의 한두 줄, Host 헤더로 한 IP 주소에 도메인 여럿, HTTP/2부터는 메시지에 버전이 없고 뜻은 같다), `http-basics.persistent-connection`(새 연결은 핸드셰이크와 느린 시작 때문에 느리다),
+`http-basics.http2`(HTTP/1.1의 HOL 블로킹, SPDY가 바탕, 이진·다중화·헤더 압축, 스트림은 차례를 기다리지 않는다), `http-basics.http3`(같은 뜻을 QUIC 위에, HTTP/2의 TCP 손실은 모든 스트림을 막고 QUIC은 그 스트림만 막는다), 기출 대조(`exam-notes.md` 「phase 85 step 6」 문단 — [기출 2025-08-24 #15]의 보기 ②)
+
+## (phase 85 step 6) RFC 1945 — Hypertext Transfer Protocol -- HTTP/1.0
+https://www.rfc-editor.org/rfc/rfc1945
+
+판: Informational(1996-05), 이 문서를 고치거나 폐기한 RFC 없음 — 표준이 아니라 그때 널리 쓰이던 HTTP/1.0의 모습을 적은 문서다. **역사로만 쓴다**(지금의 HTTP는 RFC 9110·9111·9112). 텍스트판과 json(상태)을 IPv4로 받아 읽었다(2026-12-11).
+
+- 이 문서는 HTTP의 0.9판과 1.0판을 함께 정한다. HTTP/1.0 메시지는 버전 칸에 `HTTP/1.0`을 적는다 — §3.1
+- **연결은 요청마다**: 그때의 관행은 클라이언트가 요청마다 연결을 맺고, 서버가 응답을 보낸 뒤 연결을 닫는 것이다 — §1.3(강의 p411의 HTTP/0.9 「비지속 연결」과 HTTP/1.0의 기본 동작이 이것과 맞다). 기본 포트는 TCP 80이다 — §1.3
+- **HTTP/0.9의 메시지**: HTTP/0.9의 요청(Simple-Request)은 `GET`, 공백, 요청 URI 한 줄뿐이고, 응답(Simple-Response)은 본문뿐이다. 헤더를 쓸 수 없고 메서드는 GET 하나다 — §4.1
+- **HTTP/1.0의 메시지**: HTTP/1.0의 요청·응답(Full-Request·Full-Response)은 시작줄 뒤에 헤더를 둘 수 있고, 빈 줄 뒤에 본문이 온다 — §4.1. 응답의 첫 줄은 버전·상태 코드·이유 문구로 된 상태줄이다 — §6.1
+- **HTTP/1.0의 메서드**: 이 문서가 정의하는 메서드는 GET·HEAD·POST이고, 그 밖의 메서드도 확장으로 쓸 수 있다. 메서드 이름은 대소문자를 가린다 — §5.1.1, §8(메서드 하나하나의 뜻은 step 11의 몫이다)
+- 쓰지 않는 것: 이 문서의 헤더 하나하나와 인증·캐시의 세부, 부록 D의 선택 기능(`keep-alive`는 RFC 9112 §9.3·부록 C.2.2로 쓴다 — 위 RFC 9112 항목)
+- **한국어 이름**: Simple-Request·Full-Request → 이름으로 쓰지 않는다(본문은 「한 줄짜리 요청」·「헤더를 갖춘 요청」처럼 풀어 쓴다), status line → 상태줄(guide.md와 L19의 이름)
+
+쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http-versions`(§4.1 — HTTP/0.9는 GET 한 줄과 본문뿐, §4.1·§6.1·§5.1.1 — HTTP/1.0의 헤더·상태줄·여러 메서드), `http-basics.persistent-connection`(§1.3 — 그때는 요청마다 연결을 맺고 응답 뒤 서버가 닫았다)
+
+## (phase 85 step 6) RFC 7540 — Hypertext Transfer Protocol Version 2 (HTTP/2); RFC 7541 — HPACK: Header Compression for HTTP/2; RFC 7838 — HTTP Alternative Services
+https://www.rfc-editor.org/rfc/rfc7540
+https://www.rfc-editor.org/rfc/rfc7541
+https://www.rfc-editor.org/rfc/rfc7838
+
+판(rfc-editor 텍스트판과 json을 IPv4로 받아 읽음, 2026-12-11):
+RFC 7540 — Proposed Standard였고(2015-05) **RFC 9113이 폐기했다**(RFC 8740이 고쳤었다). 역사로만 읽었다 — 지금의 HTTP/2는 위 RFC 9113 항목.
+RFC 7541 — Proposed Standard(2015-05), 이 문서를 고치거나 폐기한 RFC 없음. RFC 7838 — Proposed Standard(2016-04), 이 문서를 고치거나 폐기한 RFC 없음.
+
+- **RFC 7540의 감사의 글**: 이 문서에 큰 몫을 보탠 사람들 가운데 첫 묶음을 「SPDY 기여자」로 든다 — Acknowledgements. 「HTTP/2가 SPDY를 바탕으로 했다」를 문장으로 말하지는 않는다 — 그 문장은 위 MDN 「Evolution of HTTP」의 것이다. 이 RFC는 그 말과 어긋나지 않는다는 것을 확인하는 데만 쓴다
+- **RFC 7541(HPACK)**: HTTP/2에서 쓰는, HTTP 헤더 필드를 효율적으로 나타내는 압축 형식이다 — Abstract. 본문은 이름 「HPACK」과 「HTTP/2의 헤더 압축 방식」 한 줄만 쓴다(표·허프만 부호 같은 세부는 쓰지 않는다)
+- **RFC 7838(Alt-Svc)**: 어떤 출처의 자원을 다른 네트워크 위치에서, 다른 프로토콜 설정으로도 정식으로 받을 수 있게 하는 「대체 서비스」를 정한다 — Abstract. HTTP/3을 알리는 쓰임은 RFC 9114 §3.1.1(위 항목)이 정하고, 본문은 헤더 이름 `Alt-Svc`와 그 쓰임 한 줄만 쓴다
+- **한국어 이름**: HPACK → 이름 그대로, Alternative Services → 본문에 이름으로 쓰지 않는다(헤더 이름 `Alt-Svc`만)
+
+쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http2`(RFC 7541 — HPACK 이름, RFC 7540 — SPDY 기여자는 근거를 보태는 데만), `http-basics.http3`(RFC 7838 — `Alt-Svc` 한 줄), 기출 대조(`exam-notes.md` 「phase 85 step 6」 문단 — 보기 ②)
