@@ -1,0 +1,93 @@
+{
+  "diagrams": {
+    "http-exchange": {
+      "label": "브라우저가 서버 www.example.com에 문서와 그림을 차례로 요청하고, 서버가 미디어 타입을 적은 응답을 돌려주는 HTTP의 주고받기를 보이는 도식",
+      "svgLabel": "브라우저(클라이언트) 기둥 안에 /docs/guide 요청과 /images/a.png 요청을, 서버 www.example.com 기둥 안에 HTML 문서와 그림을 위에서 아래로 엇갈려 놓은 그림",
+      "question": "HTTP에서는 누가 먼저 말을 걸까?",
+      "idleCaption": "브라우저가 서버 www.example.com에서 문서 하나와 그림 하나를 받아 오는 HTTP의 주고받기다. 버튼을 고르면 문서를 받을 때와 그림을 받을 때의 요청과 응답을 나눠 볼 수 있다.",
+      "legend": "노드는 그 메시지를 보내는 쪽 기둥 안에 있고, 화살표는 메시지를 받는 쪽을 가리킨다. 위에서 아래로 주고받는 차례다.",
+      "nodes": {
+        "req-doc": "/docs/guide 요청",
+        "res-doc": "HTML 문서",
+        "req-img": "/images/a.png 요청",
+        "res-img": "그림"
+      },
+      "groups": {
+        "browser": "브라우저(클라이언트)",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "type-html": "text/html",
+        "type-png": "image/png"
+      },
+      "scenarios": [
+        {
+          "id": "doc",
+          "label": "문서를 받는다",
+          "caption": "브라우저가 /docs/guide를 요청하면, 서버는 그 문서를 찾아 HTML 문서를 담은 응답을 돌려준다. 주고받기는 클라이언트의 요청으로 시작하고 서버는 받은 요청에 응답한다. 응답에는 내용의 종류 text/html이 적힌다.",
+          "sources": [
+            "http-basics.http"
+          ]
+        },
+        {
+          "id": "image",
+          "label": "그림을 받는다",
+          "caption": "같은 HTTP로 그림 /images/a.png도 요청해 받는다. 응답에 적힌 미디어 타입이 image/png라서, 브라우저는 받은 내용을 그림으로 다룬다.",
+          "sources": [
+            "http-basics.http"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.http"
+      ]
+    },
+    "stateless-servers": {
+      "label": "같은 웹 사이트를 맡은 서버 두 대 가운데 첫 요청은 서버 1이, 다음 요청은 서버 2가 받아도 같게 처리되는 모습을 보이는 도식",
+      "svgLabel": "브라우저 묶음 안에 /docs/guide 요청과 /images/a.png 요청을, 서버 1 묶음 안에 문서 응답을, 서버 2 묶음 안에 그림 응답을 놓은 그림",
+      "question": "다음 요청을 다른 서버가 받아도 괜찮을까?",
+      "idleCaption": "같은 웹 사이트를 서버 1과 서버 2가 함께 맡고, 브라우저가 보낸 요청이 그때그때 둘 가운데 한 대로 가는 모습이다. 버튼을 고르면 첫 요청과 다음 요청을 어느 서버가 받아 어떻게 처리하는지 볼 수 있다.",
+      "legend": "서버 1과 서버 2는 같은 일을 하는 두 서버를 가르는 이름표다. 노드는 그 메시지를 보내는 쪽 묶음 안에 있고, 화살표는 메시지를 받는 쪽을 가리킨다.",
+      "nodes": {
+        "req-1": "/docs/guide 요청",
+        "res-1": "문서 응답",
+        "req-2": "/images/a.png 요청",
+        "res-2": "그림 응답"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server-1": "서버 1",
+        "server-2": "서버 2"
+      },
+      "notes": {
+        "req-1-info": "필요한 정보를 모두 담음",
+        "server-1-forget": "기억해 두지 않음",
+        "req-2-info": "필요한 정보를 모두 담음",
+        "server-2-handle": "첫 요청을 몰라도 처리"
+      },
+      "scenarios": [
+        {
+          "id": "first",
+          "label": "첫 요청",
+          "caption": "첫 요청 /docs/guide는 서버 1이 받는다. 서버 1은 요청에 담긴 내용만 보고 문서를 찾아 응답하고, 이 요청에 대해 아무것도 기억해 두지 않는다.",
+          "sources": [
+            "http-basics.stateless"
+          ]
+        },
+        {
+          "id": "next",
+          "label": "다음 요청",
+          "caption": "다음 요청 /images/a.png는 서버 2가 받는다. 서버 2는 첫 요청을 본 적이 없지만, 요청에 처리하는 데 필요한 정보가 모두 담겨 있어 서버 1이 받았을 때와 똑같이 처리해 응답한다.",
+          "sources": [
+            "http-basics.stateless"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.stateless"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}

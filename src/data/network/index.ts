@@ -7,6 +7,7 @@ import cloudSdnVisuals from './visuals/cloud-sdn.json'
 import diagnosticCommandsVisuals from './visuals/diagnostic-commands.json'
 import dnsVisuals from './visuals/dns.json'
 import ethernetVisuals from './visuals/ethernet.json'
+import httpBasicsVisuals from './visuals/http-basics.json'
 import hubSwitchVlanVisuals from './visuals/hub-switch-vlan.json'
 import icmpVisuals from './visuals/icmp.json'
 import ipAddressTypesVisuals from './visuals/ip-address-types.json'
@@ -68,6 +69,7 @@ export const visualsByTopicId: Record<string, TopicVisuals> = {
   'app-protocols-mail-file': appProtocolsMailFileVisuals,
   'app-protocols-mgmt-security': appProtocolsMgmtSecurityVisuals,
   'uri-web-server': uriWebServerVisuals,
+  'http-basics': httpBasicsVisuals,
   'network-devices': networkDevicesVisuals,
   'network-security': networkSecurityVisuals,
   'cloud-sdn': cloudSdnVisuals,

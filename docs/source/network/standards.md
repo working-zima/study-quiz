@@ -235,6 +235,7 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 이 주제는 강의 주제라 강의(Ch5-4)·표준·면접을 쓴다. RFC는 rfc-editor.org의 텍스트판과 json(상태)을, MDN은 문서마다 `index.json`(본문과 고친 날)을 IPv4로 받아 절을 직접 읽었다. 한국어 이름을 고르려고 MDN 한국어판(`/ko/` 아래의 같은 문서)도 받아 낱말만 확인했다 — 한국어판은 영문판보다 고친 날이 이르거나 늦어 내용이 다를 수 있으므로 사실은 영문판으로만 확인했다.
 **HTTP/1.0의 문서 RFC 1945(Informational)와 HTTP/2의 앞 판 RFC 7540(RFC 9113이 폐기)은 역사로만 읽었다.** 「HTTP/2는 SPDY를 바탕으로 했다」는 RFC 9113 본문에는 없고 MDN 「Evolution of HTTP」가 말한다 — RFC 7540의 감사의 글은 SPDY 기여자를 이름으로만 든다. 허용한 출처가 말하므로 `exam-notes.md`에 항목을 만들지 않았다.
 **기출이 묻지 않는 것은 사실로 가져오지 않았다** — HTTP/2의 프레임 형식·SETTINGS 같은 프레임 종류·HPACK의 세부·서버 푸시·스트림 우선순위·흐름 제어, QUIC의 패킷 형식·0-RTT·연결 이동, ALPN(`h3`)을 쓴 버전 협상의 세부, QPACK, HTTP/1.1의 파이프라이닝과 청크 전송의 세부, 콘텐츠 협상. 메시지의 꼴·메서드·상태 코드는 step 11, 헤더·캐시·쿠키의 세부는 phase 86의 몫이라 정리하지 않았다.
+「(phase 85 step 7)」이 붙은 항목은 phase 85 step 7에서 `http-basics.http`를 쓰며 더했다(2026-12-11) — 브라우저가 받은 내용의 종류를 주소의 확장자가 아니라 미디어 타입으로 가린다는 한 줄과 문항 n423의 오답(파일 확장자)의 근거를 찾으려고 MDN 「Media types (MIME types)」를 `index.json`으로 IPv4로 받아 읽었다.
 
 ---
 
@@ -10250,3 +10251,16 @@ RFC 7541 — Proposed Standard(2015-05), 이 문서를 고치거나 폐기한 RF
 - **한국어 이름**: HPACK → 이름 그대로, Alternative Services → 본문에 이름으로 쓰지 않는다(헤더 이름 `Alt-Svc`만)
 
 쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.http2`(RFC 7541 — HPACK 이름, RFC 7540 — SPDY 기여자는 근거를 보태는 데만), `http-basics.http3`(RFC 7838 — `Alt-Svc` 한 줄), 기출 대조(`exam-notes.md` 「phase 85 step 6」 문단 — 보기 ②)
+
+## (phase 85 step 7) MDN — Media types (MIME types)
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types
+
+판: MDN 영문판, `index.json`을 IPv4로 받아 읽었다(2026-12-11) — 문서 제목 「Media types (MIME types)」, 고친 날 2026-10-12.
+
+- **미디어 타입이 하는 일**: 미디어 타입(예전 이름은 MIME 타입, MIME은 Multipurpose Internet Mail Extensions)은 문서나 파일, 바이트 묶음이 어떤 성격과 형식인지를 알리는 값이다 — 도입 문단(꼴 `종류/하위 종류`는 위 RFC 9110 항목의 「(phase 85 step 6)」 줄 — §8.3.1)
+- **브라우저는 확장자가 아니라 미디어 타입을 본다**: 브라우저는 URL을 어떻게 처리할지 정할 때 파일 확장자가 아니라 미디어 타입을 쓴다. 그래서 웹 서버는 응답의 `Content-Type` 헤더에 맞는 미디어 타입을 보내야 하고, 잘못 보내면 브라우저가 내용을 잘못 해석한다 — 도입 문단의 경고(Warning) 상자.
+  같은 문서는 미디어 타입이 없거나 맞지 않아 보일 때 브라우저가 내용을 보고 종류를 짐작하기도 하고(MIME 스니핑 — 브라우저마다 다르다) 파일 이름의 확장자는 맞는다는 보장이 없다고 적는다 — 「MIME sniffing」·「Other methods of conveying document type」(스니핑의 세부는 phase 86의 몫이라 쓰지 않는다)
+- 쓰지 않는 것: 미디어 타입의 매개변수(`charset` 등), 종류 하나하나의 목록, `multipart` 형식, `X-Content-Type-Options`
+- **한국어 이름**: media type → 미디어 타입(위 RFC 9110 항목의 「(phase 85 step 6)」 한국어 이름 줄과 같다), file extension → 파일 확장자
+
+쓰인 곳: `http-basics.http`(브라우저는 요청한 주소가 어떤 이름으로 끝나는지가 아니라 응답에 적힌 미디어 타입을 보고 받은 내용을 어떻게 다룰지 정한다, MIME의 풀네임), 문항 n423(정답 「응답에 적힌 미디어 타입」, 오답 「요청한 주소 끝에 붙은 파일 확장자」)

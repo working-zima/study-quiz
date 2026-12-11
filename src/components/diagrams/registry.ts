@@ -164,6 +164,7 @@ import { HierarchyInheritanceDiagram } from './HierarchyInheritanceDiagram'
 import { HopByHopDiagram } from './HopByHopDiagram'
 import { HostEndpointsDiagram } from './HostEndpointsDiagram'
 import { HostsFileDiagram } from './HostsFileDiagram'
+import { HttpExchangeDiagram } from './HttpExchangeDiagram'
 import { HttpdConfDiagram } from './HttpdConfDiagram'
 import { HttpsStackDiagram } from './HttpsStackDiagram'
 import { HubRepeatDiagram } from './HubRepeatDiagram'
@@ -386,6 +387,7 @@ import { StandardDirectoriesDiagram } from './StandardDirectoriesDiagram'
 import { StandardNameDiagram } from './StandardNameDiagram'
 import { StarCenterFailureDiagram } from './StarCenterFailureDiagram'
 import { StateMachineDiagram } from './StateMachineDiagram'
+import { StatelessServersDiagram } from './StatelessServersDiagram'
 import { StopAndWaitDiagram } from './StopAndWaitDiagram'
 import { StorageAccountDiagram } from './StorageAccountDiagram'
 import { StorageAttachDiagram } from './StorageAttachDiagram'
@@ -778,6 +780,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'uri-web-server.web-server': WebServerStaticDiagram,
   'uri-web-server.was': WasDynamicDiagram,
   'uri-web-server.web-was-separation': WebWasTierDiagram,
+  'http-basics.http': HttpExchangeDiagram,
+  'http-basics.stateless': StatelessServersDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
