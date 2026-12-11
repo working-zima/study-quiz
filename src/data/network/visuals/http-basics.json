@@ -86,6 +86,122 @@
       "sources": [
         "http-basics.stateless"
       ]
+    },
+    "persistent-connection": {
+      "label": "브라우저가 서버 www.example.com에서 문서 하나와 그림 둘을 받을 때, 요청마다 연결을 맺는 방식과 지속 연결이 연결을 몇 번 맺는지 견주는 도식",
+      "svgLabel": "위 박스 요청마다 연결에는 연결 맺기, 자원 경로, 연결 닫기를 한 줄로 이은 줄 셋을, 아래 박스 지속 연결에는 연결 맺기 하나 뒤에 /docs/guide, /images/a.png, /images/b.png를 위에서 아래로 잇고 끝에 연결 닫기를 둔 그림",
+      "question": "연결 하나로 여러 번 주고받으면 무엇이 줄어들까?",
+      "idleCaption": "브라우저가 서버 www.example.com에서 문서 /docs/guide와 그림 /images/a.png, /images/b.png를 받는 차례를, 위 박스는 요청마다 연결을 맺을 때, 아래 박스는 지속 연결일 때로 나눠 놓았다. 버튼을 고르면 두 방식에서 연결을 몇 번 맺는지 볼 수 있다.",
+      "legend": "경로 노드 하나는 그 자원을 요청하고 응답을 받는 한 쌍이다. 위 박스의 한 줄이 연결 하나이고, 화살표는 일이 일어나는 차례다.",
+      "nodes": {
+        "pr-connect-1": "연결 맺기",
+        "pr-doc": "/docs/guide",
+        "pr-close-1": "연결 닫기",
+        "pr-connect-2": "연결 맺기",
+        "pr-img-a": "/images/a.png",
+        "pr-close-2": "연결 닫기",
+        "pr-connect-3": "연결 맺기",
+        "pr-img-b": "/images/b.png",
+        "pr-close-3": "연결 닫기",
+        "pc-connect": "연결 맺기",
+        "pc-doc": "/docs/guide",
+        "pc-img-a": "/images/a.png",
+        "pc-img-b": "/images/b.png",
+        "pc-close": "연결 닫기"
+      },
+      "groups": {
+        "per-request": "요청마다 연결",
+        "persistent": "지속 연결"
+      },
+      "notes": {
+        "pr-count": "3-way handshake 세 번",
+        "pc-count": "3-way handshake 한 번"
+      },
+      "scenarios": [
+        {
+          "id": "per-request",
+          "label": "요청마다 연결",
+          "caption": "요청마다 연결을 새로 맺으면, 문서와 그림 둘을 받는 동안 연결 맺기와 연결 닫기가 세 번씩 되풀이되고 3-way handshake도 세 번이다. HTTP/1.0의 기본 동작이다.",
+          "sources": [
+            "http-basics.persistent-connection"
+          ]
+        },
+        {
+          "id": "persistent",
+          "label": "지속 연결",
+          "caption": "지속 연결이면 연결을 한 번 맺어 3-way handshake도 한 번이고, 그 연결로 /docs/guide, /images/a.png, /images/b.png를 차례로 받는다. 다 받은 뒤 요청 없이 시간이 지나면 연결이 닫힌다. HTTP/1.1의 기본 동작이다.",
+          "sources": [
+            "http-basics.persistent-connection"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.persistent-connection"
+      ]
+    },
+    "http-versions": {
+      "label": "브라우저가 서버 www.example.com에서 문서 하나와 그림 둘을 받을 때 HTTP/1.0, HTTP/1.1, HTTP/2가 연결을 몇 개 맺고 어떤 차례로 받는지 견주고, 지금 쓰이는 판들이 같은 뜻을 따른다는 것을 보이는 도식",
+      "svgLabel": "HTTP/1.0 박스에는 연결 1·2·3에서 문서, 그림 a, 그림 b로 가는 줄 셋을, HTTP/1.1 박스에는 연결 하나에서 문서, 그림 a, 그림 b로 차례대로 이어지는 줄을, HTTP/2 박스에는 연결 하나에서 문서 뒤에 그림 a와 그림 b가 나란히 이어지는 줄을 두고, 맨 아래에 메서드·상태 코드·헤더의 뜻 노드를 놓은 그림",
+      "question": "버전이 바뀌면 무엇이 달라졌을까?",
+      "idleCaption": "브라우저가 서버 www.example.com에서 문서 /docs/guide와 그림 a, 그림 b를 받는 차례를 HTTP/1.0, HTTP/1.1, HTTP/2로 나눠 놓았다. 버튼을 고르면 판마다 연결을 몇 개 맺고 어떤 차례로 받는지 볼 수 있다.",
+      "legend": "연결 노드에서 나온 화살표는 그 연결로 받는 차례다. HTTP/2 박스에서 같은 높이에 나란한 그림 a와 그림 b는 함께 받는 것이다. 맨 아래 노드는 지금 쓰이는 HTTP/1.1, HTTP/2, HTTP/3이 함께 따르는 뜻이다.",
+      "nodes": {
+        "v10-conn-1": "연결 1",
+        "v10-doc": "문서",
+        "v10-conn-2": "연결 2",
+        "v10-img-a": "그림 a",
+        "v10-conn-3": "연결 3",
+        "v10-img-b": "그림 b",
+        "v11-conn": "연결",
+        "v11-doc": "문서",
+        "v11-img-a": "그림 a",
+        "v11-img-b": "그림 b",
+        "v2-conn": "연결",
+        "v2-doc": "문서",
+        "v2-img-a": "그림 a",
+        "v2-img-b": "그림 b",
+        "meaning": "메서드·상태 코드·헤더의 뜻"
+      },
+      "groups": {
+        "v10": "HTTP/1.0",
+        "v11": "HTTP/1.1",
+        "v2": "HTTP/2"
+      },
+      "notes": {
+        "v10-note": "요청마다 연결",
+        "v11-note": "한 연결에서 차례대로",
+        "v2-note": "한 연결에서 섞어서 동시에",
+        "same-note": "HTTP/1.1·HTTP/2·HTTP/3이 함께 따른다"
+      },
+      "scenarios": [
+        {
+          "id": "v10",
+          "label": "HTTP/1.0",
+          "caption": "HTTP/1.0의 기본 동작에서는 요청마다 연결을 맺고 응답을 받으면 닫는다. 문서와 그림 a, 그림 b를 받으려고 연결 1, 연결 2, 연결 3을 차례로 맺는다.",
+          "sources": [
+            "http-basics.http-versions"
+          ]
+        },
+        {
+          "id": "v11",
+          "label": "HTTP/1.1",
+          "caption": "HTTP/1.1에서는 연결 하나를 맺고 그 연결로 문서, 그림 a, 그림 b를 차례로 요청해 받는다. 한 연결에서 응답은 요청한 차례대로 온다. 메서드·상태 코드·헤더의 뜻은 HTTP/2·HTTP/3과 같다.",
+          "sources": [
+            "http-basics.http-versions"
+          ]
+        },
+        {
+          "id": "v2",
+          "label": "HTTP/2",
+          "caption": "HTTP/2에서는 연결 하나에서 그림 a와 그림 b의 요청을 앞의 응답을 기다리지 않고 함께 보내고, 두 응답이 잘게 나뉘어 섞여 오므로 두 그림을 동시에 받는다. 메시지를 나르는 꼴은 바뀌었지만 뜻은 HTTP/1.1과 같다.",
+          "sources": [
+            "http-basics.http-versions"
+          ]
+        }
+      ],
+      "sources": [
+        "http-basics.http-versions"
+      ]
     }
   },
   "tables": {},

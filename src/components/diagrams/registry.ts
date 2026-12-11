@@ -165,6 +165,7 @@ import { HopByHopDiagram } from './HopByHopDiagram'
 import { HostEndpointsDiagram } from './HostEndpointsDiagram'
 import { HostsFileDiagram } from './HostsFileDiagram'
 import { HttpExchangeDiagram } from './HttpExchangeDiagram'
+import { HttpVersionsDiagram } from './HttpVersionsDiagram'
 import { HttpdConfDiagram } from './HttpdConfDiagram'
 import { HttpsStackDiagram } from './HttpsStackDiagram'
 import { HubRepeatDiagram } from './HubRepeatDiagram'
@@ -280,6 +281,7 @@ import { PerfmonCollectorDiagram } from './PerfmonCollectorDiagram'
 import { PermissionClassesDiagram } from './PermissionClassesDiagram'
 import { PermissionStringDiagram } from './PermissionStringDiagram'
 import { PermissionsBoundaryDiagram } from './PermissionsBoundaryDiagram'
+import { PersistentConnectionDiagram } from './PersistentConnectionDiagram'
 import { PingOptionsDiagram } from './PingOptionsDiagram'
 import { PingResultDiagram } from './PingResultDiagram'
 import { PipeFlowDiagram } from './PipeFlowDiagram'
@@ -782,6 +784,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'uri-web-server.web-was-separation': WebWasTierDiagram,
   'http-basics.http': HttpExchangeDiagram,
   'http-basics.stateless': StatelessServersDiagram,
+  'http-basics.persistent-connection': PersistentConnectionDiagram,
+  'http-basics.http-versions': HttpVersionsDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
