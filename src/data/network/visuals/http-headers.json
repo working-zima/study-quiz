@@ -202,6 +202,113 @@
       "sources": [
         "http-headers.representation-headers"
       ]
+    },
+    "content-type-mime": {
+      "label": "서버가 /docs/guide와 /api/notes 요청에 돌려준 두 응답의 Content-Type 줄을 종류·세부 종류·매개변수 칸으로 나누고, 브라우저가 그 값에 따라 본문을 다르게 다루는 것을 보이는 도식",
+      "svgLabel": "/docs/guide의 응답 박스 안에 Content-Type:과 text, /, html, ;, charset=utf-8을, 박스 아래에 HTML 문서로 그린다를, /api/notes의 응답 박스 안에 Content-Type:과 application, /, json을, 박스 아래에 JSON 데이터로 받는다를 놓은 그림",
+      "question": "브라우저는 받은 본문이 무엇인지 어떻게 알까?",
+      "idleCaption": "서버 www.example.com이 /docs/guide와 /api/notes 요청에 돌려준 두 응답의 Content-Type 줄을, 값을 빗금(/)과 쌍반점(;)에서 칸으로 나눠 그렸다. 두 경로 모두 끝에 확장자가 없다. 버튼을 고르면 브라우저가 이 줄을 보고 본문을 어떻게 다루는지 볼 수 있다.",
+      "legend": "상자 하나가 헤더 줄의 한 칸이다. 이름 칸 Content-Type: 뒤에 값을 빗금과 쌍반점에서 나눈 칸을 잇고, 곁말로 종류·세부 종류·매개변수를 짚었다. 응답 박스 아래의 상자는 그 응답을 받은 브라우저가 이 줄의 값을 보고 하는 일이고, 화살표가 그 상자를 가리킨다.",
+      "nodes": {
+        "a-name": "Content-Type:",
+        "a-type": "text",
+        "a-slash": "/",
+        "a-sub": "html",
+        "a-semi": ";",
+        "a-param": "charset=utf-8",
+        "r-html": "HTML 문서로 그린다",
+        "b-name": "Content-Type:",
+        "b-type": "application",
+        "b-slash": "/",
+        "b-sub": "json",
+        "r-json": "JSON 데이터로 받는다"
+      },
+      "groups": {
+        "html-response": "/docs/guide의 응답",
+        "json-response": "/api/notes의 응답"
+      },
+      "notes": {
+        "a-type-note": "종류",
+        "a-sub-note": "세부 종류",
+        "a-param-note": "매개변수",
+        "b-type-note": "종류",
+        "b-sub-note": "세부 종류"
+      },
+      "scenarios": [
+        {
+          "id": "html",
+          "label": "HTML 문서",
+          "caption": "/docs/guide의 응답에 실린 Content-Type: text/html; charset=utf-8에서 종류는 text, 세부 종류는 html이고, 쌍반점 뒤의 charset=utf-8은 매개변수다. 브라우저는 이 줄을 보고 본문의 글자를 UTF-8 방식으로 읽고, 본문을 HTML 문서로 그린다.",
+          "sources": [
+            "http-headers.content-type"
+          ]
+        },
+        {
+          "id": "json",
+          "label": "JSON 데이터",
+          "caption": "/api/notes의 응답에 실린 Content-Type: application/json은 종류가 application, 세부 종류가 json이고 매개변수는 없다. 브라우저는 이 줄을 보고 본문이 HTML 문서가 아니라 JSON 데이터라는 것을 알고, JSON 데이터로 받는다.",
+          "sources": [
+            "http-headers.content-type"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.content-type"
+      ]
+    },
+    "content-encoding": {
+      "label": "서버가 /docs/guide의 HTML 문서를 gzip으로 압축해 보낼 때와 압축하지 않고 보낼 때, 응답에 실리는 줄과 브라우저가 본문을 읽는 차례를 견주는 도식",
+      "svgLabel": "gzip으로 압축해 보낼 때 박스 안에 서버의 HTML 문서와 gzip으로 압축, 응답 메시지의 Content-Encoding:과 gzip, Content-Type:과 text/html; charset=utf-8, 브라우저의 압축을 푼다와 HTML 문서를, 압축하지 않고 보낼 때 박스 안에 서버의 압축하지 않음, 응답 메시지의 Content-Type:과 text/html; charset=utf-8, 브라우저의 그대로 읽는다를 놓은 그림",
+      "question": "압축해서 보낸 본문은 어떻게 원래대로 돌아올까?",
+      "idleCaption": "서버 www.example.com이 /docs/guide의 HTML 문서를 gzip으로 압축해 보낼 때와 압축하지 않고 보낼 때를 위아래 박스에 나눠 그렸다. 버튼을 고르면 응답에 실리는 줄과 브라우저가 본문을 읽는 차례를 따로 볼 수 있다.",
+      "legend": "박스 하나가 한 장면이고, 곁말 서버·응답 메시지·브라우저는 곁의 상자가 누구의 것인지 알린다. 헤더 줄은 이름과 값 두 칸으로 나눴고, 화살표는 일이 일어나는 차례를 가리킨다.",
+      "nodes": {
+        "s-doc": "HTML 문서",
+        "s-gzip": "gzip으로 압축",
+        "enc-name": "Content-Encoding:",
+        "enc-value": "gzip",
+        "g-type-name": "Content-Type:",
+        "g-type-value": "text/html; charset=utf-8",
+        "b-gunzip": "압축을 푼다",
+        "b-doc": "HTML 문서",
+        "s-plain": "압축하지 않음",
+        "p-type-name": "Content-Type:",
+        "p-type-value": "text/html; charset=utf-8",
+        "b-plain": "그대로 읽는다"
+      },
+      "groups": {
+        "gzip": "gzip으로 압축해 보낼 때",
+        "plain": "압축하지 않고 보낼 때"
+      },
+      "notes": {
+        "gzip-server": "서버",
+        "gzip-response": "응답 메시지",
+        "gzip-browser": "브라우저",
+        "plain-server": "서버",
+        "plain-response": "응답 메시지",
+        "plain-browser": "브라우저"
+      },
+      "scenarios": [
+        {
+          "id": "gzip",
+          "label": "gzip으로 압축",
+          "caption": "서버는 HTML 문서를 gzip으로 압축하고, 응답에 Content-Encoding: gzip을 실어 압축한 방식을 알린다. 브라우저는 이 줄을 보고 같은 방식으로 압축을 풀어 원래의 HTML 문서를 얻는다. Content-Type 줄은 압축하지 않았을 때와 똑같다.",
+          "sources": [
+            "http-headers.content-encoding"
+          ]
+        },
+        {
+          "id": "plain",
+          "label": "압축하지 않음",
+          "caption": "서버가 HTML 문서를 압축하지 않고 보내면 응답에 Content-Encoding 줄이 없고, Content-Type 줄만 본문의 종류를 알린다. 브라우저는 풀 것이 없으므로 본문을 풀지 않고 그대로 읽는다.",
+          "sources": [
+            "http-headers.content-encoding"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.content-encoding"
+      ]
     }
   },
   "tables": {},

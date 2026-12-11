@@ -67,6 +67,8 @@ import { CongestionLoopDiagram } from './CongestionLoopDiagram'
 import { ConnectionCloseDiagram } from './ConnectionCloseDiagram'
 import { ContainerImageDiagram } from './ContainerImageDiagram'
 import { ContainerIsolationDiagram } from './ContainerIsolationDiagram'
+import { ContentEncodingDiagram } from './ContentEncodingDiagram'
+import { ContentTypeMimeDiagram } from './ContentTypeMimeDiagram'
 import { ControlTimingDiagram } from './ControlTimingDiagram'
 import { CostAnalysisDiagram } from './CostAnalysisDiagram'
 import { CostFactorsDiagram } from './CostFactorsDiagram'
@@ -818,6 +820,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-headers.user-agent-referer': UserAgentRefererDiagram,
   'http-headers.server-date': ServerDateHeadersDiagram,
   'http-headers.representation-headers': RepresentationHeadersDiagram,
+  'http-headers.content-type': ContentTypeMimeDiagram,
+  'http-headers.content-encoding': ContentEncodingDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
