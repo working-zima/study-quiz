@@ -81,6 +81,96 @@
       "sources": [
         "uri-web-server.url-urn"
       ]
+    },
+    "url-parts": {
+      "label": "URL 하나를 부분마다 칸으로 나눠 차례대로 잇고, 칸마다 그 부분의 이름을 붙인 도식",
+      "svgLabel": "https, ://, www.example.com:8443, /docs/guide, ?, lang=ko&page=2, #, install을 칸으로 이어 놓고, 칸 아래에 스킴·authority·경로·쿼리·프래그먼트라는 이름을 붙인 그림",
+      "question": "URL은 어떤 부분으로 나뉠까?",
+      "idleCaption": "칸을 차례대로 이으면 URL https://www.example.com:8443/docs/guide?lang=ko&page=2#install 하나가 된다. 버튼을 고르면 앞부분과 뒷부분이 저마다 무엇을 정하는지 볼 수 있다.",
+      "legend": "위쪽 칸들은 URL을 부분마다 나눈 것이고, 칸 바로 아래 상자는 그 부분의 이름이다. 이름이 붙지 않은 좁은 칸은 부분 사이를 가르는 구분 글자다.",
+      "nodes": {
+        "scheme": "https",
+        "scheme-sep": "://",
+        "authority": "www.example.com:8443",
+        "path": "/docs/guide",
+        "query-sep": "?",
+        "query": "lang=ko&page=2",
+        "fragment-sep": "#",
+        "fragment": "install",
+        "scheme-name": "스킴",
+        "authority-name": "authority",
+        "path-name": "경로",
+        "query-name": "쿼리",
+        "fragment-name": "프래그먼트"
+      },
+      "scenarios": [
+        {
+          "id": "server",
+          "label": "어느 서버로",
+          "caption": "앞부분은 스킴 https와 authority www.example.com:8443이다. 스킴은 URL의 나머지를 어떤 규칙으로 읽을지 정하고, authority는 자원을 가진 서버가 어느 컴퓨터인지와 그 안의 몇 번 포트인지 적는다. 둘이 함께 어떤 규칙으로 어느 서버에 닿을지 정한다.",
+          "sources": [
+            "uri-web-server.url-structure"
+          ]
+        },
+        {
+          "id": "resource",
+          "label": "서버 안의 무엇을",
+          "caption": "뒷부분은 경로 /docs/guide, 쿼리 lang=ko&page=2, 프래그먼트 install이다. 경로와 쿼리는 그 서버 안에서 어느 자원인지 가리키고, 프래그먼트는 받은 자원 안의 한 부분을 가리킨다. 구분 글자 ?와 #는 쿼리와 프래그먼트가 시작되는 곳을 알린다.",
+          "sources": [
+            "uri-web-server.url-structure"
+          ]
+        }
+      ],
+      "sources": [
+        "uri-web-server.url-structure"
+      ]
+    },
+    "url-authority": {
+      "label": "포트를 적은 URL과 적지 않은 URL이 같은 서버의 어느 포트로 연결하는지 견주는 도식",
+      "svgLabel": "https://www.example.com:8443과 https://www.example.com을 칸으로 나눠 두 줄로 놓고, 포트 443과 포트 8443이 든 서버 www.example.com 박스를 함께 둔 그림",
+      "question": "포트를 적지 않으면 어느 포트로 갈까?",
+      "idleCaption": "두 줄은 같은 호스트 www.example.com을 적은 https URL의 앞부분이고, 위 줄에만 포트 8443이 적혀 있다. 버튼을 고르면 각 URL로 서버의 어느 포트에 연결하는지 볼 수 있다.",
+      "legend": "두 줄은 URL을 스킴부터 authority 끝까지 칸으로 나눈 것으로, www.example.com 칸이 호스트이고 쌍점 뒤 칸이 포트다. 서버 박스 안의 두 상자는 요청을 기다리는 포트이고, 화살표는 연결할 포트를 정하는 칸에서 그 포트로 간다.",
+      "nodes": {
+        "a-scheme": "https",
+        "a-sep": "://",
+        "a-host": "www.example.com",
+        "a-colon": ":",
+        "a-port": "8443",
+        "b-scheme": "https",
+        "b-sep": "://",
+        "b-host": "www.example.com",
+        "port-443": "포트 443",
+        "port-8443": "포트 8443"
+      },
+      "groups": {
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "written": "URL에 적은 포트",
+        "default": "https의 기본 포트"
+      },
+      "scenarios": [
+        {
+          "id": "written",
+          "label": "포트를 적으면",
+          "caption": "https://www.example.com:8443/docs/guide처럼 호스트 뒤 쌍점에 포트를 적으면, 브라우저는 컴퓨터 www.example.com의 8443번 포트로 연결해 그 번호에서 기다리는 프로그램에 요청한다.",
+          "sources": [
+            "uri-web-server.url-authority"
+          ]
+        },
+        {
+          "id": "default",
+          "label": "포트를 적지 않으면",
+          "caption": "https://www.example.com/docs/guide처럼 포트를 적지 않으면, 브라우저는 스킴 https가 정한 기본 포트인 443번으로 같은 컴퓨터에 연결한다. 스킴이 http였다면 80번으로 연결한다.",
+          "sources": [
+            "uri-web-server.url-authority"
+          ]
+        }
+      ],
+      "sources": [
+        "uri-web-server.url-authority"
+      ]
     }
   },
   "tables": {},

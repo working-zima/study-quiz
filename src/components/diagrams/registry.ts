@@ -429,6 +429,8 @@ import { UdpDeliveryDiagram } from './UdpDeliveryDiagram'
 import { UdpHeaderDiagram } from './UdpHeaderDiagram'
 import { UnreachableDiagram } from './UnreachableDiagram'
 import { UriKindsDiagram } from './UriKindsDiagram'
+import { UrlAuthorityDiagram } from './UrlAuthorityDiagram'
+import { UrlPartsDiagram } from './UrlPartsDiagram'
 import { UrlUrnDiagram } from './UrlUrnDiagram'
 import { UseraddOptionsDiagram } from './UseraddOptionsDiagram'
 import { ViColonCommandsDiagram } from './ViColonCommandsDiagram'
@@ -764,6 +766,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'app-protocols-mgmt-security.sip': SipCallDiagram,
   'uri-web-server.uri': UriKindsDiagram,
   'uri-web-server.url-urn': UrlUrnDiagram,
+  'uri-web-server.url-structure': UrlPartsDiagram,
+  'uri-web-server.url-authority': UrlAuthorityDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
