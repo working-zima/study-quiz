@@ -127,6 +127,7 @@ import { EmrRuntimeRoleDiagram } from './EmrRuntimeRoleDiagram'
 import { EncapsulationDiagram } from './EncapsulationDiagram'
 import { EntraConnectDiagram } from './EntraConnectDiagram'
 import { ErrorControlWaysDiagram } from './ErrorControlWaysDiagram'
+import { EtagValidationDiagram } from './EtagValidationDiagram'
 import { EtcFilesDiagram } from './EtcFilesDiagram'
 import { EtherTypeLengthDiagram } from './EtherTypeLengthDiagram'
 import { EthernetFrameDiagram } from './EthernetFrameDiagram'
@@ -842,6 +843,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-cache.freshness': FreshStaleDiagram,
   'http-cache.cache-validation': CacheValidationDiagram,
   'http-cache.last-modified': LastModifiedValidationDiagram,
+  'http-cache.etag': EtagValidationDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

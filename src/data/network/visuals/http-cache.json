@@ -329,6 +329,61 @@
       "sources": [
         "http-cache.last-modified"
       ]
+    },
+    "etag-validation": {
+      "label": "서버가 처음 응답에 실어 보낸 ETag 값을 브라우저가 저장했다가 확인 요청의 If-None-Match에 그대로 실어 보내고, 서버가 그 값을 자기가 가진 지금 ETag 값과 견주어 같으면 304 Not Modified를, 다르면 200 OK와 새 본문, 새 ETag를 돌려주는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥에 캐시에 저장, GET /css/site.css와 If-None-Match: \"v1\", 곁말 받은 값을 그대로 실음, 저장한 파일을 씀, 새 파일로 바꿈을, 오른쪽 서버 www.example.com 기둥에 붙여 쌓은 200 OK와 ETag: \"v1\", 곁말 가진 태그와 견준다, 파일이 그대로일 때의 박스(지금 ETag \"v1\", 304 Not Modified와 ETag: \"v1\", 곁말 본문 없음), 파일이 고쳐졌을 때의 박스(지금 ETag \"v2\", 200 OK와 ETag: \"v2\", 새 본문)를 놓은 그림",
+      "question": "서버가 붙인 태그로 바뀌었는지 어떻게 확인할까?",
+      "idleCaption": "왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 서버가 /css/site.css의 처음 응답에 ETag로 파일의 지금 판에 붙인 엔터티 태그 \"v1\"을 알리면, 브라우저는 그 값을 저장해 두었다가 확인 요청의 If-None-Match에 그대로 싣는다. 버튼을 고르면 서버의 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.",
+      "legend": "화살표는 일이 이어지는 차례와 요청·응답이 가는 방향이다. 붙여 쌓은 노드는 한 메시지의 첫 줄과 헤더 줄, 본문이고, 「지금 ETag」는 서버가 그때 그 파일에 붙여 둔 엔터티 태그다.",
+      "nodes": {
+        "first-status": "200 OK",
+        "first-etag": "ETag: \"v1\"",
+        "saved": "캐시에 저장",
+        "req-line": "GET /css/site.css",
+        "inm": "If-None-Match: \"v1\"",
+        "now-v1": "지금 ETag \"v1\"",
+        "nm-status": "304 Not Modified",
+        "nm-etag": "ETag: \"v1\"",
+        "nm-use": "저장한 파일을 씀",
+        "now-v2": "지금 ETag \"v2\"",
+        "m-status": "200 OK",
+        "m-etag": "ETag: \"v2\"",
+        "m-body": "새 본문",
+        "m-replace": "새 파일로 바꿈"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com",
+        "same-box": "파일이 그대로일 때",
+        "changed-box": "파일이 고쳐졌을 때"
+      },
+      "notes": {
+        "same-value": "받은 값을 그대로 실음",
+        "compare": "가진 태그와 견준다",
+        "no-body": "본문 없음"
+      },
+      "scenarios": [
+        {
+          "id": "same",
+          "label": "태그가 같음",
+          "caption": "서버의 파일이 그대로라 지금 ETag 값도 \"v1\"이면, 보내온 If-None-Match의 \"v1\"과 같으므로 서버는 본문 없이 304 Not Modified로 답한다. 이 응답에도 ETag: \"v1\"이 실려 오고, 브라우저는 저장해 둔 파일을 쓴다.",
+          "sources": [
+            "http-cache.etag"
+          ]
+        },
+        {
+          "id": "changed",
+          "label": "태그가 다름",
+          "caption": "그사이 파일이 고쳐져 서버가 새 엔터티 태그 \"v2\"를 붙였으면, 보내온 \"v1\"과 다르므로 서버는 200 OK인 응답에 새 파일을 본문으로 담고 ETag: \"v2\"를 실어 보낸다. 브라우저는 저장해 둔 옛 파일을 새 파일로 바꾸고, 다음 검증 때는 \"v2\"를 싣는다.",
+          "sources": [
+            "http-cache.etag"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.etag"
+      ]
     }
   },
   "tables": {},
