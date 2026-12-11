@@ -430,7 +430,9 @@ import { UdpHeaderDiagram } from './UdpHeaderDiagram'
 import { UnreachableDiagram } from './UnreachableDiagram'
 import { UriKindsDiagram } from './UriKindsDiagram'
 import { UrlAuthorityDiagram } from './UrlAuthorityDiagram'
+import { UrlFragmentDiagram } from './UrlFragmentDiagram'
 import { UrlPartsDiagram } from './UrlPartsDiagram'
+import { UrlPathQueryDiagram } from './UrlPathQueryDiagram'
 import { UrlUrnDiagram } from './UrlUrnDiagram'
 import { UseraddOptionsDiagram } from './UseraddOptionsDiagram'
 import { ViColonCommandsDiagram } from './ViColonCommandsDiagram'
@@ -768,6 +770,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'uri-web-server.url-urn': UrlUrnDiagram,
   'uri-web-server.url-structure': UrlPartsDiagram,
   'uri-web-server.url-authority': UrlAuthorityDiagram,
+  'uri-web-server.url-path-query': UrlPathQueryDiagram,
+  'uri-web-server.url-fragment': UrlFragmentDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
