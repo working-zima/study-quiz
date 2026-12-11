@@ -164,6 +164,7 @@ import { HierarchyInheritanceDiagram } from './HierarchyInheritanceDiagram'
 import { HopByHopDiagram } from './HopByHopDiagram'
 import { HostEndpointsDiagram } from './HostEndpointsDiagram'
 import { HostsFileDiagram } from './HostsFileDiagram'
+import { Http2StreamsDiagram } from './Http2StreamsDiagram'
 import { HttpExchangeDiagram } from './HttpExchangeDiagram'
 import { HttpVersionsDiagram } from './HttpVersionsDiagram'
 import { HttpdConfDiagram } from './HttpdConfDiagram'
@@ -786,6 +787,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-basics.stateless': StatelessServersDiagram,
   'http-basics.persistent-connection': PersistentConnectionDiagram,
   'http-basics.http-versions': HttpVersionsDiagram,
+  'http-basics.http2': Http2StreamsDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
