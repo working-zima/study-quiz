@@ -276,6 +276,59 @@
       "sources": [
         "http-cache.cache-validation"
       ]
+    },
+    "last-modified-validation": {
+      "label": "서버가 처음 응답에 실어 보낸 Last-Modified 값을 브라우저가 저장했다가 확인 요청의 If-Modified-Since에 그대로 실어 보내고, 파일이 그대로면 304 Not Modified를, 고쳐졌으면 200 OK와 새 본문, 새 Last-Modified를 받는 것을 보이는 도식",
+      "svgLabel": "위에서부터 서버가 보낸 처음 응답 박스(200 OK, Last-Modified:, Tue, 01 Dec 2026 09:00:00 GMT), 브라우저가 캐시에 저장, 브라우저가 보낸 확인 요청 박스(GET /css/site.css, If-Modified-Since:, Tue, 01 Dec 2026 09:00:00 GMT와 곁말 받은 값을 그대로 실음), 파일이 그대로일 때의 응답 박스(304 Not Modified), 파일이 고쳐졌을 때의 응답 박스(200 OK, Last-Modified:, Sat, 12 Dec 2026 09:00:00 GMT, 새 본문)를 차례로 놓은 그림",
+      "question": "마지막으로 바뀐 시각으로 어떻게 확인할까?",
+      "idleCaption": "위에서 아래로 차례대로 읽는다. 서버 www.example.com이 /css/site.css의 처음 응답에 Last-Modified로 파일이 마지막으로 바뀐 시각을 알리면, 브라우저는 그 값을 저장해 두었다가 확인 요청의 If-Modified-Since에 그대로 싣는다. 버튼을 고르면 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.",
+      "legend": "화살표는 일이 이어지는 차례다. 헤더 줄은 쌍점으로 끝나는 이름 칸과 값 칸으로 나눴고, 응답은 서버가, 확인 요청은 브라우저가 보낸 것이다.",
+      "nodes": {
+        "first-status": "200 OK",
+        "first-lm-name": "Last-Modified:",
+        "first-lm-value": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "saved": "브라우저가 캐시에 저장",
+        "req-line": "GET /css/site.css",
+        "ims-name": "If-Modified-Since:",
+        "ims-value": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "nm-response": "304 Not Modified",
+        "m-status": "200 OK",
+        "m-lm-name": "Last-Modified:",
+        "m-lm-value": "Sat, 12 Dec 2026 09:00:00 GMT",
+        "m-body": "새 본문"
+      },
+      "groups": {
+        "first-response": "서버가 보낸 처음 응답",
+        "check-request": "브라우저가 보낸 확인 요청",
+        "unchanged-response": "파일이 그대로일 때의 응답",
+        "changed-response": "파일이 고쳐졌을 때의 응답"
+      },
+      "notes": {
+        "same-value": "받은 값을 그대로 실음",
+        "no-body": "본문 없음",
+        "new-value": "새 Last-Modified 값"
+      },
+      "scenarios": [
+        {
+          "id": "unchanged",
+          "label": "바뀌지 않음",
+          "caption": "파일이 그 뒤로 바뀌지 않았으면, 서버는 지금 파일이 마지막으로 바뀐 시각이 If-Modified-Since의 값 Tue, 01 Dec 2026 09:00:00 GMT와 같은 것을 보고 본문 없이 304 Not Modified로 답한다. 브라우저는 저장해 둔 파일을 쓴다.",
+          "sources": [
+            "http-cache.last-modified"
+          ]
+        },
+        {
+          "id": "changed",
+          "label": "바뀜",
+          "caption": "그사이 파일이 고쳐졌으면, 서버는 200 OK인 응답에 새 파일을 본문으로 담고 새 Last-Modified 값 Sat, 12 Dec 2026 09:00:00 GMT를 실어 보낸다. 브라우저는 저장해 둔 옛 응답을 새 응답으로 바꾸고, 다음 검증 때는 이 새 값을 싣는다.",
+          "sources": [
+            "http-cache.last-modified"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.last-modified"
+      ]
     }
   },
   "tables": {},

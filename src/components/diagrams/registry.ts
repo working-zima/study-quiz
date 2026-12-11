@@ -221,6 +221,7 @@ import { L4SwitchNatDiagram } from './L4SwitchNatDiagram'
 import { L7SwitchUrlDiagram } from './L7SwitchUrlDiagram'
 import { LakePermissionsDiagram } from './LakePermissionsDiagram'
 import { LanWanDiagram } from './LanWanDiagram'
+import { LastModifiedValidationDiagram } from './LastModifiedValidationDiagram'
 import { LayerJourneyDiagram } from './LayerJourneyDiagram'
 import { LayerMappingDiagram } from './LayerMappingDiagram'
 import { LeftoverResourcesDiagram } from './LeftoverResourcesDiagram'
@@ -840,6 +841,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-cache.no-cache-no-store': NoCacheNoStoreDiagram,
   'http-cache.freshness': FreshStaleDiagram,
   'http-cache.cache-validation': CacheValidationDiagram,
+  'http-cache.last-modified': LastModifiedValidationDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
