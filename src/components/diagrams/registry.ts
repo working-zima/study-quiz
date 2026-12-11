@@ -167,6 +167,8 @@ import { HostsFileDiagram } from './HostsFileDiagram'
 import { Http2StreamsDiagram } from './Http2StreamsDiagram'
 import { Http3QuicDiagram } from './Http3QuicDiagram'
 import { HttpExchangeDiagram } from './HttpExchangeDiagram'
+import { HttpMessagePartsDiagram } from './HttpMessagePartsDiagram'
+import { HttpMethodsDiagram } from './HttpMethodsDiagram'
 import { HttpVersionsDiagram } from './HttpVersionsDiagram'
 import { HttpdConfDiagram } from './HttpdConfDiagram'
 import { HttpsStackDiagram } from './HttpsStackDiagram'
@@ -790,6 +792,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-basics.http-versions': HttpVersionsDiagram,
   'http-basics.http2': Http2StreamsDiagram,
   'http-basics.http3': Http3QuicDiagram,
+  'http-messages.http-message': HttpMessagePartsDiagram,
+  'http-messages.http-methods': HttpMethodsDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

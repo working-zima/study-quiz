@@ -1,0 +1,111 @@
+{
+  "diagrams": {
+    "http-message-parts": {
+      "label": "브라우저가 보낸 HTTP 요청 메시지와 서버가 돌려준 응답 메시지를 시작줄·헤더·빈 줄·본문으로 나눠 줄마다 쌓은 도식",
+      "svgLabel": "요청 메시지 박스 안에 GET, /docs/guide, HTTP/1.1과 Host: www.example.com, 글자 없음을, 응답 메시지 박스 안에 HTTP/1.1, 200, OK와 Content-Type: text/html, 글자 없음, HTML 문서 내용을 위에서 아래로 쌓은 그림",
+      "question": "HTTP 메시지는 어떤 줄로 이루어질까?",
+      "idleCaption": "브라우저가 www.example.com에 보낸 요청 메시지와 서버가 돌려준 응답 메시지를 줄마다 나눠 위에서부터 차례대로 쌓았다. 버튼을 고르면 요청줄과 상태줄의 세 칸이 저마다 무엇인지 볼 수 있다.",
+      "legend": "상자 하나가 메시지의 한 줄이고, 왼쪽 곁말은 그 줄이 메시지의 어느 부분인지 알린다. 첫 줄은 칸마다 나눠 그렸고, 글자 없음 상자는 아무 글자도 없는 빈 줄이다.",
+      "nodes": {
+        "req-method": "GET",
+        "req-target": "/docs/guide",
+        "req-version": "HTTP/1.1",
+        "req-host": "Host: www.example.com",
+        "req-empty": "글자 없음",
+        "res-version": "HTTP/1.1",
+        "res-code": "200",
+        "res-reason": "OK",
+        "res-type": "Content-Type: text/html",
+        "res-empty": "글자 없음",
+        "res-body": "HTML 문서 내용"
+      },
+      "groups": {
+        "request": "요청 메시지",
+        "response": "응답 메시지"
+      },
+      "notes": {
+        "request-line": "요청줄",
+        "request-header": "헤더",
+        "request-empty": "빈 줄",
+        "status-line": "상태줄",
+        "response-header": "헤더",
+        "response-empty": "빈 줄",
+        "response-body": "본문",
+        "method-name": "메서드",
+        "target-name": "요청 대상",
+        "request-version-name": "버전",
+        "response-version-name": "버전",
+        "code-name": "상태 코드",
+        "reason-name": "이유 문구"
+      },
+      "scenarios": [
+        {
+          "id": "request",
+          "label": "요청 메시지",
+          "caption": "요청 메시지의 첫 줄은 요청줄이고, 메서드 GET, 요청 대상 /docs/guide, 버전 HTTP/1.1 차례로 적는다. 그 아래 Host 헤더가 요청이 향하는 서버의 이름을 알린다. 이 요청은 실어 보낼 내용이 없어 빈 줄에서 메시지가 끝난다.",
+          "sources": [
+            "http-messages.http-message"
+          ]
+        },
+        {
+          "id": "response",
+          "label": "응답 메시지",
+          "caption": "응답 메시지의 첫 줄은 상태줄이고, 버전 HTTP/1.1, 상태 코드 200, 이유 문구 OK 차례로 적어 요청을 잘 처리했다고 알린다. 헤더 Content-Type이 본문의 종류를 알리고, 빈 줄 다음부터 HTML 문서의 내용이 본문으로 이어진다.",
+          "sources": [
+            "http-messages.http-message"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.http-message"
+      ]
+    },
+    "http-methods": {
+      "label": "같은 요청 대상 /notes/42에 메서드 GET·HEAD·DELETE를 바꿔 보낼 때 서버가 하는 일이 달라지는 것을 보이는 도식",
+      "svgLabel": "GET, HEAD, DELETE 상자가 /notes/42 상자로 이어지고, 그 너머에 메모 내용을 돌려준다, 본문 없이 헤더를 돌려준다, 메모를 지운다 상자를 둔 그림",
+      "question": "같은 주소에 메서드만 바꾸면 무엇이 달라질까?",
+      "idleCaption": "서버 www.example.com의 메모 /notes/42 하나에 브라우저가 메서드를 바꿔 가며 요청하는 그림이다. 버튼을 고르면 GET·HEAD·DELETE마다 서버가 그 메모에 무엇을 하는지 볼 수 있다.",
+      "legend": "메서드 상자에서 나온 화살표는 요청 대상 /notes/42로 가고, 거기서 나온 화살표는 서버가 그 요청을 받아 하는 일을 가리킨다.",
+      "nodes": {
+        "get": "GET",
+        "head": "HEAD",
+        "delete": "DELETE",
+        "resource": "/notes/42",
+        "result-get": "메모 내용을 돌려준다",
+        "result-head": "본문 없이 헤더를 돌려준다",
+        "result-delete": "메모를 지운다"
+      },
+      "scenarios": [
+        {
+          "id": "get",
+          "label": "GET",
+          "caption": "요청줄 GET /notes/42 HTTP/1.1로 요청하면, 서버는 42번 메모의 내용을 본문에 담아 돌려준다. GET은 요청 대상이 가리키는 자원의 지금 내용을 보내 달라는 메서드다.",
+          "sources": [
+            "http-messages.http-methods"
+          ]
+        },
+        {
+          "id": "head",
+          "label": "HEAD",
+          "caption": "같은 요청 대상에 HEAD로 요청하면, 서버는 GET일 때와 같은 헤더를 돌려주고 메모 내용을 담은 본문은 보내지 않는다. 내용을 내려받지 않고 정보만 알아볼 때 쓴다.",
+          "sources": [
+            "http-messages.http-methods"
+          ]
+        },
+        {
+          "id": "delete",
+          "label": "DELETE",
+          "caption": "같은 요청 대상에 DELETE로 요청하면, 서버는 42번 메모를 지우고 그 뒤로는 이 요청 대상으로 그 메모를 내주지 않는다. 요청 대상은 그대로이고 메서드만 바뀌었다.",
+          "sources": [
+            "http-messages.http-methods"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.http-methods"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}
