@@ -1,0 +1,96 @@
+{
+  "project": "Study Quiz",
+  "phase": "85-network-uri-http-messages",
+  "steps": [
+    {
+      "step": 0,
+      "name": "uri-web-sources",
+      "status": "pending"
+    },
+    {
+      "step": 1,
+      "name": "uri-url-urn",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "url-structure-authority",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "path-query-fragment",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "name": "web-server-was",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "name": "web-was-separation-review",
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "name": "http-basics-sources",
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "name": "http-stateless",
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "name": "persistent-connection-versions",
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "name": "http2",
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "name": "http3-review",
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "name": "http-messages-sources",
+      "status": "pending"
+    },
+    {
+      "step": 12,
+      "name": "message-methods",
+      "status": "pending"
+    },
+    {
+      "step": 13,
+      "name": "get-post-put-patch",
+      "status": "pending"
+    },
+    {
+      "step": 14,
+      "name": "safe-idempotent-status-codes",
+      "status": "pending"
+    },
+    {
+      "step": 15,
+      "name": "success-redirection",
+      "status": "pending"
+    },
+    {
+      "step": 16,
+      "name": "client-error-4xx",
+      "status": "pending"
+    },
+    {
+      "step": 17,
+      "name": "server-error-review",
+      "status": "pending"
+    }
+  ]
+}
