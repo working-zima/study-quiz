@@ -242,6 +242,7 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 **MDN과 RFC가 다르게 말하는 곳은 RFC를 따른다** — MDN 「403 Forbidden」의 「인증하거나 다시 인증해도 달라지지 않는다」와 「HTTP messages」의 「201 Created 응답에는 본문이 없다」(아래 해당 항목의 「(phase 85 step 11)」 줄).
 **기출이 묻지 않는 것은 사실로 가져오지 않았다** — CONNECT·OPTIONS·TRACE의 세부, 1xx 코드 하나하나, 300·303·305·405·410·502·504 같은 강의·면접에 없는 코드, 조건부 요청과 캐시의 세부, 콘텐츠 협상, CORS, REST, 인증 방식의 세부, 레지스트리에 새로 오른 메서드 QUERY(RFC 10008 — 이름만 보았다).
 헤더 하나하나의 규칙은 phase 86의 몫이라 `Host`·`Location`·`Retry-After`·`WWW-Authenticate`는 그 메시지·상태 코드에 필요한 한 줄까지만 적었다.
+「(phase 85 step 14)」가 붙은 줄은 phase 85 step 14에서 `http-messages.status-codes`의 문항 n439를 쓰며 아래 IANA 항목에 더했다(2026-12-11) — 문항이 「모르는 상태 코드」로 쓰는 번호 471이 등록되지 않은 번호인지 HTTP Status Code Registry의 XML판을 IPv4로 다시 받아 확인했다.
 
 ---
 
@@ -10418,6 +10419,8 @@ https://www.iana.org/assignments/http-status-codes/http-status-codes.xml
   표의 「캐시 가능」 칸은 POST만 L20의 처리대로 한정해 쓰고, 「요청에 본문이 있음」 칸의 GET·HEAD·DELETE 「아니요」는 RFC 9110의 「정해진 뜻이 없어 보내지 않는 것이 좋다」(SHOULD NOT)로 쓴다(위 RFC 9110 항목의 GET·HEAD·DELETE 줄). 표의 RFC 7231은 RFC 9110이 폐기했다
 - **상태 코드의 이름과 근거**: 200 OK, 201 Created, 202 Accepted, 203 Non-Authoritative Information, 204 No Content, 301 Moved Permanently, 302 Found, 304 Not Modified, 307 Temporary Redirect, 308 Permanent Redirect, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 408 Request Timeout,
   500 Internal Server Error, 501 Not Implemented, 503 Service Unavailable은 RFC 9110 §15의 각 절이, 429 Too Many Requests는 RFC 6585가 근거다. 이름은 이 영문 그대로 쓴다(강의 p434–p437의 이름과 같다)
+- (phase 85 step 14, 2026-12-11 「HTTP Status Code Registry」 XML판을 IPv4로 다시 받아 읽음 — 마지막 갱신 2026-12-08 그대로) **471은 등록되지 않은 번호다** — 4xx 가운데 452~499가 「Unassigned」로 남아 있다. RFC 9110 §15가 클라이언트가 모르는 코드를 그 범주의 x00으로 다루는 예로 드는 번호도 471이다(위 RFC 9110 항목의 「(phase 85 step 11)」 상태 코드 줄). 그래서 문항이 「브라우저가 뜻을 모르는 코드」로 이 번호를 써도 실제로 쓰이는 코드를 없는 것처럼 외우게 하지 않는다
+  쓰인 곳: (phase 85 step 14) 문항 n439(모르는 상태 코드 471을 400처럼 다룬다)
 - 쓰지 않는 것: 레지스트리의 다른 메서드(WebDAV의 COPY·LOCK 같은 것, 2025-11-21에 오른 QUERY — RFC 10008)와 다른 코드(1xx 하나하나, 그 밖의 3xx·4xx·5xx)
 - **한국어 이름**: safe → 안전한 메서드(강의 p428 표의 「안전」), idempotent → 멱등(강의 p429), status code → 상태 코드, method registry·status code registry → 이름으로 쓰지 않는다(본문은 「IANA가 관리하는 목록」으로 풀 수 있다)
 

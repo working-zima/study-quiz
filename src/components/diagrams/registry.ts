@@ -356,6 +356,7 @@ import { RunCommandsDiagram } from './RunCommandsDiagram'
 import { RunlevelTargetsDiagram } from './RunlevelTargetsDiagram'
 import { RwxMeaningDiagram } from './RwxMeaningDiagram'
 import { S3ClassMapDiagram } from './S3ClassMapDiagram'
+import { SafeIdempotentDiagram } from './SafeIdempotentDiagram'
 import { ScaleSetDiagram } from './ScaleSetDiagram'
 import { SdnPlanesDiagram } from './SdnPlanesDiagram'
 import { SelectiveRepeatDiagram } from './SelectiveRepeatDiagram'
@@ -396,6 +397,7 @@ import { StandardNameDiagram } from './StandardNameDiagram'
 import { StarCenterFailureDiagram } from './StarCenterFailureDiagram'
 import { StateMachineDiagram } from './StateMachineDiagram'
 import { StatelessServersDiagram } from './StatelessServersDiagram'
+import { StatusCodeClassesDiagram } from './StatusCodeClassesDiagram'
 import { StopAndWaitDiagram } from './StopAndWaitDiagram'
 import { StorageAccountDiagram } from './StorageAccountDiagram'
 import { StorageAttachDiagram } from './StorageAttachDiagram'
@@ -798,6 +800,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-messages.http-methods': HttpMethodsDiagram,
   'http-messages.get-post': GetPostDiagram,
   'http-messages.put-patch': PutPatchDiagram,
+  'http-messages.safe-idempotent': SafeIdempotentDiagram,
+  'http-messages.status-codes': StatusCodeClassesDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
