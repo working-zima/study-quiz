@@ -459,6 +459,7 @@ import { WasDynamicDiagram } from './WasDynamicDiagram'
 import { WdmWavelengthsDiagram } from './WdmWavelengthsDiagram'
 import { WebAppProxyDiagram } from './WebAppProxyDiagram'
 import { WebServerStaticDiagram } from './WebServerStaticDiagram'
+import { WebWasTierDiagram } from './WebWasTierDiagram'
 import { WellKnownPortsDiagram } from './WellKnownPortsDiagram'
 import { WindowsLogsDiagram } from './WindowsLogsDiagram'
 import { WirelessLanModesDiagram } from './WirelessLanModesDiagram'
@@ -776,6 +777,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'uri-web-server.url-fragment': UrlFragmentDiagram,
   'uri-web-server.web-server': WebServerStaticDiagram,
   'uri-web-server.was': WasDynamicDiagram,
+  'uri-web-server.web-was-separation': WebWasTierDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
