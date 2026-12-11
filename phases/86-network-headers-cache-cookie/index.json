@@ -1,0 +1,91 @@
+{
+  "project": "Study Quiz",
+  "phase": "86-network-headers-cache-cookie",
+  "steps": [
+    {
+      "step": 0,
+      "name": "headers-sources",
+      "status": "pending"
+    },
+    {
+      "step": 1,
+      "name": "header-user-agent-referer",
+      "status": "pending"
+    },
+    {
+      "step": 2,
+      "name": "server-date-representation",
+      "status": "pending"
+    },
+    {
+      "step": 3,
+      "name": "content-type-encoding",
+      "status": "pending"
+    },
+    {
+      "step": 4,
+      "name": "negotiation-accept",
+      "status": "pending"
+    },
+    {
+      "step": 5,
+      "name": "quality-values-review",
+      "status": "pending"
+    },
+    {
+      "step": 6,
+      "name": "cache-sources",
+      "status": "pending"
+    },
+    {
+      "step": 7,
+      "name": "caching-private-shared",
+      "status": "pending"
+    },
+    {
+      "step": 8,
+      "name": "cache-control-no-store",
+      "status": "pending"
+    },
+    {
+      "step": 9,
+      "name": "freshness-validation",
+      "status": "pending"
+    },
+    {
+      "step": 10,
+      "name": "last-modified",
+      "status": "pending"
+    },
+    {
+      "step": 11,
+      "name": "etag-review",
+      "status": "pending"
+    },
+    {
+      "step": 12,
+      "name": "cookie-sources",
+      "status": "pending"
+    },
+    {
+      "step": 13,
+      "name": "cookie-set-cookie",
+      "status": "pending"
+    },
+    {
+      "step": 14,
+      "name": "cookie-domain-lifetime",
+      "status": "pending"
+    },
+    {
+      "step": 15,
+      "name": "session-cookie-security",
+      "status": "pending"
+    },
+    {
+      "step": 16,
+      "name": "secure-httponly-review",
+      "status": "pending"
+    }
+  ]
+}
