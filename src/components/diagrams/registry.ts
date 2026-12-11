@@ -49,6 +49,7 @@ import { ChmodChangeDiagram } from './ChmodChangeDiagram'
 import { ChownChangeDiagram } from './ChownChangeDiagram'
 import { CidrBoundaryDiagram } from './CidrBoundaryDiagram'
 import { CircuitSwitchingDiagram } from './CircuitSwitchingDiagram'
+import { ClientErrorCodesDiagram } from './ClientErrorCodesDiagram'
 import { ClientServerDiagram } from './ClientServerDiagram'
 import { ClientServerPortsDiagram } from './ClientServerPortsDiagram'
 import { ClosingStatesDiagram } from './ClosingStatesDiagram'
@@ -806,6 +807,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-messages.status-codes': StatusCodeClassesDiagram,
   'http-messages.success-2xx': SuccessCodesDiagram,
   'http-messages.redirection-3xx': RedirectCodesDiagram,
+  'http-messages.client-error-4xx': ClientErrorCodesDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

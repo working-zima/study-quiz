@@ -405,6 +405,65 @@
       "sources": [
         "http-messages.redirection-3xx"
       ]
+    },
+    "client-error-codes": {
+      "label": "같은 경로 /admin에 보낸 요청이라도 인증 정보가 없으면 401, 인증 정보가 있어도 관리자가 아니면 403으로 답하고, 없는 경로 /adimn에는 404로 답하는 차례를 보이는 도식",
+      "svgLabel": "브라우저 기둥 안에 GET /admin, GET /admin, GET /adimn 상자를, 서버 www.example.com 기둥 안에 인증 정보 없음과 401, 관리자가 아님과 403, 없는 경로와 404 상자를 위에서 아래로 놓은 그림",
+      "question": "같은 주소인데 왜 받는 오류가 다를까?",
+      "idleCaption": "브라우저가 서버 www.example.com에 보낸 요청 셋과 그 응답을 위에서 아래로 놓은 그림이다. 버튼을 고르면 같은 /admin 요청에 401이 오는 때와 403이 오는 때, 없는 경로 요청에 404가 오는 때를 나눠 볼 수 있다.",
+      "legend": "요청은 브라우저 기둥 안에, 서버가 요청에서 알아낸 것과 응답은 서버 기둥 안에 있고, 화살표는 차례대로 다음 일을 가리킨다. 요청 상자 아래의 곁말은 그 요청을 어떻게 보냈는지, 응답 화살표 옆의 곁말은 그 상태 코드가 알리는 것이다.",
+      "nodes": {
+        "req-guest": "GET /admin",
+        "no-credentials": "인증 정보 없음",
+        "res-401": "401",
+        "req-user": "GET /admin",
+        "not-admin": "관리자가 아님",
+        "res-403": "403",
+        "req-typo": "GET /adimn",
+        "no-path": "없는 경로",
+        "res-404": "404"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "guest-sent": "인증 정보 없이 보냄",
+        "guest-meaning": "누구인지 확인되지 않음",
+        "user-sent": "인증 정보를 실어 보냄",
+        "user-meaning": "들어주기를 거부",
+        "typo-sent": "주소를 잘못 입력함",
+        "typo-meaning": "찾지 못함"
+      },
+      "scenarios": [
+        {
+          "id": "unauthenticated",
+          "label": "로그인 안 함",
+          "caption": "로그인하지 않은 사람의 브라우저가 인증 정보 없이 GET /admin을 보내면, 서버는 누가 보냈는지 확인할 수 없으므로 401로 답하고, WWW-Authenticate 헤더로 어떤 방식으로 인증하면 되는지 알린다.",
+          "sources": [
+            "http-messages.client-error-4xx"
+          ]
+        },
+        {
+          "id": "forbidden",
+          "label": "권한 없음",
+          "caption": "로그인한 일반 사용자의 브라우저는 인증 정보를 실어 같은 GET /admin을 보낸다. 서버는 누가 보냈는지는 확인했지만 관리자가 아니므로 들어주기를 거부하고 403으로 답한다. 같은 인증 정보로 다시 보내도 결과는 같을 것으로 봐야 한다.",
+          "sources": [
+            "http-messages.client-error-4xx"
+          ]
+        },
+        {
+          "id": "not-found",
+          "label": "없는 자원",
+          "caption": "주소를 잘못 입력해 서버에 없는 경로 /adimn을 요청하면, 서버는 그 경로의 자원을 찾지 못하므로 404로 답한다.",
+          "sources": [
+            "http-messages.client-error-4xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.client-error-4xx"
+      ]
     }
   },
   "tables": {},
