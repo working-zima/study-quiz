@@ -38,6 +38,7 @@ import { BroadcastDomainDiagram } from './BroadcastDomainDiagram'
 import { BudgetAlertDiagram } from './BudgetAlertDiagram'
 import { BuiltinLocalGroupsDiagram } from './BuiltinLocalGroupsDiagram'
 import { BusTerminatorDiagram } from './BusTerminatorDiagram'
+import { CacheControlDirectivesDiagram } from './CacheControlDirectivesDiagram'
 import { CacheExpiryDiagram } from './CacheExpiryDiagram'
 import { CapacityPlanningDiagram } from './CapacityPlanningDiagram'
 import { CastTypesDiagram } from './CastTypesDiagram'
@@ -269,6 +270,7 @@ import { NetworkHostPartsDiagram } from './NetworkHostPartsDiagram'
 import { NetworkStructureDiagram } from './NetworkStructureDiagram'
 import { NfvArchitectureDiagram } from './NfvArchitectureDiagram'
 import { NicFilterDiagram } from './NicFilterDiagram'
+import { NoCacheNoStoreDiagram } from './NoCacheNoStoreDiagram'
 import { NodeRoleDiagram } from './NodeRoleDiagram'
 import { NotActionDenyDiagram } from './NotActionDenyDiagram'
 import { NsgAssociationDiagram } from './NsgAssociationDiagram'
@@ -832,6 +834,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-headers.quality-values': QualityValuesDiagram,
   'http-cache.http-caching': HttpCacheReuseDiagram,
   'http-cache.private-shared-cache': PrivateSharedCacheDiagram,
+  'http-cache.cache-control': CacheControlDirectivesDiagram,
+  'http-cache.no-cache-no-store': NoCacheNoStoreDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

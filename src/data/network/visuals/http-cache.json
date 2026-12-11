@@ -90,6 +90,99 @@
       "sources": [
         "http-cache.private-shared-cache"
       ]
+    },
+    "cache-control-directives": {
+      "label": "서버가 응답에 실은 Cache-Control 줄의 지시어가 캐시에 무엇을 알리는지 보이는 도식. /css/site.css의 응답에 실린 max-age=600은 브라우저 캐시가 600초 동안 서버에 묻지 않고 다시 쓰게 하고, /my/orders의 응답에 실린 private은 공유 캐시는 저장하지 않고 브라우저 캐시만 저장하게 한다",
+      "svgLabel": "/css/site.css의 응답 상자에 헤더 줄 Cache-Control: max-age=600을 이름 칸과 지시어 칸으로 나눠 담고 그 아래에 브라우저 캐시를, /my/orders의 응답 상자에 헤더 줄 Cache-Control: private을 같은 꼴로 나눠 담고 그 아래에 공유 캐시와 브라우저 캐시를 놓은 그림",
+      "question": "Cache-Control 줄은 캐시에 무엇을 알릴까?",
+      "idleCaption": "「/css/site.css의 응답」 상자와 「/my/orders의 응답」 상자에는 서버가 실어 보낸 Cache-Control 줄이 하나씩 있다. 줄마다 쌍점 앞의 칸이 헤더 이름이고, 뒤의 칸이 지시어다. 버튼을 고르면 그 지시어가 어느 캐시에 무엇을 알리는지 볼 수 있다.",
+      "legend": "칸 줄은 헤더 줄 하나를 헤더 이름과 지시어로 나눈 것이다. 화살표는 지시어가 어느 캐시에 걸리는지를 가리킨다.",
+      "nodes": {
+        "a-name": "Cache-Control:",
+        "a-value": "max-age=600",
+        "a-cache": "브라우저 캐시",
+        "b-name": "Cache-Control:",
+        "b-value": "private",
+        "b-shared": "공유 캐시",
+        "b-browser": "브라우저 캐시"
+      },
+      "groups": {
+        "max-age-response": "/css/site.css의 응답",
+        "private-response": "/my/orders의 응답"
+      },
+      "notes": {
+        "max-age-note": "600초 동안 서버에 묻지 않고 다시 쓴다",
+        "shared-note": "저장하지 않음",
+        "browser-note": "저장함"
+      },
+      "scenarios": [
+        {
+          "id": "max-age",
+          "label": "max-age",
+          "caption": "/css/site.css의 응답에 실린 Cache-Control: max-age=600에서 쌍점 뒤의 max-age=600이 지시어이고, 600은 초를 뜻한다. 서버에서 곧바로 이 응답을 받은 브라우저는 응답을 브라우저 캐시에 저장해 두고, 같은 파일이 다시 필요하면 600초 동안 서버에 묻지 않고 다시 쓴다.",
+          "sources": [
+            "http-cache.cache-control"
+          ]
+        },
+        {
+          "id": "private",
+          "label": "private",
+          "caption": "/my/orders의 응답에 실린 지시어는 값 없이 이름만 쓴 private 하나다. 이 응답이 회사의 프록시를 거쳐 오면 프록시는 공유 캐시에 저장하지 않고 넘겨주기만 하고, 사용자 한 사람의 브라우저는 이 응답을 자기 브라우저 캐시에 저장해 둔다.",
+          "sources": [
+            "http-cache.cache-control"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.cache-control"
+      ]
+    },
+    "no-cache-no-store": {
+      "label": "Cache-Control: no-cache와 함께 받은 문서 /docs/guide와 Cache-Control: no-store와 함께 받은 주문 내역 /my/orders를 브라우저가 다시 열 때, 앞의 것은 캐시에 저장해 둔 응답을 서버에 확인받아 304를 받고 쓰고, 뒤의 것은 저장한 것이 없어 서버가 200과 본문 전체를 다시 보내는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥과 오른쪽 서버 www.example.com 기둥에, 위쪽에는 캐시에 있음과 GET /docs/guide, 저장한 것을 씀과 304 Not Modified를, 아래쪽에는 캐시에 없음과 GET /my/orders, 200 OK와 본문 전체를 놓은 그림",
+      "question": "no-cache와 no-store를 받은 페이지를 다시 열면 무슨 일이 생길까?",
+      "idleCaption": "왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 위쪽은 Cache-Control: no-cache와 함께 받은 문서 /docs/guide를, 아래쪽은 Cache-Control: no-store와 함께 받은 주문 내역 /my/orders를 다시 열 때의 차례다. 버튼을 고르면 서버가 무엇을 돌려주는지 볼 수 있다.",
+      "legend": "화살표는 요청과 응답이 가는 방향이다. 서버 기둥 안에 붙여 쌓은 200 OK와 본문 전체는 한 응답의 첫 줄과 본문이다.",
+      "nodes": {
+        "nc-cached": "캐시에 있음",
+        "nc-request": "GET /docs/guide",
+        "nc-response": "304 Not Modified",
+        "nc-use": "저장한 것을 씀",
+        "ns-empty": "캐시에 없음",
+        "ns-request": "GET /my/orders",
+        "ns-response": "200 OK",
+        "ns-body": "본문 전체"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "nc-check": "아직 그대로인지 확인",
+        "nc-nobody": "본문 없음",
+        "ns-nostore": "저장하지 않음"
+      },
+      "scenarios": [
+        {
+          "id": "no-cache",
+          "label": "no-cache",
+          "caption": "no-cache와 함께 받은 문서는 캐시에 저장되어 있다. 다시 열면 브라우저는 저장한 것을 바로 쓰지 않고 GET /docs/guide를 조건부 요청으로 서버에 보낸다. 서버는 문서가 아직 그대로인지 확인하고, 바뀌지 않았으므로 본문 없이 304 Not Modified로 답한다. 브라우저는 저장한 것을 쓴다.",
+          "sources": [
+            "http-cache.no-cache-no-store"
+          ]
+        },
+        {
+          "id": "no-store",
+          "label": "no-store",
+          "caption": "no-store와 함께 받은 주문 내역은 캐시에 저장되지 않았다. 다시 열면 캐시에 저장한 것이 없으므로 GET /my/orders가 서버까지 가고, 서버는 200 OK인 응답에 본문 전체를 담아 처음부터 다시 보낸다. 브라우저는 이번에도 이 응답을 저장하지 않는다.",
+          "sources": [
+            "http-cache.no-cache-no-store"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.no-cache-no-store"
+      ]
     }
   },
   "tables": {},
