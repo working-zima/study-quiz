@@ -1,0 +1,113 @@
+{
+  "diagrams": {
+    "header-field-lines": {
+      "label": "브라우저가 보낸 요청 메시지와 서버가 돌려준 응답 메시지에서, 헤더 줄이 시작줄 아래·빈 줄 위에 놓이고 쌍점 앞의 이름과 뒤의 값으로 나뉘는 것을 보이는 도식",
+      "svgLabel": "요청 메시지 박스 안에 GET /docs/guide HTTP/1.1, Host:와 www.example.com, 글자 없음을, 응답 메시지 박스 안에 HTTP/1.1 200 OK, Content-Type:과 text/html; charset=utf-8, 글자 없음, HTML 문서 내용을 위에서 아래로 쌓은 그림",
+      "question": "헤더 줄은 메시지의 어디에 있을까?",
+      "idleCaption": "브라우저가 www.example.com에 보낸 요청 메시지와 서버가 돌려준 응답 메시지를 줄마다 위에서부터 쌓고, 헤더 줄은 쌍점 앞의 이름과 뒤의 값으로 나눠 그렸다. 버튼을 고르면 요청과 응답에서 헤더 줄이 놓인 자리를 따로 볼 수 있다.",
+      "legend": "상자 하나가 메시지의 한 줄이고, 헤더 줄만 이름과 값 두 칸으로 나눴다. 곁말 시작줄·헤더·빈 줄·본문은 곁의 줄이 메시지의 어느 부분인지 알리고, 글자 없음 상자는 아무 글자도 없는 빈 줄이다.",
+      "nodes": {
+        "req-line": "GET /docs/guide HTTP/1.1",
+        "req-name": "Host:",
+        "req-value": "www.example.com",
+        "req-empty": "글자 없음",
+        "res-line": "HTTP/1.1 200 OK",
+        "res-name": "Content-Type:",
+        "res-value": "text/html; charset=utf-8",
+        "res-empty": "글자 없음",
+        "res-body": "HTML 문서 내용"
+      },
+      "groups": {
+        "request": "요청 메시지",
+        "response": "응답 메시지"
+      },
+      "notes": {
+        "request-start": "시작줄",
+        "request-header": "헤더",
+        "request-empty": "빈 줄",
+        "response-start": "시작줄",
+        "response-header": "헤더",
+        "response-empty": "빈 줄",
+        "response-body": "본문",
+        "request-name": "이름",
+        "request-value": "값",
+        "response-name": "이름",
+        "response-value": "값"
+      },
+      "scenarios": [
+        {
+          "id": "request",
+          "label": "요청의 헤더",
+          "caption": "요청 메시지에서 헤더 줄 Host: www.example.com은 시작줄 GET /docs/guide HTTP/1.1 아래, 빈 줄 위에 온다. 쌍점 앞의 Host가 이름, 뒤의 www.example.com이 값이고, 이 요청이 향하는 서버의 이름을 알린다.",
+          "sources": [
+            "http-headers.http-header"
+          ]
+        },
+        {
+          "id": "response",
+          "label": "응답의 헤더",
+          "caption": "응답 메시지에서도 헤더 줄 Content-Type: text/html; charset=utf-8은 시작줄 HTTP/1.1 200 OK 아래, 빈 줄 위에 온다. 이름 Content-Type 뒤의 값이 본문이 HTML 문서라는 것을 알리고, 빈 줄 다음부터 그 본문이 이어진다.",
+          "sources": [
+            "http-headers.http-header"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.http-header"
+      ]
+    },
+    "user-agent-referer": {
+      "label": "브라우저가 링크를 눌러 보낸 요청의 User-Agent 줄과 Referer 줄에서, 서버가 요청을 보낸 프로그램과 링크가 있던 페이지를 알아내는 차례를 보이는 도식",
+      "svgLabel": "브라우저 박스 안에 https://www.example.com/docs/, 링크를 누름, GET /docs/guide와 User-Agent: 줄, Referer: 줄을, 서버 www.example.com 박스 안에 Windows에서 도는 Firefox가 보냄과 /docs/ 페이지의 링크를 눌러 옴을 위에서 아래로 놓은 그림",
+      "question": "서버는 요청을 보고 무엇을 알 수 있을까?",
+      "idleCaption": "브라우저가 https://www.example.com/docs/를 보여 주던 중 사용자가 링크를 눌러, 서버 www.example.com에 GET /docs/guide를 요청하는 장면이다. 요청에는 User-Agent 줄과 Referer 줄이 실린다. 버튼을 고르면 서버가 두 줄에서 저마다 무엇을 알아내는지 볼 수 있다.",
+      "legend": "위에서 아래로 일어나는 차례다. 브라우저 박스 안의 상자는 보여 주던 페이지, 링크를 누른 일, 보낸 요청의 줄이고, 화살표는 요청이 서버로 가는 것을 가리킨다. 헤더 줄은 이름과 값으로 나눴고, 긴 값은 여러 상자에 이어 적었다.",
+      "nodes": {
+        "page": "https://www.example.com/docs/",
+        "click": "링크를 누름",
+        "req-line": "GET /docs/guide",
+        "ua-name": "User-Agent:",
+        "ua-1": "Mozilla/5.0",
+        "ua-2": "(Windows NT 6.1;",
+        "ua-3": "Win64; x64; rv:47.0)",
+        "ua-4": "Gecko/20100101",
+        "ua-5": "Firefox/47.0",
+        "ref-name": "Referer:",
+        "ref-value": "https://www.example.com/docs/",
+        "srv-ua": "Windows에서 도는 Firefox가 보냄",
+        "srv-ref": "/docs/ 페이지의 링크를 눌러 옴"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "page-note": "보여 주던 페이지",
+        "request-note": "보낸 요청"
+      },
+      "scenarios": [
+        {
+          "id": "user-agent",
+          "label": "User-Agent",
+          "caption": "브라우저는 GET /docs/guide 요청의 User-Agent 줄에 자기 이름과 판, 도는 운영 체제 같은 정보를 적어 보낸다. 서버 www.example.com은 이 줄을 읽어 요청을 보낸 프로그램이 Windows에서 도는 Firefox라는 것을 안다.",
+          "sources": [
+            "http-headers.user-agent-referer"
+          ]
+        },
+        {
+          "id": "referer",
+          "label": "Referer",
+          "caption": "브라우저가 https://www.example.com/docs/를 보여 주던 중 사용자가 그 페이지의 링크를 누르면, GET /docs/guide 요청의 Referer 줄에 그 페이지의 주소가 실린다. 서버는 이 줄을 읽어 사용자가 /docs/ 페이지의 링크를 눌러 왔다는 것을 안다.",
+          "sources": [
+            "http-headers.user-agent-referer"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.user-agent-referer"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}

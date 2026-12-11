@@ -161,6 +161,7 @@ import { GroupPolicyDiagram } from './GroupPolicyDiagram'
 import { GroupPolicyLinkDiagram } from './GroupPolicyLinkDiagram'
 import { GroupScopesDiagram } from './GroupScopesDiagram'
 import { GrubMenuDiagram } from './GrubMenuDiagram'
+import { HeaderFieldLinesDiagram } from './HeaderFieldLinesDiagram'
 import { HealthViewsDiagram } from './HealthViewsDiagram'
 import { HierarchyInheritanceDiagram } from './HierarchyInheritanceDiagram'
 import { HopByHopDiagram } from './HopByHopDiagram'
@@ -451,6 +452,7 @@ import { UrlPartsDiagram } from './UrlPartsDiagram'
 import { UrlPathQueryDiagram } from './UrlPathQueryDiagram'
 import { UrlUrnDiagram } from './UrlUrnDiagram'
 import { UseraddOptionsDiagram } from './UseraddOptionsDiagram'
+import { UserAgentRefererDiagram } from './UserAgentRefererDiagram'
 import { ViColonCommandsDiagram } from './ViColonCommandsDiagram'
 import { ViEditCommandsDiagram } from './ViEditCommandsDiagram'
 import { ViModesDiagram } from './ViModesDiagram'
@@ -810,6 +812,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-messages.redirection-3xx': RedirectCodesDiagram,
   'http-messages.client-error-4xx': ClientErrorCodesDiagram,
   'http-messages.server-error-5xx': ServerErrorCodesDiagram,
+  'http-headers.http-header': HeaderFieldLinesDiagram,
+  'http-headers.user-agent-referer': UserAgentRefererDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
