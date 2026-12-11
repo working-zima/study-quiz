@@ -260,6 +260,73 @@
       "sources": [
         "uri-web-server.url-fragment"
       ]
+    },
+    "web-server-static": {
+      "label": "브라우저가 그림 /images/logo.png를 요청할 때 웹 서버가 저장해 둔 파일을 찾아 내용을 바꾸지 않고 그대로 돌려주는 차례를 보이는 도식",
+      "svgLabel": "브라우저 묶음 안에 /images/logo.png 요청과 그림 파일 그대로를, 웹 서버 묶음 안에 파일을 찾는다와 「저장해 둔 파일」 묶음 속 logo.png를 놓고 화살표로 차례를 이은 그림",
+      "question": "웹 서버는 요청을 받으면 무엇을 할까?",
+      "idleCaption": "브라우저가 서버 www.example.com에 /images/logo.png를 요청하면, 웹 서버는 저장해 둔 파일들 가운데서 그 경로에 맞는 그림 파일 logo.png를 찾아 내용을 바꾸지 않고 그대로 응답으로 돌려준다. 다른 사람이 다른 때 같은 경로를 요청해도 같은 파일이 간다.",
+      "legend": "「브라우저」와 「웹 서버」 묶음은 그 안의 일이 일어나는 곳이고, 「저장해 둔 파일」 묶음은 웹 서버에 미리 저장해 둔 파일이다. 화살표는 일이 일어나는 차례를 잇는다.",
+      "nodes": {
+        "request": "/images/logo.png 요청",
+        "find": "파일을 찾는다",
+        "file": "logo.png",
+        "response": "그림 파일 그대로"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "웹 서버",
+        "files": "저장해 둔 파일"
+      },
+      "scenarios": [],
+      "sources": [
+        "uri-web-server.web-server"
+      ]
+    },
+    "was-dynamic": {
+      "label": "같은 주소 /my/orders를 요청해도 WAS가 프로그램을 실행하고 데이터베이스에서 주문을 찾아 사람마다 다른 문서를 만들어 돌려주는 차례를 보이는 도식",
+      "svgLabel": "브라우저 묶음 안에 /my/orders 요청, A의 주문 목록, B의 주문 목록을, WAS 묶음 안에 프로그램 실행, 주문 찾기, 만든 문서를, 데이터베이스 묶음 안에 주문 목록을 놓은 그림",
+      "question": "사람마다 다른 화면은 어디서 만들어질까?",
+      "idleCaption": "로그인한 사람이 서버 www.example.com의 /my/orders를 요청할 때 WAS와 데이터베이스가 하는 일이다. 버튼을 고르면 WAS가 응답을 만드는 차례와, 같은 주소를 요청한 두 사람이 서로 다른 내용을 받는 모습을 나눠 볼 수 있다.",
+      "legend": "「브라우저」·「WAS」·「데이터베이스」 묶음은 그 안의 일이 일어나는 곳이고, 화살표는 일이 일어나는 차례를 잇는다. A와 B는 요청한 두 사람을 가르는 이름표다.",
+      "nodes": {
+        "request": "/my/orders 요청",
+        "run": "프로그램 실행",
+        "find": "주문 찾기",
+        "orders": "주문 목록",
+        "doc": "만든 문서",
+        "resp-a": "A의 주문 목록",
+        "resp-b": "B의 주문 목록"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "was": "WAS",
+        "db": "데이터베이스"
+      },
+      "notes": {
+        "same-address": "같은 주소, 다른 내용"
+      },
+      "scenarios": [
+        {
+          "id": "make",
+          "label": "만드는 차례",
+          "caption": "A의 브라우저가 /my/orders를 요청하면, WAS는 프로그램을 실행해 이 요청이 A의 것임을 알아내고 데이터베이스에서 A의 주문들을 찾는다. 찾은 주문 목록을 문서의 틀에 채워 만든 문서를 A의 브라우저에 돌려준다.",
+          "sources": [
+            "uri-web-server.was"
+          ]
+        },
+        {
+          "id": "differ",
+          "label": "사람마다 다르다",
+          "caption": "A와 B가 같은 /my/orders를 요청해도, WAS는 요청을 받을 때마다 요청한 사람의 주문을 찾아 문서를 새로 만든다. 그래서 A는 A의 주문 목록을, B는 B의 주문 목록을 받는다.",
+          "sources": [
+            "uri-web-server.was"
+          ]
+        }
+      ],
+      "sources": [
+        "uri-web-server.was"
+      ]
     }
   },
   "tables": {},

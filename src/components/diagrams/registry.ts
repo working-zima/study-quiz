@@ -455,8 +455,10 @@ import { VpcScopeDiagram } from './VpcScopeDiagram'
 import { VpnProtocolLayersDiagram } from './VpnProtocolLayersDiagram'
 import { VpnSiteTypesDiagram } from './VpnSiteTypesDiagram'
 import { WafInspectionDiagram } from './WafInspectionDiagram'
+import { WasDynamicDiagram } from './WasDynamicDiagram'
 import { WdmWavelengthsDiagram } from './WdmWavelengthsDiagram'
 import { WebAppProxyDiagram } from './WebAppProxyDiagram'
+import { WebServerStaticDiagram } from './WebServerStaticDiagram'
 import { WellKnownPortsDiagram } from './WellKnownPortsDiagram'
 import { WindowsLogsDiagram } from './WindowsLogsDiagram'
 import { WirelessLanModesDiagram } from './WirelessLanModesDiagram'
@@ -772,6 +774,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'uri-web-server.url-authority': UrlAuthorityDiagram,
   'uri-web-server.url-path-query': UrlPathQueryDiagram,
   'uri-web-server.url-fragment': UrlFragmentDiagram,
+  'uri-web-server.web-server': WebServerStaticDiagram,
+  'uri-web-server.was': WasDynamicDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
