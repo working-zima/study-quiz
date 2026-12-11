@@ -31,6 +31,7 @@ import tcpFlowCongestionVisuals from './visuals/tcp-flow-congestion.json'
 import tcpRetransmissionVisuals from './visuals/tcp-retransmission.json'
 import tcpUdpVisuals from './visuals/tcp-udp.json'
 import transmissionMediaVisuals from './visuals/transmission-media.json'
+import uriWebServerVisuals from './visuals/uri-web-server.json'
 import windowsAdVisuals from './visuals/windows-ad.json'
 import windowsAdminToolsVisuals from './visuals/windows-admin-tools.json'
 import windowsHypervVisuals from './visuals/windows-hyperv.json'
@@ -66,6 +67,7 @@ export const visualsByTopicId: Record<string, TopicVisuals> = {
   'dns': dnsVisuals,
   'app-protocols-mail-file': appProtocolsMailFileVisuals,
   'app-protocols-mgmt-security': appProtocolsMgmtSecurityVisuals,
+  'uri-web-server': uriWebServerVisuals,
   'network-devices': networkDevicesVisuals,
   'network-security': networkSecurityVisuals,
   'cloud-sdn': cloudSdnVisuals,
