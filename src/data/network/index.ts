@@ -27,6 +27,8 @@ import protocolsEncapsulationVisuals from './visuals/protocols-encapsulation.jso
 import raidStorageVisuals from './visuals/raid-storage.json'
 import routingVisuals from './visuals/routing.json'
 import tcpConnectionVisuals from './visuals/tcp-connection.json'
+import tcpFlowCongestionVisuals from './visuals/tcp-flow-congestion.json'
+import tcpRetransmissionVisuals from './visuals/tcp-retransmission.json'
 import tcpUdpVisuals from './visuals/tcp-udp.json'
 import transmissionMediaVisuals from './visuals/transmission-media.json'
 import windowsAdVisuals from './visuals/windows-ad.json'
@@ -59,6 +61,8 @@ export const visualsByTopicId: Record<string, TopicVisuals> = {
   'ports': portsVisuals,
   'tcp-udp': tcpUdpVisuals,
   'tcp-connection': tcpConnectionVisuals,
+  'tcp-retransmission': tcpRetransmissionVisuals,
+  'tcp-flow-congestion': tcpFlowCongestionVisuals,
   'dns': dnsVisuals,
   'app-protocols-mail-file': appProtocolsMailFileVisuals,
   'app-protocols-mgmt-security': appProtocolsMgmtSecurityVisuals,
