@@ -243,6 +243,11 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 **기출이 묻지 않는 것은 사실로 가져오지 않았다** — CONNECT·OPTIONS·TRACE의 세부, 1xx 코드 하나하나, 300·303·305·405·410·502·504 같은 강의·면접에 없는 코드, 조건부 요청과 캐시의 세부, 콘텐츠 협상, CORS, REST, 인증 방식의 세부, 레지스트리에 새로 오른 메서드 QUERY(RFC 10008 — 이름만 보았다).
 헤더 하나하나의 규칙은 phase 86의 몫이라 `Host`·`Location`·`Retry-After`·`WWW-Authenticate`는 그 메시지·상태 코드에 필요한 한 줄까지만 적었다.
 「(phase 85 step 14)」가 붙은 줄은 phase 85 step 14에서 `http-messages.status-codes`의 문항 n439를 쓰며 아래 IANA 항목에 더했다(2026-12-11) — 문항이 「모르는 상태 코드」로 쓰는 번호 471이 등록되지 않은 번호인지 HTTP Status Code Registry의 XML판을 IPv4로 다시 받아 확인했다.
+「(phase 86 step 0)」이 붙은 줄과 항목은 phase 86 step 0에서 `http-headers` 주제의 개념 아홉(HTTP 헤더, User-Agent와 Referer, Server와 Date, 표현 헤더, Content-Type과 MIME 타입, Content-Encoding, 콘텐츠 협상, Accept 계열 헤더, 품질 값)이 쓸 사실을 확인하며 더했다(확인한 날 2026-12-12).
+이 주제는 강의 주제라 강의(Ch5-6·Ch5-10)·표준·면접을 쓴다. RFC는 rfc-editor.org의 텍스트판과 json(상태)을, IANA 레지스트리(HTTP Field Name Registry·HTTP Content Coding Registry)는 XML판을, MDN은 문서마다 `index.json`(본문과 고친 날)을 IPv4로 받아 절을 직접 읽었다. 한국어 이름을 고르려고 MDN 한국어판에서 낱말만 확인했다 — 사실은 영문판으로만 확인한다.
+**강의가 가리킨 위키백과 화면(p495·p502)은 근거로 쓰지 않았다.** **문서마다 헤더를 묶는 이름이 다른 곳이 있다** — Content-Length를 RFC 9110은 §8(표현 데이터와 메타데이터)에, MDN 용어집 「Representation header」는 표현 헤더에 넣지만, MDN 「HTTP headers」는 콘텐츠 길이를 페이로드 헤더에 넣는다(아래 「(phase 86 step 0) MDN …」 항목). 본문은 RFC 9110 §8의 묶음을 따른다.
+**기출이 묻지 않고 강의·면접도 묻지 않는 것은 사실로 가져오지 않았다** — 헤더 필드 문법(ABNF·줄 접기)과 헤더 전체 목록, hop-by-hop 헤더, HTTP/2·HTTP/3의 헤더 표현, User-Agent Client Hints와 User-Agent 줄이기, `Referrer-Policy`의 값 하나하나, 미디어 타입의 매개변수 전체(`boundary` 등)와 MIME 스니핑, `Transfer-Encoding`, 압축 알고리즘의 원리, 반응형 협상(300)·`Vary`·`Accept-Charset`, 언어 태그 문법(BCP 47) 전체.
+이 주제의 기출은 없다(0/11회) — 그래서 `exam-notes.md`에 문단을 두지 않았다. 캐시·검증자·쿠키는 step 6·12의 몫이라 정리하지 않았고, 읽다가 본 줄 둘(RFC 9110 §5.3의 `Set-Cookie` 예외, IANA 레지스트리가 `Set-Cookie`·`Cookie`의 근거로 드는 문서)만 그 개념이 쓰도록 적어 두었다.
 
 ---
 
@@ -1301,6 +1306,9 @@ https://www.rfc-editor.org/rfc/rfc9112
   empty line → 빈 줄, message body → 본문(phase 70의 ADR-058이 쓴 이름)
   쓰일 곳: (phase 85 step 11에서 쓰일 곳) `http-messages.http-message`(§2.1·§2.2 — 네 부분과 빈 줄, §3 — 요청줄, §3.2·§3.2.1 — 요청 대상은 경로와 쿼리이고 프래그먼트가 없다, Host가 꼭 있다, §4 — 상태줄), `http-messages.http-methods`(§3.1 — 메서드 이름은 대소문자를 가린다),
   `http-messages.status-codes`(§4 — 상태 코드는 세 자리 정수, 모르는 코드는 범주로 해석, 이유 문구는 무시해도 된다), 강의 수정 이력 L59(요청줄·상태줄은 HTTP/1.x의 꼴)
+- (phase 86 step 0, 2026-12-12 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, RFC 7230을 폐기, RFC 9931이 고침) **Content-Length로 본문이 끝나는 곳을 안다**(§6, §6.2, §6.3): 요청에 본문이 있다는 것은 `Content-Length`나 `Transfer-Encoding`이 알린다 — §6.
+  `Transfer-Encoding`이 없는 메시지에서 `Content-Length`는 본문의 크기를 10진 옥텟 수로 알리고, 본문이 있는 메시지면 **데이터(와 메시지)가 어디서 끝나는지 정하는 정보**다 — §6.2. HEAD 응답과 1xx·204·304 응답은 헤더 뒤의 첫 빈 줄에서 끝나 본문이 없다 — §6.3 규칙 1(`Transfer-Encoding`과 청크 전송은 쓰지 않는다)
+  쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.representation-headers`(받는 쪽이 `Content-Length`로 본문이 어디서 끝나는지 안다 — RFC 9110 §8.6과 함께)
 
 쓰인 곳: 강의 수정 이력 L17, L19, 면접 수정 이력 I15
 (phase 77 step 3에서 쓰일 곳) `tcp-udp.transport-choice`(§9 — HTTP/1.1은 기본으로 TCP 위에서)
@@ -1573,6 +1581,76 @@ https://www.rfc-editor.org/rfc/rfc9110
   `http-messages.get-post`(§9.3.1·§9.3.3 — GET·POST, POST로 만들면 201과 `Location`, §17.9 — 쿼리에 민감한 정보), `http-messages.put-patch`(§9.3.4 — PUT의 뜻과 응답 코드, PUT과 POST의 차이), `http-messages.safe-idempotent`(§9.2.1~§9.2.3 — 안전·멱등·캐시 가능, 응답은 다를 수 있다),
   `http-messages.status-codes`(§15·§15.1 — 세 자리·범주·x00·이유 문구), `http-messages.success-2xx`(§15.3.1~§15.3.5, §9.3.4·§9.3.5 — 같은 메서드에 여러 코드), `http-messages.redirection-3xx`(§15.4·§10.2.2 — 영구·임시, 메서드를 바꾸는가, 따라가기, `Location`), `http-messages.client-error-4xx`(§15.5·§15.5.1·§15.5.2·§15.5.4·§15.5.5·§11.6.1),
   `http-messages.server-error-5xx`(§15.6·§15.6.1·§15.6.2·§15.6.4·§10.2.3), 강의 수정 이력 L59·L60, 기출 대조(`exam-notes.md` 「phase 85 step 11」 문단 — [기출 2025-05-25 #44])
+- (phase 86 step 0, 2026-12-12 텍스트판과 json을 IPv4로 다시 받아 읽음 — Internet Standard, 2022-06, RFC 7230·7231 등을 폐기, 이 문서를 고치거나 폐기한 RFC 없음) **필드와 헤더**(§5, §6.3): HTTP는 이름과 값의 짝인 「필드」로 데이터를 싣는다. 필드 이름은 등록된 이름들 가운데서 온다 — §5.
+  본문(content)보다 앞에 보내고 받는 필드를 헤더 필드라 하고, 흔히 줄여 헤더라 부른다. 헤더 영역은 헤더 줄들의 나열이다. 헤더 하나하나는 메시지의 뜻을 바꾸거나 넓히고, 보낸 쪽을 설명하고, 본문이 무엇인지 정하거나, 문맥을 덧붙인다 — §6.3(HTTP/1.1의 줄 꼴 `이름: 값`은 위 RFC 9112 항목의 §5 줄과 MDN 「HTTP messages」의 「(phase 85 step 11)」 헤더 줄 줄)
+- (phase 86 step 0) **필드 이름의 대소문자와 모르는 헤더**(§5.1): 필드 이름은 대소문자를 가리지 않는다(위 RFC 9112 항목의 「(phase 85 step 11)」 요청줄 줄과 같다). 모르는 헤더를 받으면 프록시는 (`Connection`에 적힌 것 같은 예외가 아니면) 그대로 넘겨야 하고(MUST), 그 밖의 받는 쪽은 무시하는 것이 좋다(SHOULD).
+  `Host`와 `Connection`은 어느 HTTP 구현이든 알아봐야 하는 필드로 이름이 나온다 — §5.1
+- (phase 86 step 0) **같은 이름의 줄이 여럿일 때**(§5.2, §5.3): 한 영역에 같은 이름의 줄이 여럿이면, 그 줄들의 값을 받은 차례대로 쉼표로 이은 목록이 그 필드의 값이다(예: `Example-Field: Foo, Bar`와 `Example-Field: Baz` 두 줄의 값은 `Foo, Bar, Baz`) — §5.2.
+  받는 쪽은 뜻을 바꾸지 않고 그 줄들을 한 줄로 합쳐도 되고(MAY), 그래서 같은 이름 줄의 차례가 뜻에 영향을 준다. 보내는 쪽은 그 필드의 정의가 쉼표 목록을 허용할 때가 아니면 같은 이름의 줄을 여럿 만들면 안 된다(MUST NOT) — §5.3.
+  **잘 알려진 예외가 `Set-Cookie`다** — 실제로 응답에 여러 줄로 나오고 목록 문법을 쓰지 않아 한 값으로 합칠 수 없으므로, 받는 쪽이 따로 다뤄야 한다 — §5.3 Note. 이름이 다른 줄들의 차례에는 뜻이 없지만, 요청은 `Host`를, 응답은 `Date`를 앞쪽에 두는 것이 좋은 관행이다 — §5.3
+- (phase 86 step 0) **헤더를 나눠 부르는 근거**(§10.1, §10.2, §8.2): RFC 9110은 요청의 문맥 — 사용자, 사용자 에이전트, 요청을 낳은 자원 — 을 알려 주는 **요청 헤더 필드**를 §10.1에(`Referer`·`User-Agent` 등. `Host`는 §7.2),
+  상태 코드가 말하는 것 너머로 응답의 문맥 — 서버, 대상 자원, 관련 자원 — 을 알려 주는 **응답 헤더 필드**를 §10.2에(`Location`·`Server` 등) 모으고, 표현을 설명하는 **표현 헤더 필드**(`Content-Type`·`Content-Encoding`·`Content-Language`·`Content-Length` 등)를 §8에 따로 둔다.
+  표현 헤더는 메시지에 본문이 있으면 그 데이터를 어떻게 해석할지 알려 주고, HEAD 응답이면 같은 요청이 GET이었을 때 실렸을 표현을 설명한다 — §8.2(MDN 용어집도 같게 나눈다 — 아래 「(phase 86 step 0) MDN …」 항목)
+- (phase 86 step 0) **두 겹으로 정해지는 본문의 종류**(§8.1): 본문 데이터의 종류는 `Content-Type`과 `Content-Encoding` 두 헤더로 정해진다 — 데이터를 미디어 타입의 꼴로 만든 것 위에 콘텐츠 코딩을 씌운 두 겹이다
+- (phase 86 step 0) **표현**(§3.2): 표현(representation)은 자원의 지난·지금·바라는 상태를 프로토콜로 주고받기 좋은 꼴로 나타낸 정보이고, 표현 메타데이터와 표현 데이터로 이루어진다. HTTP는 자원 자체가 아니라 그 상태를 나타낸 표현을 주고받는다.
+  대상 자원은 지금 상태를 나타내는 표현을 여럿 가질 수 있고, 그 가운데 요청에 가장 알맞은 하나를 보통 콘텐츠 협상으로 고른다 — 고른 것을 「선택된 표현」이라 부른다 — §3.2
+- (phase 86 step 0) **Content-Type**(§8.3): 함께 실린 표현(또는 선택된 표현)의 미디어 타입을 알린다. 미디어 타입은 데이터의 형식과, `Content-Encoding`이 말하는 코딩을 푼 뒤 받는 쪽이 그 데이터를 어떻게 처리할지를 함께 정한다. 예는 `Content-Type: text/html; charset=ISO-8859-4`.
+  본문이 있는 메시지를 보내는 쪽은 미디어 타입을 모르는 경우가 아니면 이 헤더를 넣는 것이 좋다(SHOULD). `Content-Type`은 값이 하나인 필드다 — §8.3(이 헤더가 없을 때의 처리와 MIME 스니핑은 쓰지 않는다)
+- (phase 86 step 0) **미디어 타입의 꼴과 매개변수**(§8.3.1, §8.3.2): 미디어 타입은 `종류 "/" 세부 종류` 뒤에 `;`로 나눈 `이름=값` 꼴의 매개변수를 붙일 수 있고, 종류와 세부 종류는 대소문자를 가리지 않는다. HTTP는 이 미디어 타입을 `Content-Type`과 `Accept`에 쓴다(RFC 2046의 미디어 타입) — §8.3.1.
+  예로 `text/html;charset=utf-8`·`Text/HTML;Charset="utf-8"`·`text/html; charset="utf-8"`·`text/html;charset=UTF-8`은 모두 UTF-8로 적은 HTML이라는 같은 뜻이고, 맞춰 쓰려면 첫째 꼴이 좋다 — §8.3.1(`;` 앞뒤에 공백이 있어도 되므로 `text/html; charset=utf-8`도 같은 뜻이다).
+  `charset`은 글자로 된 표현의 문자 인코딩 방식의 이름이고, 대소문자를 가리지 않고 맞춰 본다 — §8.3.2
+- (phase 86 step 0) **Content-Encoding**(§8.4, §8.4.1): 미디어 타입에 원래 들어 있는 것 말고 표현에 덧씌운 콘텐츠 코딩을 알려, `Content-Type`이 말하는 미디어 타입의 데이터를 얻으려면 무엇을 풀어야 하는지 알린다. 주로 바탕의 미디어 타입을 잃지 않은 채 표현을 압축하려고 쓴다(예 `Content-Encoding: gzip`).
+  코딩을 씌운 쪽은 씌운 차례대로 이 헤더에 적어야 한다(MUST). **`identity`라는 코딩 이름은 `Accept-Encoding`에서 맡은 특별한 일을 위해 남겨 둔 것이라 이 헤더에 넣지 않는 것이 좋다(SHOULD NOT)** — §8.4(강의 수정 이력 L63).
+  콘텐츠 코딩은 표현의 성질이라, 따로 밝히지 않는 한 그 표현에 관한 다른 메타데이터는 코딩한 꼴을 두고 말한다. 표현은 대개 보여 주기 바로 앞에 푼다. 늘 압축돼 있는 형식처럼 압축이 미디어 타입에 원래 들어 있으면 `Content-Encoding`에 다시 적지 않는다 — §8.4.
+  콘텐츠 코딩은 정보를 잃지 않는 변환이고, 이름은 대소문자를 가리지 않으며 IANA HTTP Content Coding Registry에 등록한다 — §8.4.1. gzip은 gzip 압축 프로그램이 흔히 만드는 꼴(LZ77에 32비트 CRC)이고 deflate는 zlib 꼴에 담은 deflate 데이터다 — §8.4.1.2·§8.4.1.3(정의된 셋은 위 기존 줄)
+- (phase 86 step 0) **Content-Language**(§8.5, §8.5.1): 표현이 **겨냥한 독자의 자연어**를 알린다 — 표현 안에 쓰인 모든 언어와 같지 않을 수 있다(라틴어 입문서는 라틴어가 들어 있어도 영어 독자를 위한 것이면 `en`만 적는다). 이 헤더가 없으면 모든 언어의 독자를 위한 것으로 본다.
+  언어를 여럿 적을 수 있고(`mi, en`), 글이 아닌 미디어 타입에도 쓴다 — §8.5(강의 수정 이력 L64). 언어 태그는 대소문자를 가리지 않는 하위 태그를 `-`로 이은 것이고, 보통 언어의 큰 갈래를 가리키는 첫 하위 태그(`en`) 뒤에 범위를 좁히는 하위 태그가 붙는다(`en-CA` — 캐나다에서 쓰는 영어). 태그 안에는 공백이 없다 — §8.5.1(꼴의 세부는 아래 RFC 5646 항목)
+- (phase 86 step 0) **Content-Length**(§8.6): 표현 데이터의 길이를 0 이상의 10진 정수 옥텟(바이트) 수로 알린다(예 `Content-Length: 3495`). 표현을 본문으로 실어 보낼 때는 실린 데이터의 양을 말하므로 메시지의 경계를 정하는 데 쓸 수 있다(위 RFC 9112 항목의 「(phase 86 step 0)」 줄).
+  `Transfer-Encoding`이 없고 헤더를 다 보내기 전에 본문 크기를 알면 원 서버는 이 헤더를 보내는 것이 좋다(SHOULD) — 받는 쪽이 받는 진행을 재고, 메시지를 다 받았는지 알고, 그 연결을 다음 요청에 다시 쓸 수 있다. 1xx·204 응답에는 보내면 안 된다(MUST NOT) — §8.6
+- (phase 86 step 0) **Referer**(§10.1.3): 사용자 에이전트가 **대상 URI를 얻은 자원**의 URI를 알리는 요청 헤더다 — 이름은 「referrer」를 잘못 쓴 철자이고 문서가 스스로 그렇게 밝힌다. 값에 URI의 프래그먼트와 사용자 정보를 넣으면 안 된다(MUST NOT). 값은 절대 URI이거나 대상 URI를 기준으로 푸는 일부 꼴이다.
+  서버는 이것으로 되짚어 가는 링크를 만들어 간단한 분석·기록·캐시 최적화에 쓰고, 낡거나 잘못 적은 링크를 찾아 고친다. 모든 요청에 이 헤더가 실리지는 않는다.
+  사용자가 주소를 직접 쳐 넣거나 책갈피에서 연 것처럼 URI를 얻은 곳에 자기 URI가 없으면, 사용자 에이전트는 이 헤더를 빼거나 값을 `about:blank`로 보내야 한다(MUST). 출처(origin) 말고 나머지는 잘라 보내도 된다(MAY).
+  보안 프로토콜로 연 자원에서 출처가 다른 곳으로 보내는 요청에는 그 자원이 허락하지 않는 한 보내지 않는 것이 좋고(SHOULD NOT), 보안 프로토콜로 연 자원에서 보안이 없는 HTTP 요청에는 보내면 안 된다(MUST NOT). 계정 이름처럼 드러나면 안 될 정보가 주소에 들어 있으면 개인 정보 문제가 된다 — §10.1.3(강의 수정 이력 L61)
+- (phase 86 step 0) **User-Agent**(§10.1.5): 요청을 보낸 사용자 에이전트의 정보를 담는다. 서버는 이것으로 보고된 호환 문제가 어디까지 퍼졌는지 가늠하고, 특정 사용자 에이전트의 한계를 피하거나 그에 맞춘 응답을 만들고, 브라우저·운영 체제 사용 통계를 낸다. 사용자 에이전트는 따로 설정하지 않는 한 요청마다 이 헤더를 보내는 것이 좋다(SHOULD).
+  값은 하나 이상의 제품 식별자(`이름/판` — 판은 없어도 된다)와 그 뒤의 괄호 주석으로 되어 있고, 그 사용자 에이전트를 알아보는 데 중요한 것부터 적는 것이 관례다. 예는 `User-Agent: CERN-LineMode/2.15 libwww/2.17b3`.
+  제품 식별자에는 제품을 알아보는 데 필요한 만큼만 적고 광고 같은 군더더기를 넣으면 안 된다(MUST NOT). **쓸데없이 자세한 값은 넣지 않는 것이 좋다**(SHOULD NOT) — 길고 자세할수록 요청이 늦어지고, 사용자가 바라지 않는데도 그 사용자를 알아볼(fingerprinting) 위험이 커진다.
+  다른 구현의 제품 이름을 흉내 내 호환을 내세우는 것은 이 필드의 목적을 흐리므로 권하지 않는다 — §10.1.5(맨 앞 `Mozilla/5.0`의 내력은 아래 MDN 항목)
+- (phase 86 step 0) **Server**(§10.2.4): 원 서버가 요청을 처리하는 데 쓴 소프트웨어의 정보를 담는 응답 헤더다. 클라이언트는 이것으로 호환 문제가 어디까지 퍼졌는지 가늠하고, 특정 서버의 한계를 피하거나 요청을 그에 맞추고, 서버·운영 체제 사용 통계를 낸다. 원 서버는 넣어도 되고 넣지 않아도 된다(MAY).
+  값의 꼴은 `User-Agent`와 같다(제품 식별자와 주석). 예는 `Server: CERN/3.0 libwww/2.17`.
+  **쓸데없이 자세한 값은 넣지 않는 것이 좋고(SHOULD NOT), 제3자의 하위 제품을 덧붙이는 것도 줄이는 것이 좋다** — 길고 자세하면 응답이 늦어지고, 안쪽 구현이 드러나 공격자가 알려진 보안 구멍을 찾아 쓰기가 (조금) 쉬워질 수 있다 — §10.2.4. 강의 p448의 자세한 예(판과 하위 제품 둘)를 옮기지 않는 까닭이 이 권고와 맞는다
+- (phase 86 step 0) **Date**(§6.6.1, §5.6.7): 메시지를 만든 날짜와 시각을 나타낸다(예 `Date: Tue, 15 Nov 1994 08:12:31 GMT`). 보내는 쪽은 메시지를 만든 때에 가장 가까운 값을 넣는 것이 좋다(SHOULD).
+  **시계가 있는 원 서버는 2xx·3xx·4xx 응답에 이 헤더를 넣어야 하고(MUST), 1xx·5xx 응답에는 넣어도 된다(MAY).** 시계가 없는 원 서버는 넣으면 안 된다(MUST NOT). 사용자 에이전트는 요청에 넣어도 되지만 쓸모가 있다고 볼 때가 아니면 대개 넣지 않는다 — §6.6.1.
+  보낼 때의 날짜 꼴은 IMF-fixdate 하나다 — `요일 3글자, 일 2자리 월 3글자 연 4자리 시:분:초 GMT`(예 `Sun, 06 Nov 1994 08:49:37 GMT`). 요일·월 이름은 정해진 영문 세 글자이고 날짜 값은 대소문자를 가린다. 시각은 협정 세계시(UTC)이고, 꼴에서는 그 앞 이름인 그리니치 표준시의 약자 `GMT`로 적는다.
+  받는 쪽은 옛 꼴 둘도 읽을 수 있어야 한다(옛 꼴은 쓰지 않는다). 요일·일·월·연·시각의 뜻은 인터넷 메시지 형식(RFC 5322 §3.3)을 따른다 — §5.6.7. 표현이 마지막으로 바뀐 시각은 `Date`가 아니라 `Last-Modified`가 알린다(위 기존 줄 — §8.8.2).
+  guide.md 「예시 값」의 세 날짜는 요일이 맞다 — 2026-12-12 토요일, 2026-12-01 화요일, 2026-12-31 목요일(달력으로 확인)
+- (phase 86 step 0) **콘텐츠 협상**(§12): 원 서버는 같은 정보를 형식·언어·인코딩이 다른 여러 방법으로 나타낼 수 있고, 사용자와 사용자 에이전트마다 능력과 선호가 달라 어느 표현이 가장 좋은지가 갈린다 — 그래서 HTTP에 콘텐츠 협상 장치가 있다.
+  이 문서가 정하는 유형은 셋이다 — 사용자 에이전트가 밝힌 선호를 보고 **서버가 고르는** proactive 협상, 서버가 후보 목록을 주고 사용자 에이전트가 고르는 reactive 협상, 앞 응답에서 서버가 밝힌 선호를 보고 사용자 에이전트가 다음 요청 본문을 고르는 request content 협상. 같은 자원이 어떤 표현으로 응답하는지는 응답을 고르는 쪽이 정한다 — §12
+- (phase 86 step 0) **서버 주도 협상**(§12.1): 사용자 에이전트가 요청에 선호를 실어 보내 서버 쪽 알고리즘이 표현을 고르게 하는 것이 proactive 협상이고, server-driven 협상이라고도 부른다. 서버는 `Accept`·`Accept-Charset`·`Accept-Encoding`·`Accept-Language` 같은 협상 헤더뿐 아니라 클라이언트의 네트워크 주소나 `User-Agent`의 일부 같은 정보도 견줄 수 있다.
+  사용자 에이전트는 서버가 더 잘 고르도록 선호를 밝히는 요청 헤더를 보내도 된다(MAY). **사용자 에이전트는 그 선호가 늘 지켜지리라 기댈 수 없다** — 원 서버가 그 자원에 협상을 구현하지 않았거나, 선호에 맞지 않는 응답을 보내는 편이 406을 보내는 것보다 낫다고 판단할 수 있다.
+  단점도 적는다 — 서버가 사용자에게 「가장 좋은」 것을 정확히 알 수 없고, 요청마다 능력을 밝히는 것은 비효율이고 개인 정보에 위험하며, 공유 캐시가 응답을 다시 쓰기 어려워진다. 선호는 오류 응답을 포함한 응답의 모든 본문에 적용된다 — §12.1
+- (phase 86 step 0) **반응형 협상은 이름만**(§12.2): 사용자 에이전트가 첫 응답을 받은 뒤 다른 표현들의 목록에서 고르고 다시 GET으로 받는 방식이다(300·406 응답이 그 목록을 담는다). 이 주제에는 쓰지 않는다
+- (phase 86 step 0) **협상 헤더가 없을 때와 받아들일 표현이 없을 때**(§12.4.1, §15.5.7): 요청에 어떤 협상 헤더가 없으면 그 기준에는 선호가 없다는 뜻이다. 협상 헤더가 있는데 가진 표현 가운데 그 헤더로 보아 받아들일 것이 하나도 없으면, **원 서버는 406으로 응해 그 헤더를 따를 수도 있고, 그 헤더가 없는 것처럼 보고 응답할 수도 있다** — §12.4.1.
+  406 Not Acceptable은 요청의 협상 헤더로 보아 사용자 에이전트가 받아들일 지금의 표현이 없고 서버가 기본 표현을 내주지 않기로 했다는 뜻이다. 서버는 고를 수 있는 표현의 목록을 본문에 담는 것이 좋다(SHOULD) — §15.5.7
+- (phase 86 step 0) **품질 값**(§12.4.2 — 위 기존 줄을 보강): 협상 헤더는 공통 매개변수 `q`(대소문자 무관)로 선호에 상대적인 무게를 단다 — 이 값을 quality value(qvalue)라 부른다. 무게는 0부터 1까지의 실수이고 0.001이 가장 덜 바라는 것, 1이 가장 바라는 것, 0은 「받아들일 수 없음」이다. `q`가 없으면 1이다.
+  꼴은 `;q=` 뒤에 `0`(뒤에 `.`와 숫자 세 개까지)이나 `1`(뒤에 `.`와 `0` 세 개까지)이다. 보내는 쪽은 소수점 아래 숫자를 넷 이상 만들면 안 된다(MUST NOT) — §12.4.2
+- (phase 86 step 0) **순위는 적은 차례가 아니라 무게로 정한다**(§12.5.1, §12.5.3, §12.5.4): §12.5.1의 예 `Accept: text/plain; q=0.5, text/html, text/x-dvi; q=0.8, text/x-c`에서 맨 뒤에 적은 `text/x-c`는 `text/html`과 함께 가장 바라는 것이다(둘 다 무게 1) — 그다음이 `text/x-dvi`, 마지막이 `text/plain`.
+  `Accept-Language`에서 무게가 같은 언어 태그는 적은 차례를 선호 차례로 보는 받는 쪽도 있지만 거기에 기댈 수 없다 — 그래서 많은 사용자 에이전트가 언어마다 다른 무게를 주고 무게가 줄어드는 차례로 적는다 — §12.5.4. 같은 목적(압축)의 여러 코딩 가운데는 받아들일 수 있고 0이 아닌 무게가 가장 높은 것이 선호된다 — §12.5.3
+- (phase 86 step 0) **와일드카드**(§12.4.3): 협상 헤더 대부분은 `*`로 따로 적지 않은 값을 가리킨다. 와일드카드가 없으면 헤더에 적지 않은 값은 받아들일 수 없는 것으로 본다
+- (phase 86 step 0) **Accept**(§12.5.1): 사용자 에이전트가 응답의 미디어 타입에 대한 선호를 밝힌다. `*/*`는 모든 미디어 타입, `종류/*`는 그 종류의 모든 세부 종류를 묶는 범위다(강의 수정 이력 L62 — `*`로 묶는 것은 이 미디어 범위다). 범위 뒤에 매개변수와 `q`를 붙이고, `q`는 맨 뒤에 두는 것이 좋다(SHOULD).
+  한 타입에 범위 여럿이 걸리면 가장 구체적인 것이 앞선다(`text/plain` > `text/*` > `*/*`). 응답에 실린 `Accept`(다음 요청 본문에 쓸 타입)는 쓰지 않는다
+- (phase 86 step 0) **Accept-Encoding**(§12.5.3): 콘텐츠 코딩에 대한 선호를 밝힌다 — 요청에 실리면 응답에서 받아들일 수 있는 콘텐츠 코딩이다. `identity`는 「인코딩 없음」(위 기존 줄), `*`는 헤더에 따로 적지 않은 모든 코딩이다. 예 `Accept-Encoding: gzip;q=1.0, identity; q=0.5, *;q=0`.
+  서버가 어떤 코딩을 받아들일 수 있다고 보는 규칙: 요청에 이 헤더가 없으면 어떤 코딩이든 받아들일 수 있다. 코딩이 없는 표현은 `identity;q=0`이나 (`identity`를 따로 적지 않은) `*;q=0`으로 막지 않는 한 받아들일 수 있다. 헤더에 적힌 코딩은 무게가 0이 아니면 받아들일 수 있다.
+  값이 빈 헤더는 어떤 코딩도 원하지 않는다는 뜻이다. 받아들일 코딩을 가진 표현이 없으면 원 서버는 (`identity`를 막지 않았다면) 코딩 없이 보내는 것이 좋다(SHOULD) — §12.5.3(응답·415에 싣는 쓰임은 쓰지 않는다)
+- (phase 86 step 0) **Accept-Language**(§12.5.4): 응답에서 바라는 자연어의 묶음을 밝힌다. 예 `Accept-Language: da, en-gb;q=0.8, en;q=0.7` — 덴마크어를 가장 바라고, 영국 영어와 그 밖의 영어도 받는다. 무엇을 같은 언어로 보고 맞춰 볼지는 RFC 4647 §3의 방식들 가운데 구현이 고른다.
+  알아들을 수 있는지는 사람마다 크게 달라서, 사용자 에이전트는 사용자가 언어 선호를 정할 수 있게 해야 한다(사용자 에이전트 자체 설정이나, 사용자가 바꿀 수 있는 시스템 설정을 기본값으로). **그런 조정을 주지 않는 사용자 에이전트는 이 헤더를 보내면 안 된다**(MUST NOT). 요청마다 사용자의 언어 선호를 모두 보내는 것은 개인 정보 기대에 어긋날 수 있다 — §12.5.4
+- (phase 86 step 0) **사용자를 알아보는 실마리**(§17.13): 자세한 `User-Agent`와 `Accept`·`Accept-Encoding`·`Accept-Language` 같은 협상 헤더는 다른 특징과 합쳐 특정 사용자 에이전트를 알아보게 하는(fingerprinting) 정보가 될 수 있다. 본문은 「요청 헤더에 너무 많은 정보를 실으면 사용자를 알아보는 데 쓰일 수 있다」 한 줄까지만 쓴다
+- (phase 86 step 0) **한국어 이름**: field → 필드, header field → 헤더 필드(본문은 「헤더」 — 강의·앞 phase), field name·field value → 필드 이름·필드 값(강의 p443 「field name」·「field-value」 — 본문은 `http-messages.http-message`처럼 `이름: 값`으로 풀 수 있다), representation → 표현, selected representation → 선택된 표현,
+  request context field → 요청 헤더, response context field → 응답 헤더, representation header field → 표현 헤더(이 셋은 아래 MDN 항목의 한국어 이름 줄과 같다), content coding → 콘텐츠 코딩(본문은 「압축 방식」으로 풀 수 있다 — 강의 p452 「인코딩/압축 방식」), media type → 미디어 타입, type·subtype → 종류·세부 종류(`http-basics.http`가 쓴 말), parameter → 매개변수,
+  charset·character encoding scheme → 문자 인코딩(글자를 바이트로 바꾸는 방식 — 강의 p450 「인코딩 형식」), language tag → 언어 태그, subtag → 하위 태그, content negotiation → 콘텐츠 협상(강의 「컨텐츠 협상」을 외래어 표기법대로 — MDN 한국어판도 「콘텐츠 협상」), proactive (server-driven) negotiation → 서버 주도 협상(MDN 한국어판의 이름 — RFC의 별명 server-driven과 맞다. guide.md의 「서버 쪽 협상」 대신 쓴다),
+  reactive negotiation → 반응형 협상(이름으로 쓰지 않아도 된다), quality value → 품질 값(강의 p499 「Quality Value」, MDN 한국어판 「품질 값」), weight → 무게(본문은 「품질 값」 하나로 쓴다), wildcard → 와일드카드(본문은 「아무것이나」로 풀 수 있다), user agent → 사용자 에이전트(본문은 「브라우저 같은 클라이언트 프로그램」으로 풀 수 있다), origin server → 원 서버, product identifier → 제품 식별자(본문은 「프로그램 이름과 판」으로 풀 수 있다)
+  쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.http-header`(§5·§6.3 — 필드와 헤더, §5.1 — 이름의 대소문자, §5.2·§5.3 — 같은 이름의 줄, §10.1·§10.2·§8.2 — 요청 헤더·응답 헤더·표현 헤더, §7.2 — `Host`(기존 줄), §10.2.2 — `Location`(기존 줄), §7.6.1 — `Connection`(기존 줄과 아래 MDN 「Connection」 항목, I15)),
+  `http-headers.user-agent-referer`(§10.1.5·§10.1.3·§17.13, L61), `http-headers.server-date`(§10.2.4·§6.6.1·§5.6.7·§8.8.2), `http-headers.representation-headers`(§3.2·§8.1·§8.2·§8.5·§8.5.1·§8.6, L64), `http-headers.content-type`(§8.3·§8.3.1·§8.3.2, L21·L62), `http-headers.content-encoding`(§8.4·§8.4.1, L21·L63),
+  `http-headers.content-negotiation`(§3.2·§12·§12.1·§12.4.1·§15.5.7), `http-headers.accept-headers`(§12.1·§12.4.3·§12.5.1·§12.5.3·§12.5.4), `http-headers.quality-values`(§12.4.2·§12.5.1·§12.5.3·§12.5.4), `http-cookie.set-cookie-header`(§5.3의 `Set-Cookie` 예외 — step 12가 쿠키 문서와 함께 확인해 쓴다)
 쓰인 곳: 강의 수정 이력 L20, L21, L22, 면접 수정 이력 I6, I7, I12, I14, I15, `protocols-encapsulation.tcp-ip-model`, `protocols-encapsulation.pdu-names`,
 `protocols-encapsulation.encapsulation`, `protocols-encapsulation.decapsulation`
 (phase 77에서 쓰일 곳) `ports.well-known-ports`(§4.2.1 — HTTP는 TCP 80, §4.2.2 — HTTPS는 TLS로 보호하고 TCP 443, 둘 다 「기본」이고 주소에 다른 포트를 적을 수 있다), `exam-notes.md` E28
@@ -1626,6 +1704,7 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Connection
 - Connection·Keep-Alive 같은 연결 전용 헤더 필드는 HTTP/2와 HTTP/3에서 쓰지 못한다 — 도입부의 경고 상자
 
 쓰인 곳: 면접 수정 이력 I15
+(phase 86 step 0에서 쓰일 곳) `http-headers.http-header`(`Connection`은 지금 연결을 어떻게 다룰지 알리는 줄이고 HTTP/2·HTTP/3에서는 쓰지 못한다 — 위 넷째 줄, I15의 처리대로 한 줄)
 
 ## RFC 6265 — HTTP State Management Mechanism
 https://www.rfc-editor.org/rfc/rfc6265
@@ -10381,6 +10460,14 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types
   같은 문서는 미디어 타입이 없거나 맞지 않아 보일 때 브라우저가 내용을 보고 종류를 짐작하기도 하고(MIME 스니핑 — 브라우저마다 다르다) 파일 이름의 확장자는 맞는다는 보장이 없다고 적는다 — 「MIME sniffing」·「Other methods of conveying document type」(스니핑의 세부는 phase 86의 몫이라 쓰지 않는다)
 - 쓰지 않는 것: 미디어 타입의 매개변수(`charset` 등), 종류 하나하나의 목록, `multipart` 형식, `X-Content-Type-Options`
 - **한국어 이름**: media type → 미디어 타입(위 RFC 9110 항목의 「(phase 85 step 6)」 한국어 이름 줄과 같다), file extension → 파일 확장자
+- (phase 86 step 0, 2026-12-12 `index.json`을 IPv4로 다시 받아 읽음 — 고친 날 2026-10-12 그대로) **종류와 세부 종류**: 미디어 타입은 보통 빗금(`/`)으로 나눈 종류와 세부 종류 두 부분이고 사이에 공백이 없다. 종류는 데이터가 속한 큰 갈래(`video`·`text` 같은 것), 세부 종류는 그 갈래 안에서 정확히 어떤 데이터인지를 가리킨다 —
+  `text`의 세부 종류로 `plain`(꾸밈 없는 글자)·`html`(HTML 소스)이 있다. 미디어 타입에는 늘 둘이 함께 있다 — 「Structure of a MIME type」
+- (phase 86 step 0) **매개변수와 charset**: 뒤에 `;매개변수=값`을 붙여 자세한 정보를 더할 수 있다. 종류가 `text`이면 `charset` 매개변수로 데이터의 글자를 어떤 문자 집합으로 적었는지 알린다 — UTF-8로 적은 텍스트 파일은 `text/plain;charset=UTF-8`.
+  미디어 타입은 대소문자를 가리지 않지만 흔히 소문자로 적고, 매개변수 값은 대소문자를 가릴 수 있다 — 같은 절(`charset`을 적지 않았을 때의 기본값은 쓰지 않는다)
+- (phase 86 step 0) **이 주제가 쓸 수 있는 미디어 타입**: `text/plain`(특정 세부 종류가 없는 글자 문서 — 그렇다고 「아무 글자 데이터」라는 뜻은 아니어서, CSS 파일을 `text/plain`으로 보내면 브라우저가 CSS로 알아보지 못한다), `text/html`(HTML은 모두 이것으로 보낸다),
+  `application/json`(JavaScript의 객체 문법에 바탕을 둔, 글자로 된 구조화 데이터 형식 — 웹 응용이 데이터를 주고받는 데 흔히 쓴다), `image/png`(PNG 그림) — 「Discrete types」·「text/plain」·「text/html」·「application/json」·「Image types」
+- (phase 86 step 0) 위 「(phase 85 step 7)」의 「쓰지 않는 것」 가운데 `charset`은 phase 86의 `content-type`이 쓴다(RFC 9110 §8.3.1·§8.3.2와 함께). 나머지(종류 하나하나의 목록, `multipart`, `X-Content-Type-Options`, 스니핑)는 그대로 쓰지 않는다
+  쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.content-type`(종류와 세부 종류, 매개변수 `charset`, 브라우저는 확장자가 아니라 미디어 타입을 본다 — 위 기존 줄, `text/plain`·`text/html`·`application/json`·`image/png`의 뜻, MIME의 풀네임 — 위 기존 줄, 강의 수정 이력 L62)
 
 쓰인 곳: `http-basics.http`(브라우저는 요청한 주소가 어떤 이름으로 끝나는지가 아니라 응답에 적힌 미디어 타입을 보고 받은 내용을 어떻게 다룰지 정한다, MIME의 풀네임), 문항 n423(정답 「응답에 적힌 미디어 타입」, 오답 「요청한 주소 끝에 붙은 파일 확장자」)
 
@@ -10467,3 +10554,131 @@ https://developer.mozilla.org/en-US/docs/Glossary/Cacheable
 쓰일 곳: (phase 85 step 11에서 쓰일 곳) `http-messages.http-methods`(메서드마다 한 줄 뜻 — RFC 9110 Table 4와 함께), `http-messages.put-patch`(PUT은 전체 교체·멱등, PATCH는 지시의 묶음·멱등이 보장되지 않음), `http-messages.safe-idempotent`(안전하면 멱등이지만 거꾸로는 아니다, DELETE를 두 번 — 200 다음 404, 캐시 가능 한 줄),
 `http-messages.success-2xx`(201은 흔히 POST나 어떤 PUT 뒤에 — 강의의 짝이 규칙이 아니다), `http-messages.client-error-4xx`(401의 뜻은 인증되지 않음, 401과 403의 짝, 404의 흔한 원인과 존재 숨기기), `http-messages.server-error-5xx`(500은 일반적인 오류, 503의 흔한 원인), 강의 수정 이력 L60,
 기출 대조(`exam-notes.md` 「phase 85 step 11」 문단 — [기출 2025-05-25 #44])
+
+## (phase 86 step 0) IANA — Hypertext Transfer Protocol (HTTP) Field Name Registry, HTTP Content Coding Registry
+https://www.iana.org/assignments/http-fields/http-fields.xhtml
+https://www.iana.org/assignments/http-fields/http-fields.xml
+https://www.iana.org/assignments/http-parameters/http-parameters.xhtml
+https://www.iana.org/assignments/http-parameters/http-parameters.xml
+
+판: XML판을 IPv4로 받아 읽었다(2026-12-12) — 「Hypertext Transfer Protocol (HTTP) Field Name Registry」 마지막 갱신 2026-11-02, 「HTTP Content Coding Registry」가 든 「Hypertext Transfer Protocol (HTTP) Parameters」 마지막 갱신 2025-10-02(XML판의 `updated`). 두 레지스트리의 등록 절차는 RFC 9110 §16.3.1(필드 이름)·§16.6.1(콘텐츠 코딩)이다.
+
+- **이 주제의 헤더는 모두 영구(permanent) 등록이고 근거 문서는 RFC 9110이다** — `Accept` §12.5.1, `Accept-Encoding` §12.5.3, `Accept-Language` §12.5.4, `Content-Encoding` §8.4, `Content-Language` §8.5, `Content-Length` §8.6, `Content-Type` §8.3, `Date` §6.6.1, `Referer` §10.1.3, `Server` §10.2.4, `User-Agent` §10.1.5, `Host` §7.2, `Connection` §7.6.1, `Location` §10.2.2.
+  본문이 헤더 이름을 적을 때는 이 등록 이름의 대소문자를 그대로 쓴다(받는 쪽은 대소문자를 가리지 않는다 — RFC 9110 §5.1)
+- **`Referrer-Policy`**: 영구 등록이고 근거는 W3C의 Referrer Policy 문서다(W3C 문서는 허용한 출처가 아니라 열지 않았다). 레지스트리의 주석이 **이 헤더 이름은 `Referer`의 잘못된 철자를 따르지 않는다**고 적는다 — `Referer`(r 하나)와 `Referrer-Policy`(r 둘)의 철자가 다른 까닭이다(MDN 「Referer」·「Referrer-Policy」도 같은 말을 한다 — 아래 MDN 항목)
+- **`Set-Cookie`·`Cookie`**(step 12의 몫 — 읽다가 본 것만 적는다): 레지스트리는 두 헤더의 근거를 `RFC-ietf-httpbis-rfc6265bis-22`의 §5.8.1로 적는다(2025-12-02 고침) — 아직 RFC 번호가 없는 문서다. 같은 날 받은 RFC 6265의 json은 Proposed Standard이고 그것을 폐기하거나 고친 RFC가 없다. 쓸 근거는 step 12가 정한다
+- **콘텐츠 코딩**: 레지스트리에 오른 이름은 `aes128gcm`·`br`·`compress`·`dcb`·`dcz`·`deflate`·`exi`·`gzip`·`identity`·`pack200-gzip`·`x-compress`·`x-gzip`·`zstd`다. 이 주제가 쓰는 것은 셋 — `gzip`(GZIP 파일 형식, RFC 1952 — RFC 9110 §8.4.1.3), `deflate`(zlib 꼴에 담은 deflate 데이터, RFC 1950·1951 — RFC 9110 §8.4.1.2), `br`(Brotli 압축 데이터 형식 — RFC 7932).
+  **`identity`는 「Reserved」로 올라 있고 근거는 RFC 9110 §12.5.3(Accept-Encoding)이다** — `Accept-Encoding`에서 「인코딩 없음」을 뜻하려고 남겨 둔 이름이지 `Content-Encoding`에 적는 코딩이 아니다(RFC 9110 §8.4 — 위 RFC 9110 항목의 「(phase 86 step 0)」 줄, 강의 수정 이력 L63)
+- 쓰지 않는 것: 다른 등록 헤더와 그 상태, 레지스트리의 「Structured Type」 열, 이 주제가 쓰지 않는 콘텐츠 코딩(`compress`·`zstd`·`dcb`·`dcz`·`aes128gcm` 등 — `compress`는 RFC 9110이 정하는 셋에 들지만 본문에는 쓰지 않아도 된다), HTTP Transfer Coding Registry
+- **한국어 이름**: field name registry·content coding registry → 이름으로 쓰지 않는다(본문은 「IANA가 관리하는 목록」으로 풀 수 있다), content coding → 콘텐츠 코딩(본문은 「압축 방식」), Brotli → 브로틀리(강의 p452) — 본문은 영문 `br`과 Brotli를 함께 적을 수 있다
+
+쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.http-header`(헤더 이름의 표기), `http-headers.user-agent-referer`(`Referer`의 철자와 `Referrer-Policy`), `http-headers.content-encoding`(`gzip`·`deflate`·`br`의 이름과 근거, `identity`는 Content-Encoding 값이 아니다), `http-headers.accept-headers`(`identity`는 Accept-Encoding의 말), 강의 수정 이력 L63, `http-cookie.set-cookie-header`(step 12가 근거를 정할 때 볼 것)
+
+## (phase 86 step 0) MDN — HTTP headers, Content negotiation, Compression in HTTP, 헤더 참조(User-Agent·Referer·Referrer-Policy·Server·Date·Content-Type·Content-Encoding·Content-Language·Content-Length·Accept·Accept-Encoding·Accept-Language), 용어집(Request header·Response header·Representation header·Quality values)
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Content_negotiation
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Compression
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/User-Agent
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referer
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Server
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Date
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Type
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Encoding
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Language
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Length
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Encoding
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language
+https://developer.mozilla.org/en-US/docs/Glossary/Request_header
+https://developer.mozilla.org/en-US/docs/Glossary/Response_header
+https://developer.mozilla.org/en-US/docs/Glossary/Representation_header
+https://developer.mozilla.org/en-US/docs/Glossary/Quality_values
+
+판: MDN 영문판, 문서마다 `index.json`을 IPv4로 받아 읽었다(2026-12-12). 문서 제목과 고친 날 — 「HTTP headers」 2026-10-21, 「Content negotiation」 2025-12-21, 「Compression in HTTP」 2026-12-03, 「User-Agent header」 2025-10-28, 「Referer header」 2025-12-03, 「Referrer-Policy header」 2026-09-04, 「Server header」 2026-10-28,
+「Date header」 2025-07-04, 「Content-Type header」 2026-03-08, 「Content-Encoding header」 2026-12-08, 「Content-Language header」 2025-09-24, 「Content-Length header」 2025-07-28, 「Accept header」 2026-09-12, 「Accept-Encoding header」 2026-12-08, 「Accept-Language header」 2025-07-04,
+용어집 「Request header」 2025-07-11, 「Response header」 2025-07-28, 「Representation header」 2025-07-11, 「Quality values」 2025-07-11.
+한국어 이름을 고르려고 같은 문서의 한국어판(`/ko/docs/…` — 「HTTP 헤더」 2025-07-07, 「콘텐츠 협상」 2025-07-07, 용어집 「표현 헤더」·「품질 값」·「요청 헤더」·「응답 헤더」 2025-06-27, 「MIME 타입」 2026-11-13)에서 낱말만 확인했다. 사실은 영문판으로만 확인한다.
+
+- **헤더가 하는 일과 갈래**(「HTTP headers」 도입): 헤더는 클라이언트와 서버가 요청이나 응답에 정보를 덧붙여 주고받게 한다. HTTP/1.x에서 헤더는 대소문자를 가리지 않는 이름, 쌍점(`:`), (무시되는) 공백, 값 차례다. 쓰이는 자리에 따라 요청 헤더(가져올 자원이나 요청하는 클라이언트에 대한 정보), 응답 헤더(응답이 가리키는 위치나 응답한 서버 같은 덧붙인 정보),
+  표현 헤더(본문의 MIME 타입이나 씌운 인코딩·압축 같은 본문에 대한 정보), 페이로드 헤더(콘텐츠 길이처럼 표현과 상관없는 정보)로 묶는다(HTTP/2 이후의 표기, `X-` 접두사, 프록시가 다루는 방식에 따른 갈래는 쓰지 않는다)
+- **요청 헤더와 응답 헤더**(용어집 「Request header」·「Response header」): 요청 헤더는 서버가 응답을 맞출 수 있게 요청의 문맥을 알려 준다 — `Accept` 계열(받을 수 있고 바라는 응답의 꼴), 인증 정보, 캐시 제어, 사용자 에이전트나 리퍼러에 대한 정보가 그 예다.
+  응답 헤더는 메시지의 콘텐츠와 상관없이 응답의 문맥을 더 자세히 알려 준다(`Age`·`Location`·`Server`). **요청이나 응답에 실린 헤더가 모두 요청 헤더·응답 헤더로 불리는 것은 아니다** — `Content-Type`은 요청에 있든 응답에 있든 표현 헤더다. 다만 말할 때는 응답에 실린 헤더를 모두 응답 헤더라고 부르는 일이 흔하다.
+  용어집 「Response header」의 응답 예에 `Server: Apache`가 있다 — 판을 밝히지 않은 짧은 꼴
+- **표현 헤더**(용어집 「Representation header」): 메시지에 담긴 데이터를 어떻게 해석할지 알려 주는 헤더(표현 메타데이터)다. 같은 자원이라도 XML·JSON·HTML 같은 미디어 타입으로 꾸리거나, 어떤 언어·지역에 맞추거나, 어떤 알고리즘으로 압축해 보낼 수 있다 — 바탕의 자원은 같고 표현이 다르다.
+  클라이언트는 콘텐츠 협상에서 `Accept` 계열 헤더로 바라는 꼴을 밝히고, 표현 헤더는 클라이언트가 실제로 받은 선택된 표현의 꼴을 알려 준다. 요청과 응답 어디에나 있을 수 있다. 이 용어집이 드는 것은 `Content-Length`·`Content-Range`·`Content-Type`·`Content-Encoding`·`Content-Location`·`Content-Language`와 검증자 `Last-Modified`·`ETag`다.
+  **문서마다 묶음이 다르다** — 이 용어집과 RFC 9110 §8은 `Content-Length`를 표현 쪽에 넣지만, 「HTTP headers」는 콘텐츠 길이를 페이로드 헤더에 넣고, 「Content-Length header」는 헤더 종류를 「Request header, Response header, Content header」로 적는다. 본문은 RFC 9110 §8을 따라 넷을 「본문을 설명하는 헤더」로 묶는다
+- **User-Agent**(「User-Agent header」): 서버와 상대 장치가 요청한 사용자 에이전트의 응용 프로그램·운영 체제·제조사·판을 알아보게 하는 특징 문자열을 담는 요청 헤더다. 브라우저마다 다른 내용을 내주는 것은 대개 좋지 않다고 경고한다. 브라우저가 흔히 쓰는 꼴은 `Mozilla/5.0 (<시스템 정보>) <플랫폼> (<플랫폼 세부>) <확장>`이다.
+  **맨 앞의 `Mozilla/5.0`은 그 브라우저가 Mozilla와 호환된다는 일반 표시이고, 역사적인 까닭으로 오늘날 거의 모든 브라우저가 보낸다** — 「Firefox UA string」. 같은 절이 Firefox 값을 네 부분으로 풀이한다 — 브라우저가 도는 플랫폼(Windows·Mac·Linux·Android 같은 것, `;`로 나눈 토큰 여럿일 수 있다), `rv:`(Gecko 엔진의 판),
+  `Gecko/20100101`(Gecko 기반이라는 표시 — 데스크톱에서는 늘 같은 문자열), `Firefox/판`(Firefox이고 그 판). 그 예가 `Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:47.0) Gecko/20100101 Firefox/47.0`이다. 명령 줄 도구의 예로 `curl/7.64.1`이 있다 — 「Library and net tool UA strings」.
+  **본문에 쓸 예**: 이 Firefox 값을 권한다 — 같은 절이 칸마다 뜻을 풀어 주어 본문이 근거를 댈 수 있고, 강의 p447의 Chrome 문자열과 다르다. 판 번호(47.0)는 MDN이 든 예라 지금의 판이 아니라는 것을 본문이 밝힌다. `Windows NT 6.1`이 어떤 판인지는 이 문서가 말하지 않으므로 「운영 체제 같은 플랫폼 정보」로만 쓴다. 가장 짧은 꼴(제품 하나)이 필요하면 `curl/7.64.1`.
+  정보를 줄이는 브라우저의 동작(User-Agent 줄이기)과 Client Hints는 쓰지 않는다
+- **Referer**(「Referer header」): 자원을 요청한 곳의 절대 주소나 일부 주소를 담는 요청 헤더다. 서버가 사람들이 어느 페이지에서 왔는지, 요청한 자원이 어디서 쓰이는지 알게 해 분석·기록·캐시 최적화에 쓴다.
+  **링크를 누르면 그 링크가 든 페이지의 주소가 실리고, 다른 도메인의 자원을 요청하면 그 자원을 쓰는 페이지의 주소가 실린다.** 출처·경로·쿼리를 담을 수 있고 프래그먼트(`#section`)와 사용자 정보(`username:password`)는 담지 않는다. 무엇을 담을지는 그 요청의 referrer policy가 정한다(아래 줄).
+  **이름 「referer」는 「referrer」의 잘못된 철자다.** 사용자의 보안과 개인 정보에 바라지 않는 결과를 줄 수 있다고 경고한다. 예 `Referer: https://example.com/page?q=123`
+- **Referrer-Policy**(「Referrer-Policy header」 — 이름과 기본 동작만): `Referer`에 실을 정보의 양을 정하는 응답 헤더다. **정책을 따로 정하지 않았거나 값이 잘못되었으면 기본은 `strict-origin-when-cross-origin`이다** — 같은 출처로 가는 요청에는 출처·경로·쿼리를 보내고, 다른 출처로 가는 요청에는 보안 수준이 같을 때(HTTPS→HTTPS) 출처만 보내며,
+  덜 안전한 곳(HTTPS→HTTP)으로 가는 요청에는 `Referer`를 보내지 않는다. 이름은 `Referer`의 잘못된 철자를 따르지 않는다. 그 밖의 정책 값과 HTML·CSS에서 정하는 법은 쓰지 않는다.
+  그러니 guide.md 「예시 값」의 장면 — `https://www.example.com/docs/`의 링크를 눌러 같은 서버의 `/docs/guide`를 요청하면 `Referer: https://www.example.com/docs/`가 실린다 — 은 같은 출처 요청이라 기본 정책에서 맞다
+- **Server**(「Server header」): 요청을 처리하고 응답을 만든 원 서버의 소프트웨어를 알리는 응답 헤더다. 이점은 분석과 호환 문제가 얼마나 퍼졌는지 파악하는 것이고, 예전에는 클라이언트가 특정 판의 알려진 한계를 피하는 데 썼다.
+  **경고**: 이 헤더가 있으면, 특히 서버 소프트웨어의 자세한 구현 정보를 담으면 알려진 취약점을 찾기 쉬워질 수 있어, 응답 지연과 이 보안 까닭으로 자세히 적는 것을 권하지 않는다. 다만 서버 소프트웨어는 다른 방법으로도 알아낼 수 있어 이 헤더를 가리는 효과는 논란이 있고, **알려진 취약점에 대비해 소프트웨어를 제때 갱신·패치하는 쪽이 더 단단한 방법**이라고 적는다.
+  값은 흔히 `User-Agent`와 비슷한 꼴이다. 예 `Server: Apache/2.4.1 (Unix)`.
+  **본문에 쓸 짧은 꼴**: 용어집 「Response header」의 `Server: Apache`(판을 밝히지 않은 꼴)를 권한다 — 판까지 보여야 하면 이 쪽의 `Server: Apache/2.4.1 (Unix)`. 강의 p448의 `Apache/2.4.38 (Unix) OpenSSL/1.1.1d PHP/7.3.6`은 옮기지 않는다
+- **Date**(「Date header」): 메시지가 만들어진 날짜와 시각을 담는 요청·응답 헤더다. 꼴은 `<요일>, <일> <월> <연> <시>:<분>:<초> GMT` — 요일은 `Mon`~`Sun`, 월은 `Jan`~`Dec`(둘 다 대소문자를 가린다), 일·시·분·초는 두 자리, 연은 네 자리다. **HTTP 날짜는 늘 GMT로 적고 현지 시각으로 적지 않는다.**
+  응답 예 `Date: Tue, 29 Oct 2024 16:56:32 GMT`. 브라우저의 스크립트는 요청의 `Date`를 정할 수 없다(쓰지 않는다)
+- **Content-Type**(「Content-Type header」): 콘텐츠 인코딩을 씌우기 전의 원래 미디어 타입을 알리는 표현 헤더다. 응답에서는 돌려준 데이터의 미디어 타입을 클라이언트에게 알리고, **POST·PUT 같은 요청에서는 클라이언트가 서버로 보내는 내용의 종류를 알린다.** 서버가 내용 종류를 엄격히 다루면 415로 답할 수 있다.
+  `Content-Encoding`과 다른 점은, `Content-Encoding`은 받는 쪽이 데이터를 원래 꼴로 되돌리는 방법을 알려 준다는 것이다. 예 `Content-Type: text/html; charset=utf-8`. `charset`은 문자 인코딩 표준을 알리고, 값은 대소문자를 가리지 않지만 소문자가 권장된다.
+  JSON을 쓰는 API의 응답 예에 `Content-Type: application/json`이 있다(`multipart`·`boundary`와 폼 전송의 꼴, 스니핑을 막는 헤더는 쓰지 않는다)
+- **Content-Encoding**(「Content-Encoding header」): 자원에 씌운 인코딩과 그 차례를 나열하는 표현 헤더다 — 받는 쪽이 `Content-Type`이 말하는 원래 꼴을 얻으려면 데이터를 어떻게 풀어야 하는지 알게 한다. 주로 원래 미디어 타입에 대한 정보를 잃지 않고 압축하려고 쓴다. 서버는 알맞은 곳에서는 되도록 압축하는 것이 좋다.
+  **이미 압축된 형식(zip·jpeg 같은 것)을 다시 압축하는 것은 대개 알맞지 않다 — 오히려 커질 수 있다.** 원래 미디어가 이미 인코딩된 것이면 그 정보는 이 헤더에 적지 않는다. **이 헤더가 있으면 다른 메타데이터(예: `Content-Length`)는 따로 밝히지 않는 한 원래 자원이 아니라 인코딩한 꼴을 두고 말한다.**
+  값: `gzip`(LZ77에 32비트 CRC를 붙인 형식 — UNIX의 gzip 프로그램이 처음 쓴 형식), `compress`, `deflate`(zlib 구조에 deflate 압축), `br`(Brotli — RFC 7932), `zstd` 등과, 여러 개를 씌운 차례대로 적는 꼴(`deflate, gzip`). **이 쪽의 값 목록에 `identity`가 없다**(강의 수정 이력 L63).
+  예시 절: 클라이언트가 `Accept-Encoding: gzip, deflate`로 받을 수 있는 압축 방식을 알리면, 서버는 쓴 방식을 `Content-Encoding: gzip`으로 알린다. 서버가 클라이언트가 바란 압축을 쓸지는 서버의 설정과 능력에 달렸다
+- **압축의 까닭과 가장 흔한 방식**(「Compression in HTTP」): 압축은 웹 사이트의 성능을 높이는 중요한 방법이다. 서버가 본문을 압축해 클라이언트에 닿을 때까지 그대로 가는 끝에서 끝까지의 압축이 성능을 가장 많이 높이고, 지금 의미 있는 알고리즘은 둘 — **가장 흔한 `gzip`과 새로 나온 `br`**이다.
+  어느 것을 쓸지는 서버 주도 협상으로 정한다 — 브라우저가 `Accept-Encoding`으로 지원하는 알고리즘과 그 우선 차례를 보내면, 서버가 하나를 골라 응답 본문을 압축하고 `Content-Encoding`으로 고른 것을 알린다. 이미 압축된 그림·소리·동영상 말고는 모든 파일에 압축을 켜 두기를 권한다
+  (`Vary` 한 줄, 압축 사전, 홉 단위 압축 `TE`·`Transfer-Encoding`, 서버 소프트웨어별 설정은 쓰지 않는다)
+- **Content-Language**(「Content-Language header」): 독자를 위한 언어를 알려 사용자가 자기가 바라는 언어로 표현을 가려낼 수 있게 하는 표현 헤더다. `Content-Language: de-DE`는 독일어 사용자를 위한 문서라는 뜻이지만, **그 문서가 독일어 사용자를 위한 영어 교재처럼 영어로 쓰였을 수도 있다** — 문서가 쓰인 언어는 HTML의 `lang` 속성으로 적는다(강의 수정 이력 L64).
+  없으면 모든 언어의 독자를 위한 것으로 본다. 언어 태그를 여럿 쉼표로 적을 수 있고, 글이 아닌 미디어 타입에도 쓴다. 언어 태그는 대소문자를 가리지 않는 하위 태그를 `-`로 이은 것이고, 보통 큰 갈래의 첫 하위 태그(`en`) 뒤에 범위를 좁히는 하위 태그(`en-CA`)가 온다. 언어는 BCP 47 언어 태그로 적고 언어 코드는 ISO 639를 따른다
+- **Content-Length**(「Content-Length header」): 받는 쪽에 보내는 메시지 본문의 크기를 바이트(옥텟)로 알린다. 헤더를 보내기 전에 크기를 알아야 해서, 그때그때 만들거나 흘려보내는 내용에는 한계가 있다. HTTP/1.0에서는 꼭 있어야 하고, HTTP/1.1에서는 나눠 보내는 응답이면 다른 방식(`Transfer-Encoding: chunked`)으로 대신할 수 있으며,
+  HTTP/2에서는 프레임으로 길이를 알 수 있어 군더더기이지만 호환을 위해 넣기도 한다(뒤의 셋은 쓰지 않는다)
+- **Accept**(「Accept header」): 보내는 쪽이 이해할 수 있는 콘텐츠 종류를 MIME 타입으로 밝힌다. **요청에 실리면 서버가 콘텐츠 협상으로 하나를 고르고 `Content-Type` 응답 헤더로 그 선택을 알린다.** 브라우저는 요청의 상황(문서·CSS·그림·동영상·스크립트)에 따라 값을 다르게 넣는다.
+  값은 `<종류>/<세부 종류>`, `<종류>/*`(예: `image/*`는 `image/png`·`image/gif` 같은 그림 종류 모두), `*/*`(아무 미디어 타입)와 `;q=`다. curl·wget 같은 명령 줄 도구는 기본으로 `Accept: */*`를 보내고, API를 부르는 쪽은 흔히 `Accept: application/json`을 보낸다
+- **Accept-Encoding**(「Accept-Encoding header」): 보내는 쪽이 이해할 수 있는 콘텐츠 인코딩(보통 압축 알고리즘)을 밝힌다. **요청에 실리면 서버가 콘텐츠 협상으로 하나를 고르고 `Content-Encoding` 응답 헤더로 그 선택을 알린다.**
+  클라이언트와 서버가 같은 압축 알고리즘을 지원해도, `identity`도 받아들일 수 있으면 서버는 압축하지 않을 수 있다 — 이미 압축된 데이터(JPEG 같은 그림)이거나 서버가 너무 바빠 압축에 쓸 힘이 없을 때. `identity;q=0`이나 `*;q=0`으로 `identity`를 막지 않는 한 서버는 406을 보내면 안 된다.
+  `identity`는 바꾸지 않음(압축 없음)이고 적지 않아도 늘 받아들일 수 있는 값이다. `*`는 헤더에 없는 아무 인코딩이고, 헤더가 없을 때의 기본값이다(지원한다는 뜻이 아니라 선호가 없다는 뜻). 브라우저가 페이지를 열 때 흔히 보내는 값은 `Accept-Encoding: gzip, deflate, br, zstd`다
+- **Accept-Language**(「Accept-Language header」): 클라이언트가 바라는 자연어와 지역을 밝히는 요청 헤더다. **서버는 콘텐츠 협상으로 하나를 고르고 `Content-Language` 응답 헤더로 그 선택을 알린다.** **브라우저는 사용 중인 화면 언어에 따라 이 값을 넣고, 사용자는 브라우저 설정에서 바라는 언어를 더할 수 있다.**
+  값은 대개 품질 값이 줄어드는 차례로 늘어놓는다. 이 헤더는 서버가 다른 방법으로 언어를 정할 수 없을 때 쓰는 힌트이고(예: 사용자가 직접 고른 데 따라 정해지는 URL을 쓸 수 없을 때), **서버는 사용자가 직접 고른 언어를 덮어쓰면 안 된다** — 여행 중처럼 이 값은 사용자가 바꾸기 어려운 때가 많다.
+  맞는 언어로 줄 수 없을 때 406을 보낼 수는 있지만 거의 구현되지 않고, 흔히 서버는 이 헤더를 무시하고 가장 알맞은 자원으로 성공 응답을 보낸다. 값에 `*`를 쓸 수 있고, 품질 값의 기본값은 1이다. 예 `Accept-Language: da, en-gb;q=0.8, en;q=0.7`(RFC 9110 §12.5.4와 같은 예)
+- **콘텐츠 협상**(「Content negotiation」): **같은 URI에** 한 자원의 서로 다른 표현을 내주는 장치다 — 문서의 언어, 그림 형식, 콘텐츠 인코딩 같은 것. 클라이언트가 URL로 자원을 요청하면 서버는 그 자원이 가진 변형(각각을 표현이라 부른다) 가운데 하나를 골라 돌려준다.
+  가장 알맞은 표현을 정하는 장치는 둘이다 — 클라이언트가 보내는 HTTP 헤더(서버 주도 협상, 표준 방식)와 서버의 300·406·415 응답(에이전트 주도 협상, 대체 방식).
+  서버 주도 협상에서 브라우저는 URL과 함께 사용자의 선호를 적은 헤더 여럿을 보내고, 서버는 그것을 힌트로 삼아 안쪽 알고리즘으로 가장 알맞은 내용을 고른다. 알맞은 것을 줄 수 없으면 406(이나 415)로 답할 수 있다. **고르는 알고리즘은 서버마다 다르고 표준이 정하지 않는다.**
+  표준 협상 헤더는 `Accept`·`Accept-Encoding`·`Accept-Language`이고, `User-Agent`로 다른 표현을 내주기도 하지만 좋은 관행으로 여기지 않는다. 단점 — 서버가 브라우저를 다 알 수 없어 고르는 것이 어느 정도 제멋대로이고, 클라이언트가 보내는 정보가 많고 사용자를 알아보는 위험이 있으며, 공유 캐시의 효율이 떨어지고 서버 구현이 복잡해진다.
+  **사이트는 서버가 고른 언어를 사용자가 바꿀 수 있는 길(사이트의 언어 메뉴 같은 것)을 늘 주어야 하고, 사용자가 언어를 직접 고른 뒤에는 그 언어를 따라야 한다 — `Accept-Language`로 언어를 고르는 것은 사이트의 첫 페이지 정도에서만 하는 것이 좋다.**
+  `Accept-Encoding`은 브라우저가 늘 보내므로 서버는 압축을 쓰도록 설정하는 것이 좋다. `Accept-Language`의 기본값은 흔히 사용자 에이전트의 화면 언어를 따르고, 대부분 브라우저는 다른 언어 선호를 정할 수 있게 한다.
+  (`Accept-CH`·Client Hints, `Vary`, 에이전트 주도 협상의 세부는 쓰지 않는다)
+- **품질 값**(용어집 「Quality values」): 쉼표로 늘어놓은 값들의 우선 차례를 나타내는 것이다. 값 뒤에 `;q=`를 붙이고 바로 뒤에 0과 1 사이(둘 다 포함)의 수를 소수점 아래 세 자리까지 적으며, 가장 큰 값이 가장 앞선다. 적지 않으면 1이다.
+  예 `text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8` — 앞의 둘이 1.0, `application/xml`이 0.9, `*/*`가 0.8. **앞의 둘처럼 품질 값이 같은 값들 사이에서는 적은 차례가 상관없다.** 품질 값이 같으면 더 구체적인 값이 덜 구체적인 값보다 앞선다(`text/html` > `text/*` > `*/*`).
+  강의 p499의 「0 ≤ q ≤ 1, 클수록 우선」은 이것과 맞는다 — 강의가 말하지 않은 것(q=0은 받아들이지 않는다는 뜻, 소수점 아래 세 자리까지, 없으면 1)은 RFC 9110 §12.4.2(위 항목의 「(phase 86 step 0)」 줄)로 더한다
+- **협상 헤더와 응답 헤더의 짝**: 위 「Accept」·「Accept-Encoding」·「Accept-Language」 쪽이 각각 서버가 고른 결과를 알리는 응답 헤더로 `Content-Type`·`Content-Encoding`·`Content-Language`를 든다(용어집 「Representation header」도 표현 헤더가 선택된 표현의 꼴을 알린다고 적는다). 본문은 「서버가 고른 결과를 알리는 줄」로 짝을 쓸 수 있다 — 서버가 협상을 따르지 않아도 이 응답 헤더들은 실제로 보낸 표현을 알린다
+- **한국어 이름**: header → 헤더, request header → 요청 헤더(한국어판 용어집 「요청 헤더」), response header → 응답 헤더(한국어판 「응답 헤더」), representation → 표현, representation header → 표현 헤더(한국어판 용어집 「표현 헤더」 — 한국어판 「콘텐츠 협상」은 representation을 「프레젠테이션」으로 옮겼지만 쓰지 않는다), payload header → 이름으로 쓰지 않는다,
+  content negotiation → 콘텐츠 협상(한국어판 「콘텐츠 협상」, 강의 「컨텐츠 협상」은 외래어 표기법대로 「콘텐츠」로 적는다), server-driven (proactive) negotiation → 서버 주도 협상(한국어판 「서버 주도 협상」), agent-driven (reactive) negotiation → 에이전트 주도 협상(이름으로 쓰지 않아도 된다), quality value → 품질 값(한국어판 용어집 「품질 값」),
+  referrer → 리퍼러(한국어판 「요청 헤더」의 말 — 본문은 「링크가 있던 페이지」처럼 풀어 쓴다), referrer policy → 리퍼러 정책(이름으로 쓰지 않아도 된다), subtype → 세부 종류(한국어판 「MIME 타입」은 「하위 타입」이지만 앱은 `http-basics.http`의 「세부 종류」를 쓴다), compression → 압축, user agent → 사용자 에이전트, fingerprinting → 이름으로 쓰지 않는다(「사용자를 알아보는 데 쓰인다」로 풀어 쓴다)
+
+쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.http-header`(헤더의 갈래 — 요청 헤더·응답 헤더·표현 헤더, `Content-Type`은 요청에 있어도 표현 헤더), `http-headers.user-agent-referer`(`Mozilla/5.0`의 뜻과 Firefox 예, Referer는 링크가 든 페이지·자원을 쓰는 페이지, 철자, 기본 정책 — L61),
+`http-headers.server-date`(Server의 경고와 짧은 꼴 `Server: Apache`, 숨기는 것보다 갱신·패치, Date는 늘 GMT), `http-headers.representation-headers`(표현 헤더의 뜻, 같은 자원·다른 표현, Content-Language의 독자 언어 — L64, Content-Length), `http-headers.content-type`(요청에도 실린다 — POST·PUT, `application/json`, `charset`은 소문자 권장),
+`http-headers.content-encoding`(인코딩 꼴을 두고 말하는 `Content-Length`, 이미 압축된 것은 다시 압축하지 않는다, gzip이 가장 흔하다, 압축의 까닭 — L63), `http-headers.content-negotiation`(같은 URI·다른 표현, 서버 주도 협상, 알고리즘은 서버마다, 406, 사용자가 고른 언어가 앞선다),
+`http-headers.accept-headers`(셋의 뜻과 응답 헤더의 짝, `*`·`*/*`·`identity`, 브라우저가 화면 언어로 `Accept-Language`를 채운다, 서버가 따르지 않을 수 있다), `http-headers.quality-values`(`;q=`·0~1·셋째 자리까지·없으면 1, 같은 값이면 적은 차례 상관없음·더 구체적인 것이 앞섬)
+
+## (phase 86 step 0) RFC 2045 — Multipurpose Internet Mail Extensions (MIME) Part One: Format of Internet Message Bodies; RFC 5646 — Tags for Identifying Languages
+https://www.rfc-editor.org/rfc/rfc2045
+https://www.rfc-editor.org/rfc/rfc5646
+
+판(rfc-editor 텍스트판과 json을 IPv4로 받아 읽음, 2026-12-12): RFC 2045 — Draft Standard(1996-11), RFC 1521·1522·1590을 폐기했고 RFC 2184·2231·5335·6532가 고쳤다. 폐기되지 않았다. RFC 5646 — BCP 47(Best Current Practice, 2009-09), RFC 4646을 폐기했다. 이 문서를 고치거나 폐기한 RFC 없음.
+두 문서는 이름의 내력(MIME)과 언어 태그의 꼴(`ko-KR`) 한 줄씩에만 쓴다.
+
+- **MIME은 전자 우편에서 왔다**(RFC 2045 Abstract): 인터넷 메일의 메시지 형식이 본문을 US-ASCII 평문으로만 두던 것을 넓혀 — US-ASCII가 아닌 문자 집합의 글자 본문, 글자가 아닌 본문의 형식 여럿, 여러 부분으로 된 본문 등을 실을 수 있게 — 다시 정한 문서 묶음을 MIME(Multipurpose Internet Mail Extensions)이라 부른다.
+  이 문서는 MIME 메시지의 구조를 설명하는 헤더들(그 가운데 `Content-Type` — §5)을 정하고, 미디어 타입의 일반 구조는 묶음의 둘째 문서 RFC 2046이 정한다 — Abstract. RFC 9110 §8.3.1은 HTTP가 이 RFC 2046의 미디어 타입을 쓴다고 적는다(위 RFC 9110 항목의 「(phase 86 step 0)」 줄).
+  그래서 「MIME 타입」이라는 이름은 본디 전자 우편의 형식에서 왔다고 쓸 수 있다(MIME의 풀네임은 위 「(phase 85 step 7) MDN — Media types」 항목). 메일 형식의 세부(인코딩 방식·`multipart`)는 쓰지 않는다
+- **지역 하위 태그**(RFC 5646 §2.2.4): 지역 하위 태그는 어떤 나라·영토·지역에 딸린 언어의 변이(그 지역의 방언·쓰임·철자)를 나타낸다. 언어(와 문자 체계) 하위 태그 뒤, 다른 하위 태그 앞에 온다. 두 글자 지역 하위 태그는 ISO 3166-1의 두 글자 나라 코드에서 왔다 — §2.2.4 규칙 1·2.
+  그래서 `ko-KR`은 한국어 태그 `ko` 뒤에 한국의 지역 하위 태그 `KR`을 붙인 것이고, `en-US`도 같은 꼴이다(강의 p453의 「한국이라는 국가의 한국어」와 맞다). 언어 태그 문법 전체(확장 언어·문자 체계·변이·확장·개인 사용 하위 태그)와 등록부는 쓰지 않는다
+- **한국어 이름**: MIME → 이름 그대로(풀네임은 MDN 항목), language tag → 언어 태그, region subtag → 지역 하위 태그(본문은 「나라나 지역을 붙인다」로 풀 수 있다)
+
+쓰일 곳: (phase 86 step 0에서 쓰일 곳) `http-headers.content-type`(「MIME」의 내력 한 줄 — RFC 2045 Abstract), `http-headers.representation-headers`(`ko`·`ko-KR`·`en`·`en-US`의 꼴 — RFC 5646 §2.2.4, RFC 9110 §8.5.1과 함께)
