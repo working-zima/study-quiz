@@ -309,6 +309,117 @@
       "sources": [
         "http-headers.content-encoding"
       ]
+    },
+    "content-negotiation": {
+      "label": "같은 주소 /docs/guide를 한국어를 원하는 브라우저와 영어를 원하는 브라우저가 요청할 때, 서버가 요청의 Accept-Language 줄을 보고 두 표현 가운데 하나를 골라 Content-Language 줄과 함께 보내는 것을 보이는 도식",
+      "svgLabel": "위쪽 두 상자에 브라우저가 보낸 요청 GET /docs/guide와 Accept-Language:, ko-KR 또는 en을, 가운데 서버 www.example.com 상자 안의 /docs/guide의 표현 상자에 한국어 문서와 영어 문서를, 아래쪽 두 상자에 받은 응답 HTTP/1.1 200 OK와 Content-Language:, ko-KR 또는 en을 놓은 그림",
+      "question": "같은 주소를 요청했는데 왜 다른 언어의 문서가 올까?",
+      "idleCaption": "서버 www.example.com은 /docs/guide의 안내 문서를 한국어 문서와 영어 문서 두 표현으로 가지고 있다. 왼쪽은 한국어를 원하는 브라우저, 오른쪽은 영어를 원하는 브라우저가 같은 주소를 요청하고 응답을 받는 차례를 위에서 아래로 놓았다. 버튼을 고르면 서버가 어느 문서를 골라 보내는지 볼 수 있다.",
+      "legend": "위에서 아래로 요청, 서버, 응답 차례이고, 헤더 줄은 이름 칸과 값 칸으로 나눴다. 위쪽 화살표는 요청을 받은 서버가 그 문서를 고른 것을, 아래쪽 화살표는 고른 문서가 응답에 담겨 가는 것을 가리킨다.",
+      "nodes": {
+        "ko-req-line": "GET /docs/guide",
+        "ko-req-name": "Accept-Language:",
+        "ko-req-value": "ko-KR",
+        "en-req-line": "GET /docs/guide",
+        "en-req-name": "Accept-Language:",
+        "en-req-value": "en",
+        "doc-ko": "한국어 문서",
+        "doc-en": "영어 문서",
+        "ko-res-line": "HTTP/1.1 200 OK",
+        "ko-res-name": "Content-Language:",
+        "ko-res-value": "ko-KR",
+        "en-res-line": "HTTP/1.1 200 OK",
+        "en-res-name": "Content-Language:",
+        "en-res-value": "en"
+      },
+      "groups": {
+        "request-ko": "한국어를 원하는 브라우저",
+        "request-en": "영어를 원하는 브라우저",
+        "server": "서버 www.example.com",
+        "docs": "/docs/guide의 표현",
+        "response-ko": "받은 응답",
+        "response-en": "받은 응답"
+      },
+      "notes": {
+        "ko-pick": "서버가 고름",
+        "en-pick": "서버가 고름"
+      },
+      "scenarios": [
+        {
+          "id": "ko",
+          "label": "한국어를 원함",
+          "caption": "한국어를 원하는 브라우저가 GET /docs/guide 요청에 Accept-Language: ko-KR을 실어 보낸다. 서버는 이 줄을 보고 /docs/guide의 두 표현 가운데 한국어 문서를 골라 보내고, 고른 언어를 응답의 Content-Language: ko-KR에 적는다.",
+          "sources": [
+            "http-headers.content-negotiation"
+          ]
+        },
+        {
+          "id": "en",
+          "label": "영어를 원함",
+          "caption": "영어를 원하는 브라우저는 같은 주소 /docs/guide를 요청하면서 Accept-Language: en을 싣는다. 서버는 이번에는 영어 문서를 골라 보내고, 응답의 Content-Language: en으로 고른 언어를 알린다.",
+          "sources": [
+            "http-headers.content-negotiation"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.content-negotiation"
+      ]
+    },
+    "accept-headers": {
+      "label": "브라우저가 요청에 실은 Accept·Accept-Encoding·Accept-Language 세 줄이 저마다 서버가 고른 결과를 알리는 응답의 Content-Type·Content-Encoding·Content-Language 줄과 짝을 이루는 것을 보이는 도식",
+      "svgLabel": "브라우저가 보낸 요청 상자 안에 Accept:와 text/html, Accept-Encoding:과 gzip, br, Accept-Language:와 ko-KR을, 서버가 돌려준 응답 상자 안에 Content-Type:과 text/html;, charset=utf-8, Content-Encoding:과 gzip, Content-Language:와 ko-KR을 놓은 그림",
+      "question": "요청의 Accept 줄은 응답의 어느 줄과 짝이 될까?",
+      "idleCaption": "브라우저가 www.example.com에 /docs/guide를 요청하며 실은 Accept 계열 헤더 세 줄과, 서버가 돌려준 응답의 표현 헤더 세 줄을 놓았다. 버튼을 고르면 요청의 줄 하나와, 그 줄을 보고 서버가 고른 결과를 알리는 응답의 줄 하나가 화살표로 이어진다.",
+      "legend": "상자 하나가 헤더 줄의 한 칸이고, 줄마다 이름 칸과 값 칸으로 나눴다. charset=utf-8 상자는 바로 위 Content-Type 줄의 값이 이어지는 부분이다. 이름이 서로 다른 헤더 줄은 적은 차례에 뜻이 없고, 화살표가 요청의 줄과 그 짝인 응답의 줄을 잇는다.",
+      "nodes": {
+        "acc-name": "Accept:",
+        "acc-value": "text/html",
+        "enc-name": "Accept-Encoding:",
+        "enc-value": "gzip, br",
+        "lang-name": "Accept-Language:",
+        "lang-value": "ko-KR",
+        "clang-name": "Content-Language:",
+        "clang-value": "ko-KR",
+        "cenc-name": "Content-Encoding:",
+        "cenc-value": "gzip",
+        "type-name": "Content-Type:",
+        "type-value": "text/html;",
+        "type-param": "charset=utf-8"
+      },
+      "groups": {
+        "request": "브라우저가 보낸 요청",
+        "response": "서버가 돌려준 응답"
+      },
+      "scenarios": [
+        {
+          "id": "type",
+          "label": "형식",
+          "caption": "요청의 Accept 줄은 받고 싶은 본문의 종류로 text/html을 적었다. 서버는 그 종류의 본문을 보내고, 보낸 본문의 종류를 응답의 Content-Type 줄에 text/html; charset=utf-8로 적는다.",
+          "sources": [
+            "http-headers.accept-headers"
+          ]
+        },
+        {
+          "id": "encoding",
+          "label": "압축",
+          "caption": "요청의 Accept-Encoding 줄은 브라우저가 풀 수 있는 압축 방식 gzip과 br을 알린다. 서버는 그 가운데 gzip을 골라 본문을 압축하고, 고른 방식을 응답의 Content-Encoding 줄에 적는다.",
+          "sources": [
+            "http-headers.accept-headers"
+          ]
+        },
+        {
+          "id": "language",
+          "label": "언어",
+          "caption": "요청의 Accept-Language 줄은 원하는 언어로 ko-KR을 적었다. 서버는 한국에서 쓰는 한국어의 독자를 위한 문서를 골라 보내고, 고른 본문의 언어를 응답의 Content-Language 줄에 ko-KR로 적는다.",
+          "sources": [
+            "http-headers.accept-headers"
+          ]
+        }
+      ],
+      "sources": [
+        "http-headers.accept-headers"
+      ]
     }
   },
   "tables": {},

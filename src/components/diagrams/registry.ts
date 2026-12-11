@@ -1,4 +1,5 @@
 import { AbacTagDiagram } from './AbacTagDiagram'
+import { AcceptHeadersDiagram } from './AcceptHeadersDiagram'
 import { AccessTierDiagram } from './AccessTierDiagram'
 import { AccountIdsDiagram } from './AccountIdsDiagram'
 import { AccountLockoutDiagram } from './AccountLockoutDiagram'
@@ -68,6 +69,7 @@ import { ConnectionCloseDiagram } from './ConnectionCloseDiagram'
 import { ContainerImageDiagram } from './ContainerImageDiagram'
 import { ContainerIsolationDiagram } from './ContainerIsolationDiagram'
 import { ContentEncodingDiagram } from './ContentEncodingDiagram'
+import { ContentNegotiationDiagram } from './ContentNegotiationDiagram'
 import { ContentTypeMimeDiagram } from './ContentTypeMimeDiagram'
 import { ControlTimingDiagram } from './ControlTimingDiagram'
 import { CostAnalysisDiagram } from './CostAnalysisDiagram'
@@ -822,6 +824,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-headers.representation-headers': RepresentationHeadersDiagram,
   'http-headers.content-type': ContentTypeMimeDiagram,
   'http-headers.content-encoding': ContentEncodingDiagram,
+  'http-headers.content-negotiation': ContentNegotiationDiagram,
+  'http-headers.accept-headers': AcceptHeadersDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
