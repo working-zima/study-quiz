@@ -326,6 +326,7 @@ import { RbacScopeDiagram } from './RbacScopeDiagram'
 import { ReceiveBufferOverflowDiagram } from './ReceiveBufferOverflowDiagram'
 import { ReceiveWindowCalcDiagram } from './ReceiveWindowCalcDiagram'
 import { RecordTypesDiagram } from './RecordTypesDiagram'
+import { RedirectCodesDiagram } from './RedirectCodesDiagram'
 import { RedirectionFlowDiagram } from './RedirectionFlowDiagram'
 import { RegionConditionDiagram } from './RegionConditionDiagram'
 import { RegionPairDiagram } from './RegionPairDiagram'
@@ -406,6 +407,7 @@ import { SubnetMaskDiagram } from './SubnetMaskDiagram'
 import { SubnetSizingDiagram } from './SubnetSizingDiagram'
 import { SubnettingDiagram } from './SubnettingDiagram'
 import { SubscriptionBoundaryDiagram } from './SubscriptionBoundaryDiagram'
+import { SuccessCodesDiagram } from './SuccessCodesDiagram'
 import { SwapSpaceDiagram } from './SwapSpaceDiagram'
 import { SwitchDecisionDiagram } from './SwitchDecisionDiagram'
 import { SwitchForwardDiagram } from './SwitchForwardDiagram'
@@ -802,6 +804,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-messages.put-patch': PutPatchDiagram,
   'http-messages.safe-idempotent': SafeIdempotentDiagram,
   'http-messages.status-codes': StatusCodeClassesDiagram,
+  'http-messages.success-2xx': SuccessCodesDiagram,
+  'http-messages.redirection-3xx': RedirectCodesDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

@@ -313,6 +313,98 @@
       "sources": [
         "http-messages.status-codes"
       ]
+    },
+    "success-codes": {
+      "label": "2xx 성공 범주의 상태 코드 200 OK, 201 Created, 202 Accepted, 204 No Content와, 서버가 각 코드로 응답하는 조건을 줄마다 나란히 보이는 도식",
+      "svgLabel": "2xx 성공 박스 안에 200 OK, 201 Created, 202 Accepted, 204 No Content 상자를 위에서 아래로 쌓고, 줄마다 오른쪽에 결과를 본문에 담음, 새 자원을 만듦, 처리를 아직 마치지 않음, 돌려줄 본문이 없음 상자를 둔 그림",
+      "question": "성공 응답은 어떤 경우에 어떤 코드일까?",
+      "idleCaption": "2xx 성공 범주의 코드 넷을 위에서 아래로 놓고, 줄마다 서버가 그 코드로 응답하는 조건을 오른쪽에 둔 그림이다. 버튼을 고르면 본문이 있는가로 갈리는 200과 204, 처리가 끝났는가로 갈리는 201과 202를 나눠 볼 수 있다.",
+      "legend": "줄마다 왼쪽은 상태 코드이고, 오른쪽은 서버가 그 코드로 응답하는 조건이다.",
+      "nodes": {
+        "code-200": "200 OK",
+        "code-201": "201 Created",
+        "code-202": "202 Accepted",
+        "code-204": "204 No Content",
+        "when-200": "결과를 본문에 담음",
+        "when-201": "새 자원을 만듦",
+        "when-202": "처리를 아직 마치지 않음",
+        "when-204": "돌려줄 본문이 없음"
+      },
+      "groups": {
+        "success": "2xx 성공"
+      },
+      "notes": {
+        "by-body": "본문이 있는가로 갈림",
+        "by-done": "처리가 끝났는가로 갈림"
+      },
+      "scenarios": [
+        {
+          "id": "body",
+          "label": "본문이 있나",
+          "caption": "200과 204는 둘 다 요청을 처리했다는 성공이다. 처리 결과나 요청한 자원의 내용을 본문에 담아 돌려주면 200이고, 처리를 마쳤어도 돌려줄 본문이 없으면 204다. 204 응답은 본문 없이 빈 줄에서 끝난다.",
+          "sources": [
+            "http-messages.success-2xx"
+          ]
+        },
+        {
+          "id": "done",
+          "label": "끝났나",
+          "caption": "201과 202는 둘 다 요청을 받아들였다는 성공이다. 처리를 마쳐 새 자원을 만들었으면 201이고 그 자리를 Location 헤더로 알린다. 받아들이기만 하고 처리가 아직 남았으면 202다.",
+          "sources": [
+            "http-messages.success-2xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.success-2xx"
+      ]
+    },
+    "redirect-codes": {
+      "label": "브라우저가 301 응답의 Location을 따라 옮겨 간 문서를 새 주소로 다시 요청하는 차례와, 저장해 둔 사본을 확인한 요청에 304가 와서 그 사본을 쓰는 차례를 보이는 도식",
+      "svgLabel": "브라우저 기둥 안에 GET /old-guide, GET /docs/guide, GET /docs/guide, 저장해 둔 사본을 씀 상자를, 서버 www.example.com 기둥 안에 301, 200, 304 상자를 위에서 아래로 엇갈려 놓은 그림",
+      "question": "3xx를 받은 브라우저는 무엇을 할까?",
+      "idleCaption": "브라우저가 서버 www.example.com과 주고받는 차례를 위에서 아래로 놓은 그림이다. 버튼을 고르면 301을 받아 새 주소로 다시 요청하는 차례와, 304를 받아 저장해 둔 사본을 쓰는 차례를 나눠 볼 수 있다.",
+      "legend": "요청은 브라우저 기둥 안에, 응답은 서버 기둥 안에 있고, 화살표는 메시지를 받는 쪽을 가리킨다. 위에서 아래로 주고받는 차례다. 응답 상자 아래의 곁말은 그 응답에 담긴 것이다.",
+      "nodes": {
+        "req-old": "GET /old-guide",
+        "res-301": "301",
+        "req-new": "GET /docs/guide",
+        "res-200": "200",
+        "req-check": "GET /docs/guide",
+        "res-304": "304",
+        "use-copy": "저장해 둔 사본을 씀"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "location": "Location: /docs/guide",
+        "no-body": "본문 없음",
+        "check": "사본이 그대로인지 확인",
+        "retry": "새 주소로 다시 요청"
+      },
+      "scenarios": [
+        {
+          "id": "moved",
+          "label": "301",
+          "caption": "브라우저가 GET /old-guide로 요청하면 서버는 301과 Location: /docs/guide를 돌려준다. 브라우저는 Location의 새 주소로 곧바로 GET /docs/guide를 다시 요청하고, 서버가 200과 문서를 돌려준다.",
+          "sources": [
+            "http-messages.redirection-3xx"
+          ]
+        },
+        {
+          "id": "not-modified",
+          "label": "304",
+          "caption": "저장해 둔 사본이 아직 그대로인지 확인하는 요청에, 문서가 바뀌지 않았으면 서버는 본문 없이 304로 응답한다. 304는 다른 주소로 보내지 않으므로, 브라우저는 다시 요청하지 않고 저장해 둔 사본을 그대로 쓴다.",
+          "sources": [
+            "http-messages.redirection-3xx"
+          ]
+        }
+      ],
+      "sources": [
+        "http-messages.redirection-3xx"
+      ]
     }
   },
   "tables": {},
