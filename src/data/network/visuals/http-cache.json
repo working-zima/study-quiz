@@ -1,0 +1,97 @@
+{
+  "diagrams": {
+    "http-cache-reuse": {
+      "label": "브라우저가 스타일 파일 /css/site.css를 처음에는 서버에서 받아 캐시에 저장하고, 같은 파일이 다시 필요할 때는 서버까지 가지 않고 캐시가 저장해 둔 응답으로 답하는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥에 처음 요청 GET /css/site.css, 캐시 상자 안의 저장한 응답, 다시 보낸 요청 GET /css/site.css를 위에서 아래로, 오른쪽 서버 www.example.com 기둥에 응답 200 OK를 놓은 그림",
+      "question": "한 번 받은 파일을 또 받으러 가야 할까?",
+      "idleCaption": "왼쪽은 브라우저와 그 안의 캐시, 오른쪽은 서버 www.example.com이다. 위쪽은 스타일 파일 /css/site.css를 처음 요청하는 차례, 아래쪽은 같은 사이트의 다른 페이지에서 같은 파일이 다시 필요할 때의 차례다. 버튼을 고르면 요청이 어디까지 가는지 볼 수 있다.",
+      "legend": "화살표는 요청과 응답이 가는 방향이다. 브라우저 기둥 안의 캐시 상자는 브라우저가 받은 응답을 저장해 두는 곳이고, 저장한 응답이 그 안에 있다.",
+      "nodes": {
+        "first-request": "GET /css/site.css",
+        "first-response": "200 OK",
+        "saved": "저장한 응답",
+        "again-request": "GET /css/site.css"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "cache": "캐시",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "store": "캐시에 저장",
+        "answer": "캐시가 답함",
+        "no-server": "서버까지 가지 않음"
+      },
+      "scenarios": [
+        {
+          "id": "first",
+          "label": "처음 요청",
+          "caption": "브라우저가 GET /css/site.css로 서버에 스타일 파일을 처음 요청한다. 서버가 상태 코드 200과 함께 파일을 담은 응답을 돌려주면, 브라우저는 이 파일로 화면을 그리면서 응답을 자기 캐시에 저장해 둔다.",
+          "sources": [
+            "http-cache.http-caching"
+          ]
+        },
+        {
+          "id": "again",
+          "label": "다시 필요할 때",
+          "caption": "같은 사이트의 다른 페이지를 열어 /css/site.css가 다시 필요해졌다. 서버가 정해 준 유효 기간이 아직 지나지 않았으므로 요청은 서버로 가지 않고, 캐시가 저장해 둔 응답으로 답한다. 서버는 이 요청이 있었다는 것도 모른다.",
+          "sources": [
+            "http-cache.http-caching"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.http-caching"
+      ]
+    },
+    "private-shared-cache": {
+      "label": "사용자 A와 사용자 B가 같은 프록시를 거쳐 서버 www.example.com에 요청할 때, 누구에게나 같은 그림 /images/logo.png는 프록시의 공유 캐시가 저장해 두었다가 사용자 B에게 내주고, 사용자 A의 주문 내역 /my/orders는 공유 캐시에 두지 않고 사용자 A의 개인 캐시에만 두는 것을 보이는 도식",
+      "svgLabel": "위쪽에 사용자 A의 브라우저와 사용자 B의 브라우저를 나란히 두고 저마다 개인 캐시를, 가운데 프록시 안에 공유 캐시를, 아래쪽 서버 안에 /images/logo.png와 /my/orders를 놓은 그림",
+      "question": "저장해 둔 응답을 누가 다시 쓸 수 있을까?",
+      "idleCaption": "한 회사의 사용자 A와 사용자 B가 회사의 프록시를 거쳐 서버에 요청한다. 두 브라우저 안에는 저마다 그 사람만 쓰는 개인 캐시가 있고, 프록시 안에는 두 사람이 함께 쓰는 공유 캐시가 있다. 버튼을 고르면 그림과 주문 내역의 요청이 어디까지 가는지 볼 수 있다.",
+      "legend": "위에서 아래로 브라우저, 프록시, 서버 차례이고, 화살표는 요청이 가는 방향이다. 화살표가 프록시의 공유 캐시에서 끝나면 프록시가 서버에 다시 요청하지 않고 저장해 둔 응답으로 답한 것이다.",
+      "nodes": {
+        "a-cache": "개인 캐시",
+        "b-cache": "개인 캐시",
+        "shared-cache": "공유 캐시",
+        "server-logo": "/images/logo.png",
+        "server-orders": "/my/orders"
+      },
+      "groups": {
+        "browser-a": "사용자 A의 브라우저",
+        "browser-b": "사용자 B의 브라우저",
+        "proxy": "프록시",
+        "server": "서버"
+      },
+      "notes": {
+        "shared-store": "공유 캐시에 저장",
+        "proxy-answer": "프록시가 답함",
+        "no-shared": "공유 캐시에 두지 않음",
+        "private-store": "개인 캐시에 저장"
+      },
+      "scenarios": [
+        {
+          "id": "shared",
+          "label": "공유 캐시",
+          "caption": "사용자 A가 누구에게나 같은 그림 /images/logo.png를 요청하면 요청은 프록시를 거쳐 서버까지 가고, 프록시는 돌아온 응답을 공유 캐시에 저장해 둔다. 사용자 B가 같은 그림을 요청하면 프록시는 서버에 다시 요청하지 않고 공유 캐시에 저장해 둔 응답으로 답한다.",
+          "sources": [
+            "http-cache.private-shared-cache"
+          ]
+        },
+        {
+          "id": "private",
+          "label": "개인 캐시",
+          "caption": "사용자 A가 자기 주문 내역 /my/orders를 요청하면 서버는 응답에 private을 실어 보낸다. 프록시는 이 응답을 공유 캐시에 두지 않고 넘겨주기만 하고, 사용자 A의 브라우저가 자기 개인 캐시에 저장해 둔다.",
+          "sources": [
+            "http-cache.private-shared-cache"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.private-shared-cache"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}

@@ -8,6 +8,7 @@ import diagnosticCommandsVisuals from './visuals/diagnostic-commands.json'
 import dnsVisuals from './visuals/dns.json'
 import ethernetVisuals from './visuals/ethernet.json'
 import httpBasicsVisuals from './visuals/http-basics.json'
+import httpCacheVisuals from './visuals/http-cache.json'
 import httpHeadersVisuals from './visuals/http-headers.json'
 import httpMessagesVisuals from './visuals/http-messages.json'
 import hubSwitchVlanVisuals from './visuals/hub-switch-vlan.json'
@@ -74,6 +75,7 @@ export const visualsByTopicId: Record<string, TopicVisuals> = {
   'http-basics': httpBasicsVisuals,
   'http-messages': httpMessagesVisuals,
   'http-headers': httpHeadersVisuals,
+  'http-cache': httpCacheVisuals,
   'network-devices': networkDevicesVisuals,
   'network-security': networkSecurityVisuals,
   'cloud-sdn': cloudSdnVisuals,

@@ -173,6 +173,7 @@ import { HostEndpointsDiagram } from './HostEndpointsDiagram'
 import { HostsFileDiagram } from './HostsFileDiagram'
 import { Http2StreamsDiagram } from './Http2StreamsDiagram'
 import { Http3QuicDiagram } from './Http3QuicDiagram'
+import { HttpCacheReuseDiagram } from './HttpCacheReuseDiagram'
 import { HttpExchangeDiagram } from './HttpExchangeDiagram'
 import { HttpMessagePartsDiagram } from './HttpMessagePartsDiagram'
 import { HttpMethodsDiagram } from './HttpMethodsDiagram'
@@ -310,6 +311,7 @@ import { PowerShellCommandsDiagram } from './PowerShellCommandsDiagram'
 import { PricingCalculatorDiagram } from './PricingCalculatorDiagram'
 import { PrivateEndpointDiagram } from './PrivateEndpointDiagram'
 import { PrivateRangesDiagram } from './PrivateRangesDiagram'
+import { PrivateSharedCacheDiagram } from './PrivateSharedCacheDiagram'
 import { ProcViewDiagram } from './ProcViewDiagram'
 import { ProcessControlDiagram } from './ProcessControlDiagram'
 import { ProcessTreeDiagram } from './ProcessTreeDiagram'
@@ -828,6 +830,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-headers.content-negotiation': ContentNegotiationDiagram,
   'http-headers.accept-headers': AcceptHeadersDiagram,
   'http-headers.quality-values': QualityValuesDiagram,
+  'http-cache.http-caching': HttpCacheReuseDiagram,
+  'http-cache.private-shared-cache': PrivateSharedCacheDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
