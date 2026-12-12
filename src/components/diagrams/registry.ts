@@ -77,6 +77,7 @@ import { ControlTimingDiagram } from './ControlTimingDiagram'
 import { CookieLifetimeDiagram } from './CookieLifetimeDiagram'
 import { CookieRoundTripDiagram } from './CookieRoundTripDiagram'
 import { CookieScopeDiagram } from './CookieScopeDiagram'
+import { CookieTheftDiagram } from './CookieTheftDiagram'
 import { CostAnalysisDiagram } from './CostAnalysisDiagram'
 import { CostFactorsDiagram } from './CostFactorsDiagram'
 import { CronScheduleDiagram } from './CronScheduleDiagram'
@@ -389,6 +390,7 @@ import { ServerErrorCodesDiagram } from './ServerErrorCodesDiagram'
 import { ServerStaticIpDiagram } from './ServerStaticIpDiagram'
 import { ServerlessDutiesDiagram } from './ServerlessDutiesDiagram'
 import { ServiceLifecycleDiagram } from './ServiceLifecycleDiagram'
+import { SessionIdDiagram } from './SessionIdDiagram'
 import { SetCookieHeaderDiagram } from './SetCookieHeaderDiagram'
 import { SgNaclBoundaryDiagram } from './SgNaclBoundaryDiagram'
 import { SgNaclLayersDiagram } from './SgNaclLayersDiagram'
@@ -852,6 +854,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-cookie.set-cookie-header': SetCookieHeaderDiagram,
   'http-cookie.cookie-domain-path': CookieScopeDiagram,
   'http-cookie.cookie-lifetime': CookieLifetimeDiagram,
+  'http-cookie.session': SessionIdDiagram,
+  'http-cookie.cookie-security': CookieTheftDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
