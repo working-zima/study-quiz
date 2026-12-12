@@ -1,0 +1,391 @@
+{
+  "diagrams": {
+    "http-cache-reuse": {
+      "label": "브라우저가 스타일 파일 /css/site.css를 처음에는 서버에서 받아 캐시에 저장하고, 같은 파일이 다시 필요할 때는 서버까지 가지 않고 캐시가 저장해 둔 응답으로 답하는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥에 처음 요청 GET /css/site.css, 캐시 상자 안의 저장한 응답, 다시 보낸 요청 GET /css/site.css를 위에서 아래로, 오른쪽 서버 www.example.com 기둥에 응답 200 OK를 놓은 그림",
+      "question": "한 번 받은 파일을 또 받으러 가야 할까?",
+      "idleCaption": "왼쪽은 브라우저와 그 안의 캐시, 오른쪽은 서버 www.example.com이다. 위쪽은 스타일 파일 /css/site.css를 처음 요청하는 차례, 아래쪽은 같은 사이트의 다른 페이지에서 같은 파일이 다시 필요할 때의 차례다. 버튼을 고르면 요청이 어디까지 가는지 볼 수 있다.",
+      "legend": "화살표는 요청과 응답이 가는 방향이다. 브라우저 기둥 안의 캐시 상자는 브라우저가 받은 응답을 저장해 두는 곳이고, 저장한 응답이 그 안에 있다.",
+      "nodes": {
+        "first-request": "GET /css/site.css",
+        "first-response": "200 OK",
+        "saved": "저장한 응답",
+        "again-request": "GET /css/site.css"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "cache": "캐시",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "store": "캐시에 저장",
+        "answer": "캐시가 답함",
+        "no-server": "서버까지 가지 않음"
+      },
+      "scenarios": [
+        {
+          "id": "first",
+          "label": "처음 요청",
+          "caption": "브라우저가 GET /css/site.css로 서버에 스타일 파일을 처음 요청한다. 서버가 상태 코드 200과 함께 파일을 담은 응답을 돌려주면, 브라우저는 이 파일로 화면을 그리면서 응답을 자기 캐시에 저장해 둔다.",
+          "sources": [
+            "http-cache.http-caching"
+          ]
+        },
+        {
+          "id": "again",
+          "label": "다시 필요할 때",
+          "caption": "같은 사이트의 다른 페이지를 열어 /css/site.css가 다시 필요해졌다. 서버가 정해 준 유효 기간이 아직 지나지 않았으므로 요청은 서버로 가지 않고, 캐시가 저장해 둔 응답으로 답한다. 서버는 이 요청이 있었다는 것도 모른다.",
+          "sources": [
+            "http-cache.http-caching"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.http-caching"
+      ]
+    },
+    "private-shared-cache": {
+      "label": "사용자 A와 사용자 B가 같은 프록시를 거쳐 서버 www.example.com에 요청할 때, 누구에게나 같은 그림 /images/logo.png는 프록시의 공유 캐시가 저장해 두었다가 사용자 B에게 내주고, 사용자 A의 주문 내역 /my/orders는 공유 캐시에 두지 않고 사용자 A의 개인 캐시에만 두는 것을 보이는 도식",
+      "svgLabel": "위쪽에 사용자 A의 브라우저와 사용자 B의 브라우저를 나란히 두고 저마다 개인 캐시를, 가운데 프록시 안에 공유 캐시를, 아래쪽 서버 안에 /images/logo.png와 /my/orders를 놓은 그림",
+      "question": "저장해 둔 응답을 누가 다시 쓸 수 있을까?",
+      "idleCaption": "한 회사의 사용자 A와 사용자 B가 회사의 프록시를 거쳐 서버에 요청한다. 두 브라우저 안에는 저마다 그 사람만 쓰는 개인 캐시가 있고, 프록시 안에는 두 사람이 함께 쓰는 공유 캐시가 있다. 버튼을 고르면 그림과 주문 내역의 요청이 어디까지 가는지 볼 수 있다.",
+      "legend": "위에서 아래로 브라우저, 프록시, 서버 차례이고, 화살표는 요청이 가는 방향이다. 화살표가 프록시의 공유 캐시에서 끝나면 프록시가 서버에 다시 요청하지 않고 저장해 둔 응답으로 답한 것이다.",
+      "nodes": {
+        "a-cache": "개인 캐시",
+        "b-cache": "개인 캐시",
+        "shared-cache": "공유 캐시",
+        "server-logo": "/images/logo.png",
+        "server-orders": "/my/orders"
+      },
+      "groups": {
+        "browser-a": "사용자 A의 브라우저",
+        "browser-b": "사용자 B의 브라우저",
+        "proxy": "프록시",
+        "server": "서버"
+      },
+      "notes": {
+        "shared-store": "공유 캐시에 저장",
+        "proxy-answer": "프록시가 답함",
+        "no-shared": "공유 캐시에 두지 않음",
+        "private-store": "개인 캐시에 저장"
+      },
+      "scenarios": [
+        {
+          "id": "shared",
+          "label": "공유 캐시",
+          "caption": "사용자 A가 누구에게나 같은 그림 /images/logo.png를 요청하면 요청은 프록시를 거쳐 서버까지 가고, 프록시는 돌아온 응답을 공유 캐시에 저장해 둔다. 사용자 B가 같은 그림을 요청하면 프록시는 서버에 다시 요청하지 않고 공유 캐시에 저장해 둔 응답으로 답한다.",
+          "sources": [
+            "http-cache.private-shared-cache"
+          ]
+        },
+        {
+          "id": "private",
+          "label": "개인 캐시",
+          "caption": "사용자 A가 자기 주문 내역 /my/orders를 요청하면 서버는 응답에 private을 실어 보낸다. 프록시는 이 응답을 공유 캐시에 두지 않고 넘겨주기만 하고, 사용자 A의 브라우저가 자기 개인 캐시에 저장해 둔다.",
+          "sources": [
+            "http-cache.private-shared-cache"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.private-shared-cache"
+      ]
+    },
+    "cache-control-directives": {
+      "label": "서버가 응답에 실은 Cache-Control 줄의 지시어가 캐시에 무엇을 알리는지 보이는 도식. /css/site.css의 응답에 실린 max-age=600은 브라우저 캐시가 600초 동안 서버에 묻지 않고 다시 쓰게 하고, /my/orders의 응답에 실린 private은 공유 캐시는 저장하지 않고 브라우저 캐시만 저장하게 한다",
+      "svgLabel": "/css/site.css의 응답 상자에 헤더 줄 Cache-Control: max-age=600을 이름 칸과 지시어 칸으로 나눠 담고 그 아래에 브라우저 캐시를, /my/orders의 응답 상자에 헤더 줄 Cache-Control: private을 같은 꼴로 나눠 담고 그 아래에 공유 캐시와 브라우저 캐시를 놓은 그림",
+      "question": "Cache-Control 줄은 캐시에 무엇을 알릴까?",
+      "idleCaption": "「/css/site.css의 응답」 상자와 「/my/orders의 응답」 상자에는 서버가 실어 보낸 Cache-Control 줄이 하나씩 있다. 줄마다 쌍점 앞의 칸이 헤더 이름이고, 뒤의 칸이 지시어다. 버튼을 고르면 그 지시어가 어느 캐시에 무엇을 알리는지 볼 수 있다.",
+      "legend": "칸 줄은 헤더 줄 하나를 헤더 이름과 지시어로 나눈 것이다. 화살표는 지시어가 어느 캐시에 걸리는지를 가리킨다.",
+      "nodes": {
+        "a-name": "Cache-Control:",
+        "a-value": "max-age=600",
+        "a-cache": "브라우저 캐시",
+        "b-name": "Cache-Control:",
+        "b-value": "private",
+        "b-shared": "공유 캐시",
+        "b-browser": "브라우저 캐시"
+      },
+      "groups": {
+        "max-age-response": "/css/site.css의 응답",
+        "private-response": "/my/orders의 응답"
+      },
+      "notes": {
+        "max-age-note": "600초 동안 서버에 묻지 않고 다시 쓴다",
+        "shared-note": "저장하지 않음",
+        "browser-note": "저장함"
+      },
+      "scenarios": [
+        {
+          "id": "max-age",
+          "label": "max-age",
+          "caption": "/css/site.css의 응답에 실린 Cache-Control: max-age=600에서 쌍점 뒤의 max-age=600이 지시어이고, 600은 초를 뜻한다. 서버에서 곧바로 이 응답을 받은 브라우저는 응답을 브라우저 캐시에 저장해 두고, 같은 파일이 다시 필요하면 600초 동안 서버에 묻지 않고 다시 쓴다.",
+          "sources": [
+            "http-cache.cache-control"
+          ]
+        },
+        {
+          "id": "private",
+          "label": "private",
+          "caption": "/my/orders의 응답에 실린 지시어는 값 없이 이름만 쓴 private 하나다. 이 응답이 회사의 프록시를 거쳐 오면 프록시는 공유 캐시에 저장하지 않고 넘겨주기만 하고, 사용자 한 사람의 브라우저는 이 응답을 자기 브라우저 캐시에 저장해 둔다.",
+          "sources": [
+            "http-cache.cache-control"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.cache-control"
+      ]
+    },
+    "no-cache-no-store": {
+      "label": "Cache-Control: no-cache와 함께 받은 문서 /docs/guide와 Cache-Control: no-store와 함께 받은 주문 내역 /my/orders를 브라우저가 다시 열 때, 앞의 것은 캐시에 저장해 둔 응답을 서버에 확인받아 304를 받고 쓰고, 뒤의 것은 저장한 것이 없어 서버가 200과 본문 전체를 다시 보내는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥과 오른쪽 서버 www.example.com 기둥에, 위쪽에는 캐시에 있음과 GET /docs/guide, 저장한 것을 씀과 304 Not Modified를, 아래쪽에는 캐시에 없음과 GET /my/orders, 200 OK와 본문 전체를 놓은 그림",
+      "question": "no-cache와 no-store를 받은 페이지를 다시 열면 무슨 일이 생길까?",
+      "idleCaption": "왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 위쪽은 Cache-Control: no-cache와 함께 받은 문서 /docs/guide를, 아래쪽은 Cache-Control: no-store와 함께 받은 주문 내역 /my/orders를 다시 열 때의 차례다. 버튼을 고르면 서버가 무엇을 돌려주는지 볼 수 있다.",
+      "legend": "화살표는 요청과 응답이 가는 방향이다. 서버 기둥 안에 붙여 쌓은 200 OK와 본문 전체는 한 응답의 첫 줄과 본문이다.",
+      "nodes": {
+        "nc-cached": "캐시에 있음",
+        "nc-request": "GET /docs/guide",
+        "nc-response": "304 Not Modified",
+        "nc-use": "저장한 것을 씀",
+        "ns-empty": "캐시에 없음",
+        "ns-request": "GET /my/orders",
+        "ns-response": "200 OK",
+        "ns-body": "본문 전체"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "nc-check": "아직 그대로인지 확인",
+        "nc-nobody": "본문 없음",
+        "ns-nostore": "저장하지 않음"
+      },
+      "scenarios": [
+        {
+          "id": "no-cache",
+          "label": "no-cache",
+          "caption": "no-cache와 함께 받은 문서는 캐시에 저장되어 있다. 다시 열면 브라우저는 저장한 것을 바로 쓰지 않고 GET /docs/guide를 조건부 요청으로 서버에 보낸다. 서버는 문서가 아직 그대로인지 확인하고, 바뀌지 않았으므로 본문 없이 304 Not Modified로 답한다. 브라우저는 저장한 것을 쓴다.",
+          "sources": [
+            "http-cache.no-cache-no-store"
+          ]
+        },
+        {
+          "id": "no-store",
+          "label": "no-store",
+          "caption": "no-store와 함께 받은 주문 내역은 캐시에 저장되지 않았다. 다시 열면 캐시에 저장한 것이 없으므로 GET /my/orders가 서버까지 가고, 서버는 200 OK인 응답에 본문 전체를 담아 처음부터 다시 보낸다. 브라우저는 이번에도 이 응답을 저장하지 않는다.",
+          "sources": [
+            "http-cache.no-cache-no-store"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.no-cache-no-store"
+      ]
+    },
+    "fresh-stale": {
+      "label": "스타일 파일 /css/site.css의 응답을 Cache-Control: max-age=600과 함께 서버에서 곧바로 받아 저장한 브라우저가, 받은 지 300초 뒤에는 신선한 응답이라 서버에 묻지 않고 바로 쓰고, 900초 뒤에는 오래된 응답이라 서버에 확인을 받은 뒤에 다시 쓰는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥에 맨 위의 /css/site.css 저장과 곁말 max-age=600, 그 아래 300초 뒤 다시 필요·신선한 응답·저장한 것을 바로 씀과 900초 뒤 다시 필요·오래된 응답·GET /css/site.css·확인을 받고 다시 씀을, 오른쪽 서버 www.example.com 기둥에 304 Not Modified를 놓은 그림",
+      "question": "저장한 응답을 언제까지 그대로 쓸 수 있을까?",
+      "idleCaption": "왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 브라우저는 서버에서 곧바로 받은 /css/site.css의 응답을 Cache-Control: max-age=600과 함께 캐시에 저장해 두었다. 버튼을 고르면 받은 지 300초 뒤와 900초 뒤에 같은 파일이 다시 필요할 때 무엇이 달라지는지 볼 수 있다.",
+      "legend": "화살표는 일이 이어지는 차례와 요청·응답이 가는 방향이다. 300초와 900초는 브라우저가 서버에서 곧바로 응답을 받은 뒤 지난 시간이다.",
+      "nodes": {
+        "saved": "/css/site.css 저장",
+        "fresh-need": "300초 뒤 다시 필요",
+        "fresh-state": "신선한 응답",
+        "fresh-use": "저장한 것을 바로 씀",
+        "stale-need": "900초 뒤 다시 필요",
+        "stale-state": "오래된 응답",
+        "stale-request": "GET /css/site.css",
+        "stale-response": "304 Not Modified",
+        "stale-use": "확인을 받고 다시 씀"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "max-age": "max-age=600",
+        "no-server": "서버까지 가지 않음",
+        "check": "아직 그대로인지 확인"
+      },
+      "scenarios": [
+        {
+          "id": "fresh",
+          "label": "300초 뒤",
+          "caption": "받은 지 300초가 지났을 때는 나이 300초가 유효 기간 600초보다 짧아 신선한 응답이다. 브라우저는 서버에 묻지 않고 저장해 둔 /css/site.css를 바로 쓰고, 요청은 서버까지 가지 않는다.",
+          "sources": [
+            "http-cache.freshness"
+          ]
+        },
+        {
+          "id": "stale",
+          "label": "900초 뒤",
+          "caption": "받은 지 900초가 지나면 나이가 유효 기간 600초를 넘어 오래된 응답이 된다. 브라우저는 저장한 것을 버리지 않고 GET /css/site.css를 조건부 요청으로 서버에 보내 아직 그대로인지 묻는다. 파일이 바뀌지 않았으면 서버는 본문 없이 304 Not Modified로 답하고, 브라우저는 확인을 받은 뒤 저장해 둔 것을 다시 쓴다.",
+          "sources": [
+            "http-cache.freshness"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.freshness"
+      ]
+    },
+    "cache-validation": {
+      "label": "유효 기간이 지나 오래된 응답이 된 /css/site.css를 브라우저가 검증자를 실은 조건부 요청으로 서버에 확인할 때, 서버의 파일이 그대로면 본문 없는 304 Not Modified를 받아 저장한 파일을 쓰고, 바뀌었으면 200 OK와 새 본문을 받아 새 파일로 바꾸는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥에 오래된 응답, GET /css/site.css와 곁말 검증자를 실음, 저장한 파일을 씀, 새 파일로 바꿈을, 오른쪽 서버 www.example.com 기둥에 304 Not Modified와 곁말 본문 없음, 붙여 쌓은 200 OK와 새 본문을 놓은 그림",
+      "question": "오래된 응답은 서버에 어떻게 확인할까?",
+      "idleCaption": "왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 브라우저는 오래된 응답이 된 /css/site.css를 다시 쓰기 전에, 저장해 둔 검증자를 실은 조건부 요청 GET /css/site.css를 서버에 보낸다. 버튼을 고르면 서버의 파일이 그대로일 때와 바뀌었을 때 서버가 무엇을 돌려주는지 볼 수 있다.",
+      "legend": "화살표는 일이 이어지는 차례와 요청·응답이 가는 방향이다. 서버 기둥 안에 붙여 쌓은 200 OK와 새 본문은 한 응답의 첫 줄과 본문이다.",
+      "nodes": {
+        "stale": "오래된 응답",
+        "request": "GET /css/site.css",
+        "nm-response": "304 Not Modified",
+        "nm-use": "저장한 파일을 씀",
+        "m-response": "200 OK",
+        "m-body": "새 본문",
+        "m-replace": "새 파일로 바꿈"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com"
+      },
+      "notes": {
+        "validator": "검증자를 실음",
+        "no-body": "본문 없음"
+      },
+      "scenarios": [
+        {
+          "id": "not-modified",
+          "label": "바뀌지 않음",
+          "caption": "서버의 파일이 그 뒤로 바뀌지 않았으면, 서버는 검증자를 지금 파일과 견주어 본문 없이 304 Not Modified로 답한다. 브라우저는 다른 주소로 다시 요청하지 않고, 저장해 둔 파일을 다시 쓴다.",
+          "sources": [
+            "http-cache.cache-validation"
+          ]
+        },
+        {
+          "id": "modified",
+          "label": "바뀜",
+          "caption": "그사이 서버의 파일이 고쳐졌으면, 서버는 200 OK인 응답에 새 파일을 본문으로 담고 새 검증자를 실어 보낸다. 브라우저는 새 파일로 화면을 그리고, 저장해 둔 옛 파일을 새 파일로 바꿔 저장한다.",
+          "sources": [
+            "http-cache.cache-validation"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.cache-validation"
+      ]
+    },
+    "last-modified-validation": {
+      "label": "서버가 처음 응답에 실어 보낸 Last-Modified 값을 브라우저가 저장했다가 조건부 요청의 If-Modified-Since에 그대로 실어 보내고, 파일이 그대로면 304 Not Modified를, 고쳐졌으면 200 OK와 새 본문, 새 Last-Modified를 받는 것을 보이는 도식",
+      "svgLabel": "위에서부터 서버가 보낸 처음 응답 박스(200 OK, Last-Modified:, Tue, 01 Dec 2026 09:00:00 GMT), 브라우저가 캐시에 저장, 브라우저가 보낸 조건부 요청 박스(GET /css/site.css, If-Modified-Since:, Tue, 01 Dec 2026 09:00:00 GMT와 곁말 받은 값을 그대로 실음), 파일이 그대로일 때의 응답 박스(304 Not Modified), 파일이 고쳐졌을 때의 응답 박스(200 OK, Last-Modified:, Sat, 12 Dec 2026 09:00:00 GMT, 새 본문)를 차례로 놓은 그림",
+      "question": "마지막으로 바뀐 시각으로 어떻게 확인할까?",
+      "idleCaption": "위에서 아래로 차례대로 읽는다. 서버 www.example.com이 /css/site.css의 처음 응답에 Last-Modified로 파일이 마지막으로 바뀐 시각을 알리면, 브라우저는 그 값을 저장해 두었다가 조건부 요청의 If-Modified-Since에 그대로 싣는다. 버튼을 고르면 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.",
+      "legend": "화살표는 일이 이어지는 차례다. 헤더 줄은 쌍점으로 끝나는 이름 칸과 값 칸으로 나눴고, 응답은 서버가, 조건부 요청은 브라우저가 보낸 것이다.",
+      "nodes": {
+        "first-status": "200 OK",
+        "first-lm-name": "Last-Modified:",
+        "first-lm-value": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "saved": "브라우저가 캐시에 저장",
+        "req-line": "GET /css/site.css",
+        "ims-name": "If-Modified-Since:",
+        "ims-value": "Tue, 01 Dec 2026 09:00:00 GMT",
+        "nm-response": "304 Not Modified",
+        "m-status": "200 OK",
+        "m-lm-name": "Last-Modified:",
+        "m-lm-value": "Sat, 12 Dec 2026 09:00:00 GMT",
+        "m-body": "새 본문"
+      },
+      "groups": {
+        "first-response": "서버가 보낸 처음 응답",
+        "check-request": "브라우저가 보낸 조건부 요청",
+        "unchanged-response": "파일이 그대로일 때의 응답",
+        "changed-response": "파일이 고쳐졌을 때의 응답"
+      },
+      "notes": {
+        "same-value": "받은 값을 그대로 실음",
+        "no-body": "본문 없음",
+        "new-value": "새 Last-Modified 값"
+      },
+      "scenarios": [
+        {
+          "id": "unchanged",
+          "label": "바뀌지 않음",
+          "caption": "파일이 그 뒤로 바뀌지 않았으면, 서버는 지금 파일이 마지막으로 바뀐 시각이 If-Modified-Since의 값 Tue, 01 Dec 2026 09:00:00 GMT와 같은 것을 보고 본문 없이 304 Not Modified로 답한다. 브라우저는 저장해 둔 파일을 쓴다.",
+          "sources": [
+            "http-cache.last-modified"
+          ]
+        },
+        {
+          "id": "changed",
+          "label": "바뀜",
+          "caption": "그사이 파일이 고쳐졌으면, 서버는 200 OK인 응답에 새 파일을 본문으로 담고 새 Last-Modified 값 Sat, 12 Dec 2026 09:00:00 GMT를 실어 보낸다. 브라우저는 저장해 둔 옛 응답을 새 응답으로 바꾸고, 다음 검증 때는 이 새 값을 싣는다.",
+          "sources": [
+            "http-cache.last-modified"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.last-modified"
+      ]
+    },
+    "etag-validation": {
+      "label": "서버가 처음 응답에 실어 보낸 ETag 값을 브라우저가 저장했다가 조건부 요청의 If-None-Match에 그대로 실어 보내고, 서버가 그 값을 자기가 가진 지금 ETag 값과 견주어 같으면 304 Not Modified를, 다르면 200 OK와 새 본문, 새 ETag를 돌려주는 것을 보이는 도식",
+      "svgLabel": "왼쪽 브라우저 기둥에 캐시에 저장, GET /css/site.css와 If-None-Match: \"v1\", 곁말 받은 값을 그대로 실음, 저장한 파일을 씀, 새 파일로 바꿈을, 오른쪽 서버 www.example.com 기둥에 붙여 쌓은 200 OK와 ETag: \"v1\", 곁말 가진 태그와 견준다, 파일이 그대로일 때의 박스(지금 ETag \"v1\", 304 Not Modified와 ETag: \"v1\", 곁말 본문 없음), 파일이 고쳐졌을 때의 박스(지금 ETag \"v2\", 200 OK와 ETag: \"v2\", 새 본문)를 놓은 그림",
+      "question": "서버가 붙인 태그로 바뀌었는지 어떻게 확인할까?",
+      "idleCaption": "왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 서버가 /css/site.css의 처음 응답에 ETag로 파일의 지금 판에 붙인 엔터티 태그 \"v1\"을 알리면, 브라우저는 그 값을 저장해 두었다가 조건부 요청의 If-None-Match에 그대로 싣는다. 버튼을 고르면 서버의 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.",
+      "legend": "화살표는 일이 이어지는 차례와 요청·응답이 가는 방향이다. 붙여 쌓은 노드는 한 메시지의 첫 줄과 헤더 줄, 본문이고, 「지금 ETag」는 서버가 그때 그 파일에 붙여 둔 엔터티 태그다.",
+      "nodes": {
+        "first-status": "200 OK",
+        "first-etag": "ETag: \"v1\"",
+        "saved": "캐시에 저장",
+        "req-line": "GET /css/site.css",
+        "inm": "If-None-Match: \"v1\"",
+        "now-v1": "지금 ETag \"v1\"",
+        "nm-status": "304 Not Modified",
+        "nm-etag": "ETag: \"v1\"",
+        "nm-use": "저장한 파일을 씀",
+        "now-v2": "지금 ETag \"v2\"",
+        "m-status": "200 OK",
+        "m-etag": "ETag: \"v2\"",
+        "m-body": "새 본문",
+        "m-replace": "새 파일로 바꿈"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "server": "서버 www.example.com",
+        "same-box": "파일이 그대로일 때",
+        "changed-box": "파일이 고쳐졌을 때"
+      },
+      "notes": {
+        "same-value": "받은 값을 그대로 실음",
+        "compare": "가진 태그와 견준다",
+        "no-body": "본문 없음"
+      },
+      "scenarios": [
+        {
+          "id": "same",
+          "label": "태그가 같음",
+          "caption": "서버의 파일이 그대로라 지금 ETag 값도 \"v1\"이면, 보내온 If-None-Match의 \"v1\"과 같으므로 서버는 본문 없이 304 Not Modified로 답한다. 이 응답에도 ETag: \"v1\"이 실려 오고, 브라우저는 저장해 둔 파일을 쓴다.",
+          "sources": [
+            "http-cache.etag"
+          ]
+        },
+        {
+          "id": "changed",
+          "label": "태그가 다름",
+          "caption": "그사이 파일이 고쳐져 서버가 새 엔터티 태그 \"v2\"를 붙였으면, 보내온 \"v1\"과 다르므로 서버는 200 OK인 응답에 새 파일을 본문으로 담고 ETag: \"v2\"를 실어 보낸다. 브라우저는 저장해 둔 옛 파일을 새 파일로 바꾸고, 다음 검증 때는 \"v2\"를 싣는다.",
+          "sources": [
+            "http-cache.etag"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cache.etag"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}
