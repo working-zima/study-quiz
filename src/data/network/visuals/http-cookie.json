@@ -335,6 +335,57 @@
       "sources": [
         "http-cookie.cookie-security"
       ]
+    },
+    "secure-httponly": {
+      "label": "서버 www.example.com이 HTTPS로 보낸 응답의 Set-Cookie 줄로 쿠키 sid=a1b2c3을 Secure, HttpOnly와 함께 맡겼을 때, 브라우저가 https://www.example.com으로 가는 요청에는 쿠키를 싣고 http://www.example.com으로 가는 요청에는 싣지 않으며, 페이지의 스크립트는 쿠키를 읽지 못해도 스크립트가 보낸 요청에는 쿠키가 실리는 것을 보이는 도식",
+      "svgLabel": "위에 Set-Cookie: sid=a1b2c3; Secure; HttpOnly 줄을 칸으로 나눠 놓고, 가운데에 브라우저가 https://www.example.com과 http://www.example.com으로 보내는 요청을, 아래에 쿠키를 읽으려는 스크립트와 스크립트가 보낸 요청을 놓았으며, https://www.example.com으로 가는 요청과 스크립트가 보낸 요청에만 쿠키 sid=a1b2c3을 붙인 그림",
+      "question": "Secure와 HttpOnly는 각각 무엇을 막을까?",
+      "idleCaption": "서버 www.example.com이 HTTPS로 보낸 응답에서 세션 ID를 담은 쿠키 sid=a1b2c3을 Secure와 HttpOnly를 붙여 맡겼다. 가운데는 브라우저가 이 서버에 보내는 요청이고, 아래는 이 서버의 페이지에 든 스크립트다. 버튼을 고르면 두 속성이 저마다 무엇을 막는지 볼 수 있다.",
+      "legend": "요청 칸 바로 옆에 붙여 놓은 sid=a1b2c3은 그 요청에 함께 실린 쿠키다. 헤더 줄은 헤더 이름, 쿠키의 이름=값, 쌍반점, 속성을 칸으로 나눴다.",
+      "nodes": {
+        "set-name": "Set-Cookie:",
+        "set-pair": "sid=a1b2c3",
+        "set-semi1": ";",
+        "set-secure": "Secure",
+        "set-semi2": ";",
+        "set-httponly": "HttpOnly",
+        "https-request": "https://www.example.com",
+        "https-cookie": "sid=a1b2c3",
+        "http-request": "http://www.example.com",
+        "script-read": "쿠키를 읽으려는 스크립트",
+        "script-request": "스크립트가 보낸 요청",
+        "script-cookie": "sid=a1b2c3"
+      },
+      "groups": {
+        "set": "브라우저가 HTTPS로 받은 응답의 Set-Cookie 줄",
+        "requests": "브라우저가 www.example.com에 보내는 요청",
+        "page": "www.example.com의 페이지에 든 스크립트"
+      },
+      "notes": {
+        "http-none": "실리지 않음",
+        "script-hidden": "sid가 보이지 않음"
+      },
+      "scenarios": [
+        {
+          "id": "secure",
+          "label": "Secure",
+          "caption": "Secure가 붙은 쿠키 sid=a1b2c3은 암호화한 HTTPS 연결로 가는 요청에만 실린다. https://www.example.com으로 가는 요청에는 실리지만, 같은 서버라도 암호화하지 않은 http://www.example.com으로 가는 요청에는 실리지 않아 연결 위에서 엿보이지 않는다.",
+          "sources": [
+            "http-cookie.secure-httponly"
+          ]
+        },
+        {
+          "id": "httponly",
+          "label": "HttpOnly",
+          "caption": "HttpOnly가 붙은 쿠키는 쿠키를 읽으려는 스크립트에게 보이지 않는다. 그래도 HTTP 요청에는 그대로 실려, 스크립트가 보낸 요청에도 sid=a1b2c3이 함께 간다. HttpOnly는 끼어든 스크립트가 쿠키를 빼내 가는 피해를 줄일 뿐, 스크립트가 끼어드는 XSS를 막지는 않는다.",
+          "sources": [
+            "http-cookie.secure-httponly"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cookie.secure-httponly"
+      ]
     }
   },
   "tables": {},

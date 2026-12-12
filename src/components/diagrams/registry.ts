@@ -380,6 +380,7 @@ import { S3ClassMapDiagram } from './S3ClassMapDiagram'
 import { SafeIdempotentDiagram } from './SafeIdempotentDiagram'
 import { ScaleSetDiagram } from './ScaleSetDiagram'
 import { SdnPlanesDiagram } from './SdnPlanesDiagram'
+import { SecureHttpOnlyDiagram } from './SecureHttpOnlyDiagram'
 import { SelectiveRepeatDiagram } from './SelectiveRepeatDiagram'
 import { SendLimitDiagram } from './SendLimitDiagram'
 import { SensitivityLabelDiagram } from './SensitivityLabelDiagram'
@@ -856,6 +857,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-cookie.cookie-lifetime': CookieLifetimeDiagram,
   'http-cookie.session': SessionIdDiagram,
   'http-cookie.cookie-security': CookieTheftDiagram,
+  'http-cookie.secure-httponly': SecureHttpOnlyDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
