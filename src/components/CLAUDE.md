@@ -13,6 +13,7 @@
 | `EmphasizedText` — `**강조**`·백틱 코드 표기 | UI_GUIDE 「타이포그래피」, ADR-044·ADR-051 |
 | `GlossaryTerm` — 약어 툴팁 | UI_GUIDE 「약어 툴팁 (ADR-037)」 |
 | `KeywordQuizRunner`·`KeywordFlashcards` — 키워드 퀴즈 | ADR-040 |
+| `DrillRunner` — 반복 연습의 답 입력 문항 화면 | ARCHITECTURE 「반복 연습」, UI_GUIDE 「답 입력 (반복 연습)」, ADR-061 |
 
 헤더에서 지킬 것(이유는 위 문서에 있다):
 
