@@ -5,6 +5,7 @@ import { SubjectScope } from './components/SubjectScope'
 import { subjects as defaultSubjects } from './data'
 import { useSubject } from './hooks/useSubject'
 import { ConceptReadPage } from './pages/ConceptReadPage'
+import { DrillStartPage } from './pages/DrillStartPage'
 import { KeywordQuizPage } from './pages/KeywordQuizPage'
 import { QuizPage } from './pages/QuizPage'
 import { RandomQuizPage } from './pages/RandomQuizPage'
@@ -34,6 +35,10 @@ function SubjectKeywordQuiz() {
   return useSubject().hasKeywordQuiz ? <KeywordQuizPage /> : <SubjectHomeRedirect />
 }
 
+function SubjectDrillStart() {
+  return useSubject().drill ? <DrillStartPage /> : <SubjectHomeRedirect />
+}
+
 export function AppRoutes({ subjects = defaultSubjects }: { subjects?: Subject[] }) {
   return (
     <Routes>
@@ -59,6 +64,7 @@ export function AppRoutes({ subjects = defaultSubjects }: { subjects?: Subject[]
           <Route path="random" element={<RandomStartPage />} />
           <Route path="random/:count" element={<RandomQuizPage />} />
           <Route path="keywords" element={<SubjectKeywordQuiz />} />
+          <Route path="drill" element={<SubjectDrillStart />} />
           <Route path="*" element={<SubjectHomeRedirect />} />
         </Route>
       </Route>
