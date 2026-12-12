@@ -120,6 +120,118 @@
       "sources": [
         "http-cookie.set-cookie-header"
       ]
+    },
+    "cookie-scope": {
+      "label": "서버 www.example.com이 Set-Cookie 줄로 쿠키 lang=ko를 Domain=example.com, Path=/docs와 함께 맡겼을 때, 브라우저가 shop.example.com의 /docs/guide로 가는 요청에는 이 쿠키를 싣고, www.example.org의 /docs/guide와 www.example.com의 /blog로 가는 요청에는 싣지 않는 것을 보이는 도식",
+      "svgLabel": "위에 Set-Cookie: lang=ko; Domain=example.com; Path=/docs 줄을 칸으로 나눠 놓고, 아래에 브라우저가 보내는 요청 셋을 서버 이름 칸과 경로 칸으로 나눠 놓았으며, shop.example.com의 /docs/guide로 가는 요청에만 쿠키 lang=ko를 붙인 그림",
+      "question": "이 쿠키는 어느 요청에 실릴까?",
+      "idleCaption": "서버 www.example.com이 쿠키 lang=ko를 Domain=example.com과 Path=/docs를 적어 맡겼다. 그 아래는 브라우저가 보내는 요청 셋이고, 요청마다 왼쪽 칸은 요청이 가는 서버의 이름, 오른쪽 칸은 경로다. 버튼을 고르면 두 범위가 저마다 어느 요청을 가르는지 볼 수 있다.",
+      "legend": "요청의 경로 칸에 붙여 놓은 lang=ko는 그 요청에 함께 실린 쿠키다. 헤더 줄은 헤더 이름, 쿠키의 이름=값, 쌍반점, 속성을 칸으로 나눴다.",
+      "nodes": {
+        "set-name": "Set-Cookie:",
+        "set-pair": "lang=ko",
+        "set-semi1": ";",
+        "set-domain": "Domain=example.com",
+        "set-semi2": ";",
+        "set-path": "Path=/docs",
+        "shop-host": "shop.example.com",
+        "shop-path": "/docs/guide",
+        "shop-cookie": "lang=ko",
+        "org-host": "www.example.org",
+        "org-path": "/docs/guide",
+        "blog-host": "www.example.com",
+        "blog-path": "/blog"
+      },
+      "groups": {
+        "set": "www.example.com이 보낸 응답의 Set-Cookie 줄",
+        "requests": "브라우저가 보내는 요청"
+      },
+      "notes": {
+        "shop-yes": "실림",
+        "org-no": "실리지 않음 — 도메인",
+        "blog-no": "실리지 않음 — 경로"
+      },
+      "scenarios": [
+        {
+          "id": "domain",
+          "label": "Domain",
+          "caption": "Domain=example.com이면 쿠키는 example.com과 그 서브 도메인으로 가는 요청에 실린다. 서브 도메인인 shop.example.com으로 가는 요청에는 실리지만, 다른 사이트의 서버 www.example.org로 가는 요청에는 같은 경로 /docs/guide라도 실리지 않는다.",
+          "sources": [
+            "http-cookie.cookie-domain-path"
+          ]
+        },
+        {
+          "id": "path",
+          "label": "Path",
+          "caption": "Path=/docs이면 쿠키는 /docs와 그 아래 경로로 가는 요청에 실린다. /docs 아래인 /docs/guide로 가는 요청에는 실리지만, 쿠키를 맡긴 www.example.com으로 가더라도 경로가 /blog인 요청에는 실리지 않는다.",
+          "sources": [
+            "http-cookie.cookie-domain-path"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cookie.cookie-domain-path"
+      ]
+    },
+    "cookie-lifetime": {
+      "label": "서버 www.example.com이 맡긴 쿠키 셋 가운데, 기한 속성이 없는 theme=dark는 브라우저를 닫으면 지워지고, Max-Age=3600을 적은 lang=ko는 받은 때부터 3600초 뒤에, Expires를 적은 notice=off는 적힌 시각에 지워지는 것을 보이는 도식",
+      "svgLabel": "쿠키 셋 theme=dark; Path=/, lang=ko; Max-Age=3600, notice=off; Expires=Thu, 31 Dec 2026 23:59:59 GMT를 칸으로 나눠 놓고, 저마다 곁에 브라우저를 닫으면 지워짐, 3600초 뒤 지워짐, 그 시각에 지워짐을 놓은 그림",
+      "question": "쿠키는 언제 지워질까?",
+      "idleCaption": "서버 www.example.com이 Set-Cookie 줄 셋으로 쿠키 theme=dark, lang=ko, notice=off를 맡겼다. 세 줄은 쿠키를 남겨 둘 기한을 적은 방법이 다르다. 버튼을 고르면 쿠키마다 언제 지워지는지 볼 수 있다.",
+      "legend": "화살표는 쿠키에서 그 쿠키가 지워지는 때로 간다. 쿠키의 이름=값, 쌍반점, 속성을 칸으로 나눴다. 이 그림의 브라우저는 창을 닫을 때 세션을 끝내고, 다시 열 때 앞의 세션을 되살리지 않는다.",
+      "nodes": {
+        "s-pair": "theme=dark",
+        "s-semi": ";",
+        "s-attr": "Path=/",
+        "r-session": "브라우저를 닫으면 지워짐",
+        "m-pair": "lang=ko",
+        "m-semi": ";",
+        "m-attr": "Max-Age=3600",
+        "r-max-age": "3600초 뒤 지워짐",
+        "e-pair": "notice=off",
+        "e-semi": ";",
+        "e-attr": "Expires=Thu, 31 Dec 2026 23:59:59 GMT",
+        "r-expires": "그 시각에 지워짐"
+      },
+      "groups": {
+        "session-cookie": "기한 속성이 없는 쿠키",
+        "max-age-cookie": "Max-Age를 적은 쿠키",
+        "expires-cookie": "Expires를 적은 쿠키"
+      },
+      "notes": {
+        "s-note": "기한이 아니라 경로",
+        "m-note": "닫아도 그때까지 남음",
+        "e-note": "닫아도 그때까지 남음"
+      },
+      "scenarios": [
+        {
+          "id": "session",
+          "label": "세션 쿠키",
+          "caption": "theme=dark의 줄에는 Expires도 Max-Age도 없다. Path=/는 쿠키를 실을 경로일 뿐 기한이 아니므로 이 쿠키는 세션 쿠키이고, 브라우저가 정한 세션이 끝날 때 지워진다. 이 그림의 브라우저는 창을 닫을 때 세션을 끝낸다.",
+          "sources": [
+            "http-cookie.cookie-lifetime"
+          ]
+        },
+        {
+          "id": "max-age",
+          "label": "Max-Age",
+          "caption": "Max-Age=3600은 쿠키를 받은 때부터 3600초, 곧 한 시간이 지나면 지우라는 뜻이다. 그 사이에 브라우저를 닫았다 다시 열어도 lang=ko는 남아 있다.",
+          "sources": [
+            "http-cookie.cookie-lifetime"
+          ]
+        },
+        {
+          "id": "expires",
+          "label": "Expires",
+          "caption": "Expires는 쿠키를 지울 날짜와 시각을 적는다. notice=off는 2026년 12월 31일 목요일 그리니치 표준시 23시 59분 59초까지 남고, 그때까지는 브라우저를 닫아도 지워지지 않는다.",
+          "sources": [
+            "http-cookie.cookie-lifetime"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cookie.cookie-lifetime"
+      ]
     }
   },
   "tables": {},

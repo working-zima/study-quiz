@@ -74,7 +74,9 @@ import { ContentEncodingDiagram } from './ContentEncodingDiagram'
 import { ContentNegotiationDiagram } from './ContentNegotiationDiagram'
 import { ContentTypeMimeDiagram } from './ContentTypeMimeDiagram'
 import { ControlTimingDiagram } from './ControlTimingDiagram'
+import { CookieLifetimeDiagram } from './CookieLifetimeDiagram'
 import { CookieRoundTripDiagram } from './CookieRoundTripDiagram'
+import { CookieScopeDiagram } from './CookieScopeDiagram'
 import { CostAnalysisDiagram } from './CostAnalysisDiagram'
 import { CostFactorsDiagram } from './CostFactorsDiagram'
 import { CronScheduleDiagram } from './CronScheduleDiagram'
@@ -848,6 +850,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-cache.etag': EtagValidationDiagram,
   'http-cookie.cookie': CookieRoundTripDiagram,
   'http-cookie.set-cookie-header': SetCookieHeaderDiagram,
+  'http-cookie.cookie-domain-path': CookieScopeDiagram,
+  'http-cookie.cookie-lifetime': CookieLifetimeDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
