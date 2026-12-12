@@ -356,7 +356,7 @@ function layoutTests(wide: boolean) {
     }
     for (const phrase of [
       '`/docs/guide`의 안내 문서를 한국어 문서와 영어 문서 두 표현으로 가지고 있다고 하자',
-      '요청줄 `GET /docs/guide HTTP/1.1`로 요청하면서 `Accept-Language: ko-KR` 줄을 함께 싣는다',
+      '시작줄 `GET /docs/guide HTTP/1.1`로 요청하면서 `Accept-Language: ko-KR` 줄을 함께 싣는다',
       '서버는 이 줄을 보고 두 문서 가운데 한국어 문서를 고른다',
       '시작줄 `HTTP/1.1 200 OK` 아래에 `Content-Language: ko-KR`을 싣고',
       '서버는 이번에는 영어 문서를 골라 `Content-Language: en`과 함께 보낸다',

@@ -64,7 +64,7 @@ const ends: Record<string, [string, string]> = {
   'm-response': ['m-response', 'm-replace'],
 }
 
-const question = '오래된 사본은 서버에 어떻게 확인할까?'
+const question = '오래된 응답은 서버에 어떻게 확인할까?'
 const figureName = '유효 기간이 지나 오래된 응답이 된 /css/site.css를 브라우저가 검증자를 실은 조건부 요청으로 서버에 확인할 때, 서버의 파일이 그대로면 본문 없는 304 Not Modified를 받아 저장한 파일을 쓰고, 바뀌었으면 200 OK와 새 본문을 받아 새 파일로 바꾸는 것을 보이는 도식'
 const svgName = '왼쪽 브라우저 기둥에 오래된 응답, GET /css/site.css와 곁말 검증자를 실음, 저장한 파일을 씀, 새 파일로 바꿈을, 오른쪽 서버 www.example.com 기둥에 304 Not Modified와 곁말 본문 없음, 붙여 쌓은 200 OK와 새 본문을 놓은 그림'
 const idleCaption = '왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 브라우저는 오래된 응답이 된 /css/site.css를 다시 쓰기 전에, 저장해 둔 검증자를 실은 조건부 요청 GET /css/site.css를 서버에 보낸다. 버튼을 고르면 서버의 파일이 그대로일 때와 바뀌었을 때 서버가 무엇을 돌려주는지 볼 수 있다.'

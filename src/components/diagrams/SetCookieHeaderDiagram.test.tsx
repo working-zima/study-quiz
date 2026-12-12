@@ -437,7 +437,7 @@ function layoutTests(wide: boolean) {
     const body = topics.find(({ id }) => id === topicId)!.concepts.find(({ id }) => id === anchorConceptId)!.paragraphs.join('\n')
     for (const phrase of [
       '요청의 첫 줄은 `GET / HTTP/1.1`이고',
-      '서버는 첫 줄이 `HTTP/1.1 200 OK`인 응답에 헤더 줄 `Set-Cookie: theme=dark; Path=/`를 싣는다',
+      '서버는 첫 줄이 `HTTP/1.1 200 OK`(요청을 잘 처리했다는 상태 코드 200)인 응답에 헤더 줄 `Set-Cookie: theme=dark; Path=/`를 싣는다',
       '셋째, 브라우저는 쿠키를 속성과 함께 쿠키 저장소에 저장한다',
       '요청에 헤더 줄 `Cookie: theme=dark`를 싣는다',
       '`Set-Cookie: theme=dark; Path=/`와 `Set-Cookie: lang=ko; Path=/` 두 줄을 싣는다',

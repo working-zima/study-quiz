@@ -84,7 +84,7 @@ const widePaths: Record<string, string> = {
   'answer-unchanged': 'M276 244 H160',
   'answer-changed': 'M276 406 H156',
 }
-// 처음 응답이 브라우저의 「캐시에 저장」으로, 거기서 확인 요청으로, 확인 요청이 서버 기둥으로, 두 결과 응답이 브라우저의 두 결과로 간다.
+// 처음 응답이 브라우저의 「캐시에 저장」으로, 거기서 조건부 요청으로, 조건부 요청이 서버 기둥으로, 두 결과 응답이 브라우저의 두 결과로 간다.
 const ends: Record<string, [string, string]> = {
   'store': ['first-status', 'saved'],
   'ask': ['saved', 'req-line'],
@@ -94,11 +94,11 @@ const ends: Record<string, [string, string]> = {
 }
 
 const question = '서버가 붙인 태그로 바뀌었는지 어떻게 확인할까?'
-const figureName = '서버가 처음 응답에 실어 보낸 ETag 값을 브라우저가 저장했다가 확인 요청의 If-None-Match에 그대로 실어 보내고, 서버가 그 값을 자기가 가진 지금 ETag 값과 견주어 같으면 304 Not Modified를, 다르면 200 OK와 새 본문, 새 ETag를 돌려주는 것을 보이는 도식'
+const figureName = '서버가 처음 응답에 실어 보낸 ETag 값을 브라우저가 저장했다가 조건부 요청의 If-None-Match에 그대로 실어 보내고, 서버가 그 값을 자기가 가진 지금 ETag 값과 견주어 같으면 304 Not Modified를, 다르면 200 OK와 새 본문, 새 ETag를 돌려주는 것을 보이는 도식'
 const svgName = '왼쪽 브라우저 기둥에 캐시에 저장, GET /css/site.css와 If-None-Match: "v1", 곁말 받은 값을 그대로 실음, 저장한 파일을 씀, 새 파일로 바꿈을, 오른쪽 서버 www.example.com 기둥에 붙여 쌓은 200 OK와 ETag: "v1", 곁말 가진 태그와 견준다, 파일이 그대로일 때의 박스(지금 ETag "v1", 304 Not Modified와 ETag: "v1", 곁말 본문 없음), 파일이 고쳐졌을 때의 박스(지금 ETag "v2", 200 OK와 ETag: "v2", 새 본문)를 놓은 그림'
-const idleCaption = '왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 서버가 /css/site.css의 처음 응답에 ETag로 파일의 지금 판에 붙인 엔터티 태그 "v1"을 알리면, 브라우저는 그 값을 저장해 두었다가 확인 요청의 If-None-Match에 그대로 싣는다. 버튼을 고르면 서버의 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.'
+const idleCaption = '왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 서버가 /css/site.css의 처음 응답에 ETag로 파일의 지금 판에 붙인 엔터티 태그 "v1"을 알리면, 브라우저는 그 값을 저장해 두었다가 조건부 요청의 If-None-Match에 그대로 싣는다. 버튼을 고르면 서버의 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.'
 const legend = '화살표는 일이 이어지는 차례와 요청·응답이 가는 방향이다. 붙여 쌓은 노드는 한 메시지의 첫 줄과 헤더 줄, 본문이고, 「지금 ETag」는 서버가 그때 그 파일에 붙여 둔 엔터티 태그다.'
-// 「받은 값을 그대로 실음」과 「가진 태그와 견준다」는 두 장면이 함께 거치는 확인 요청의 곁말이라 늘 보인다. 「본문 없음」은 태그가 같은 장면에서만 보인다.
+// 「받은 값을 그대로 실음」과 「가진 태그와 견준다」는 두 장면이 함께 거치는 조건부 요청의 곁말이라 늘 보인다. 「본문 없음」은 태그가 같은 장면에서만 보인다.
 const fixedNotes = ['same-value', 'compare']
 const shared = ['first-status', 'first-etag', 'saved', 'req-line', 'inm']
 const expectedScenarios = [
@@ -367,9 +367,9 @@ function layoutTests(wide: boolean) {
     for (const id of ['store', 'answer-unchanged', 'answer-changed']) expect(lineEnds(paths[id]).end.x, id).toBeLessThan(lineEnds(paths[id]).start.x)
   })
 
-  // 요점: 확인 요청의 If-None-Match 값은 처음 응답의 ETag 값과 따옴표까지 같다. 서버는 그 값을 자기가 가진 지금 ETag와 견주어,
+  // 요점: 조건부 요청의 If-None-Match 값은 처음 응답의 ETag 값과 따옴표까지 같다. 서버는 그 값을 자기가 가진 지금 ETag와 견주어,
   // 같으면(그대로일 때) 304에 같은 ETag를 실어 보내고, 다르면(고쳐졌을 때) 200과 새 ETag를 보낸다. 서버의 지금 ETag는 장면마다 다른 노드·다른 자리다.
-  it('확인 요청은 받은 ETag를 그대로 싣고, 서버의 지금 ETag가 같은 장면은 304, 다른 장면은 200과 새 ETag다', async () => {
+  it('조건부 요청은 받은 ETag를 그대로 싣고, 서버의 지금 ETag가 같은 장면은 304, 다른 장면은 200과 새 ETag다', async () => {
     render(<EtagValidationDiagram />)
     for (const id of ['first-etag', 'inm', 'now-v1', 'nm-etag', 'now-v2', 'm-etag']) expect(tagOf(id), id).toMatch(/^"v\d"$/u)
     expect(tagOf('inm')).toBe(tagOf('first-etag'))

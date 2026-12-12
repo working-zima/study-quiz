@@ -10,7 +10,7 @@ import { LastModifiedValidationDiagram, lastModifiedValidationScenarios } from '
 
 const topicId = 'http-cache'
 const anchorConceptId = `${topicId}.last-modified`
-// 위에서부터 서버가 보낸 처음 응답, 브라우저가 캐시에 저장한 일, 브라우저가 보낸 확인 요청, 두 결과 응답을 차례로 쌓는다.
+// 위에서부터 서버가 보낸 처음 응답, 브라우저가 캐시에 저장한 일, 브라우저가 보낸 조건부 요청, 두 결과 응답을 차례로 쌓는다.
 const labels: Record<string, string> = {
   'first-status': '200 OK',
   'first-lm-name': 'Last-Modified:',
@@ -27,7 +27,7 @@ const labels: Record<string, string> = {
 }
 const groupLabels: Record<string, string> = {
   'first-response': '서버가 보낸 처음 응답',
-  'check-request': '브라우저가 보낸 확인 요청',
+  'check-request': '브라우저가 보낸 조건부 요청',
   'unchanged-response': '파일이 그대로일 때의 응답',
   'changed-response': '파일이 고쳐졌을 때의 응답',
 }
@@ -77,7 +77,7 @@ const widePaths: Record<string, string> = {
   'answer-unchanged': 'M180 280 V304',
   'answer-changed': 'M384 280 V392',
 }
-// 처음 응답에서 「브라우저가 캐시에 저장」으로, 거기서 확인 요청으로, 확인 요청에서 두 결과 응답으로 간다.
+// 처음 응답에서 「브라우저가 캐시에 저장」으로, 거기서 조건부 요청으로, 조건부 요청에서 두 결과 응답으로 간다.
 const ends: Record<string, [string, string]> = {
   'store': ['first-response', 'saved'],
   'ask': ['saved', 'check-request'],
@@ -86,11 +86,11 @@ const ends: Record<string, [string, string]> = {
 }
 
 const question = '마지막으로 바뀐 시각으로 어떻게 확인할까?'
-const figureName = '서버가 처음 응답에 실어 보낸 Last-Modified 값을 브라우저가 저장했다가 확인 요청의 If-Modified-Since에 그대로 실어 보내고, 파일이 그대로면 304 Not Modified를, 고쳐졌으면 200 OK와 새 본문, 새 Last-Modified를 받는 것을 보이는 도식'
-const svgName = '위에서부터 서버가 보낸 처음 응답 박스(200 OK, Last-Modified:, Tue, 01 Dec 2026 09:00:00 GMT), 브라우저가 캐시에 저장, 브라우저가 보낸 확인 요청 박스(GET /css/site.css, If-Modified-Since:, Tue, 01 Dec 2026 09:00:00 GMT와 곁말 받은 값을 그대로 실음), 파일이 그대로일 때의 응답 박스(304 Not Modified), 파일이 고쳐졌을 때의 응답 박스(200 OK, Last-Modified:, Sat, 12 Dec 2026 09:00:00 GMT, 새 본문)를 차례로 놓은 그림'
-const idleCaption = '위에서 아래로 차례대로 읽는다. 서버 www.example.com이 /css/site.css의 처음 응답에 Last-Modified로 파일이 마지막으로 바뀐 시각을 알리면, 브라우저는 그 값을 저장해 두었다가 확인 요청의 If-Modified-Since에 그대로 싣는다. 버튼을 고르면 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.'
-const legend = '화살표는 일이 이어지는 차례다. 헤더 줄은 쌍점으로 끝나는 이름 칸과 값 칸으로 나눴고, 응답은 서버가, 확인 요청은 브라우저가 보낸 것이다.'
-// 「받은 값을 그대로 실음」은 두 장면이 함께 보내는 확인 요청의 곁말이라 늘 보인다. 「본문 없음」은 304 장면, 「새 Last-Modified 값」은 200 장면에서만 보인다.
+const figureName = '서버가 처음 응답에 실어 보낸 Last-Modified 값을 브라우저가 저장했다가 조건부 요청의 If-Modified-Since에 그대로 실어 보내고, 파일이 그대로면 304 Not Modified를, 고쳐졌으면 200 OK와 새 본문, 새 Last-Modified를 받는 것을 보이는 도식'
+const svgName = '위에서부터 서버가 보낸 처음 응답 박스(200 OK, Last-Modified:, Tue, 01 Dec 2026 09:00:00 GMT), 브라우저가 캐시에 저장, 브라우저가 보낸 조건부 요청 박스(GET /css/site.css, If-Modified-Since:, Tue, 01 Dec 2026 09:00:00 GMT와 곁말 받은 값을 그대로 실음), 파일이 그대로일 때의 응답 박스(304 Not Modified), 파일이 고쳐졌을 때의 응답 박스(200 OK, Last-Modified:, Sat, 12 Dec 2026 09:00:00 GMT, 새 본문)를 차례로 놓은 그림'
+const idleCaption = '위에서 아래로 차례대로 읽는다. 서버 www.example.com이 /css/site.css의 처음 응답에 Last-Modified로 파일이 마지막으로 바뀐 시각을 알리면, 브라우저는 그 값을 저장해 두었다가 조건부 요청의 If-Modified-Since에 그대로 싣는다. 버튼을 고르면 파일이 그대로일 때와 고쳐졌을 때 서버가 무엇을 돌려주는지 볼 수 있다.'
+const legend = '화살표는 일이 이어지는 차례다. 헤더 줄은 쌍점으로 끝나는 이름 칸과 값 칸으로 나눴고, 응답은 서버가, 조건부 요청은 브라우저가 보낸 것이다.'
+// 「받은 값을 그대로 실음」은 두 장면이 함께 보내는 조건부 요청의 곁말이라 늘 보인다. 「본문 없음」은 304 장면, 「새 Last-Modified 값」은 200 장면에서만 보인다.
 const fixedNotes = ['same-value']
 const shared = ['first-status', 'first-lm-name', 'first-lm-value', 'saved', 'req-line', 'ims-name', 'ims-value']
 const expectedScenarios = [
@@ -284,14 +284,14 @@ function layoutTests(wide: boolean) {
       else for (const group of groupIds) expect(overlaps(groupBox(group), nodeBox(id)), `${id} ↔ ${group}`).toBe(false)
       for (const other of nodeIds.filter((item) => item !== id)) expect(overlaps(nodeBox(id), nodeBox(other)), `${id} ↔ ${other}`).toBe(false)
     }
-    // 박스 넷은 서로 겹치지 않고 처음 응답 → 확인 요청 → 그대로일 때 → 고쳐졌을 때 차례로 아래로 내려간다.
+    // 박스 넷은 서로 겹치지 않고 처음 응답 → 조건부 요청 → 그대로일 때 → 고쳐졌을 때 차례로 아래로 내려간다.
     for (let i = 0; i < groupIds.length; i += 1) {
       for (const other of groupIds.slice(i + 1)) {
         expect(overlaps(groupBox(groupIds[i]), groupBox(other)), `${groupIds[i]} ↔ ${other}`).toBe(false)
         expect(groupBox(groupIds[i]).y + groupBox(groupIds[i]).height, `${groupIds[i]} → ${other}`).toBeLessThan(groupBox(other).y)
       }
     }
-    // 「브라우저가 캐시에 저장」은 처음 응답 박스와 확인 요청 박스 사이에 선다.
+    // 「브라우저가 캐시에 저장」은 처음 응답 박스와 조건부 요청 박스 사이에 선다.
     expect(nodeBox('saved').y).toBeGreaterThan(groupBox('first-response').y + groupBox('first-response').height)
     expect(nodeBox('saved').y + nodeBox('saved').height).toBeLessThan(groupBox('check-request').y)
     const groupTexts = groupIds.map((id) => {
@@ -351,9 +351,9 @@ function layoutTests(wide: boolean) {
     }
   })
 
-  // 요점: 확인 요청의 If-Modified-Since 값은 처음 응답의 Last-Modified 값과 글자 하나 다르지 않다. 파일이 고쳐지면 새 Last-Modified 값은 처음 값과 다르다.
+  // 요점: 조건부 요청의 If-Modified-Since 값은 처음 응답의 Last-Modified 값과 글자 하나 다르지 않다. 파일이 고쳐지면 새 Last-Modified 값은 처음 값과 다르다.
   // 304와 200은 서로 다른 박스, 다른 자리에 있고, 장면마다 한쪽만 선명하다.
-  it('확인 요청은 받은 Last-Modified 값을 그대로 싣고, 304와 200은 다른 자리에서 장면마다 한쪽만 선명하다', async () => {
+  it('조건부 요청은 받은 Last-Modified 값을 그대로 싣고, 304와 200은 다른 자리에서 장면마다 한쪽만 선명하다', async () => {
     render(<LastModifiedValidationDiagram />)
     expect(label('ims-value')).toBe(label('first-lm-value'))
     expect(label('m-lm-value')).not.toBe(label('first-lm-value'))
