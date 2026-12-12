@@ -14,7 +14,7 @@ src/
 │   ├── index.ts       # 과목 목록 subjects. 과목 불변식은 index.test.ts
 │   ├── aws/           # AWS 과목. topics.json·questions.json·keywords.enc.json과 과목 객체를 export하는 index.ts
 │   │   └── visuals/   # 주제별 시각 요소의 문구(도식 캡션·표·약어). 좌표는 컴포넌트에 둔다(ADR-037).
-│   ├── network/       # 네트워크 과목(ADR-055). topics.json·questions.json·visuals/와 과목 객체 networkSubject를 export하는 index.ts
+│   ├── network/       # 네트워크 과목(ADR-055). topics.json·questions.json·visuals/·port-drill.json(반복 연습, ADR-061)과 과목 객체 networkSubject를 export하는 index.ts
 │   └── azure/         # Azure AZ-900 과목(ADR-060). topics.json·questions.json·visuals/와 과목 객체 azureSubject를 export하는 index.ts
 ├── types/             # TypeScript 타입 정의 (단일 출처). 과목은 subject.ts
 └── lib/               # 순수 로직. React 의존 없음.
@@ -175,6 +175,8 @@ interface Progress {
 | `/:subjectId/random/:count` | 랜덤 문제 — 그 과목의 전체 문항에서 뽑은 `count`개. `count`가 `all`이면 그 과목의 문제 은행 전부 |
 | `/:subjectId/search` | 개념·주제 검색. 질의는 `?q=`에 담긴다 |
 | `/:subjectId/keywords` | 키워드 퀴즈(숨은 화면). 과목의 `hasKeywordQuiz`가 참일 때만 열리고, 아니면 과목 홈(`/:subjectId`)으로 replace한다. 암호 입력 → 모드·단원 선택 → 고른 범위의 키워드 전부를 풀기. 문항 이동은 확인 문제와 같다(정답 재탭·읽기 전용 이전 문제). 링크 없이 로고 연속 탭으로만 들어온다(ADR-040) |
+| `/:subjectId/drill` | 반복 연습 시작 — IP 계산·포트 번호 고르기. 과목의 `drill`이 있을 때만 열리고, 아니면 과목 홈으로 replace한다(ADR-061) |
+| `/:subjectId/drill/:kind` | 반복 연습 — `kind`는 `ip`·`ports`. 그 밖이면 `/:subjectId/drill`로 replace한다 |
 | 그 밖 | 과목 홈(`/:subjectId`)으로 replace |
 
 없는 과목(`/nope`, `/nope/topic/x`)은 `SubjectScope`가 `/`로 replace한다.
@@ -454,6 +456,30 @@ AWS 은행이 지금 746문항이므로(ADR-026), 그때 `246`을 허용값에 �
 - 빈 세트를 `QuizRunner`에 넘기지 마라. "아직 확인 문제가 없습니다" 같은 안내는
   세트를 만든 페이지가 처리한다.
 
+### 반복 연습 (ADR-061)
+
+**문제 은행 밖의 연습이다.** 문항 id가 없고 `Progress`·복습 목록과 엮지 않으므로 `QuizRunner`를 쓰지 않는다.
+답을 입력하는 문항 화면은 `src/components/DrillRunner.tsx`, 세트를 만들고 회차를 넘기는 일은 `src/pages/DrillPage.tsx`다.
+
+| 담당 | 무엇 |
+|---|---|
+| `lib/ipv4.ts` | 주소 파싱·표기, 마스크, 네트워크·브로드캐스트 주소, 호스트 수. 32비트 부호 없는 정수로 계산한다 |
+| `lib/ip-drill.ts` | IP 문항과 세트(유형 여섯을 2·2·2·2·1·1), 해설 문장 |
+| `lib/port-drill.ts` | 포트 세트 — 짝 10개를 한 번씩, 서비스 → 번호 5개·번호 → 서비스 5개 |
+| `lib/drill.ts` | 세트 크기, 연습 종류의 허용값과 파서, 입력 채점(`correct`·`wrong`·`invalid`) |
+| `DrillRunner` | 문항 진행(`questionIndex`·`results`)과 문항 화면. 세트는 만들지 않는다 |
+| `DrillPage` | 세트를 만들고, 완료 화면에서 다시 풀기·새 세트를 고른다 |
+
+- **세트는 이미 섞인 채로 `DrillRunner`에 들어온다.** 난수는 페이지가 받아(`rng`) lib 함수에 넘긴다. `DrillRunner` 안에서 `Math.random`을 부르지 마라.
+- **다시 풀기는 직전 회차에서 틀린 `DrillItem`을 그대로 섞어 넘긴다.** 문항을 새로 만들지 않는다 — IP 주소·접두사 길이·포트의 질문 방향이 같아야 한다.
+  숫자를 새로 뽑는 것은 「새 세트」뿐이다.
+- 회차를 넘길 때는 라우트를 옮기지 않고 페이지 state를 바꾼 뒤 `DrillRunner`를 새 `key`로 다시 마운트한다(키워드 퀴즈의 「한 판 더」와 같다).
+- **결과는 `results` 배열 하나에서 유도한다**(위 「확인 문제 안의 문항 이동」과 같은 원칙). 완료 화면은 그 회차의 결과만 받는다 — 앞 회차 점수를 들고 다니지 않는다.
+- **Enter는 form 제출 하나로 받는다.** 입력 칸과 「제출」·「다음 문제」가 한 form에 있고, 제출 핸들러가 단계(공개 전·후)를 보고 채점하거나 넘긴다.
+  초점은 늘 입력 칸으로 되돌린다 — 버튼으로 초점을 옮기면 같은 Enter가 두 번 먹을 수 있다.
+  form의 `onKeyDown`이 `repeat`인 Enter keydown을 `preventDefault`로 막는다 — 누르고 있는 Enter가 제출과 다음 문제를 잇달아 실행하지 않게 한다.
+- 형식이 틀린 입력(`invalid`)은 `results`를 건드리지 않고 문항도 넘기지 않는다.
+
 ### 개념·주제 검색
 
 **개념 640개는 주제 제목만으로는 찾을 수 없다.** AWS 과목의 39개 주제 제목이 대표 서비스만
@@ -538,6 +564,9 @@ pages/*  ──읽기──▶  lib/storage.ts  ──▶  localStorage (키 = �
 Azure AZ-900 과목도 같은 흐름이다 — 원본은 `docs/source/azure/raw/`(덤프·용어집·공식 문서 추출본, gitignore)이고,
 데이터는 `src/data/azure/topics.json`·`questions.json`, 과목 객체는 `src/data/azure/index.ts`의 `azureSubject`다(ADR-060).
 
+반복 연습의 IP 문제는 이 흐름 밖이다 — 데이터가 아니라 `src/lib/ip-drill.ts`가 브라우저에서 계산 규칙으로 만든다. 포트 연습은 이 흐름 그대로
+`src/data/network/port-drill.json`을 import한다(ADR-061).
+
 핵심: **런타임에 네트워크를 타는 경로가 하나도 없다.** 새 코드가 `fetch`를
 쓰고 있다면 설계에서 벗어난 것이다.
 
@@ -553,6 +582,8 @@ Azure AZ-900 과목도 같은 흐름이다 — 원본은 `docs/source/azure/raw/
 - 화면 내 일시 상태(선택한 보기, 정답 공개 여부 등): `useState`. 그 이상 필요 없다.
 - 키워드 퀴즈: 복호화한 키워드와 결과는 `KeywordQuizPage`의 `useState`에만 둔다. **어떤 저장소에도 쓰지 않는다**(ADR-040).
   화면을 벗어나면 사라지므로 다시 들어오면 암호를 또 입력한다.
+- 반복 연습: 세트·결과·오답은 `DrillPage`·`DrillRunner`의 `useState`에만 둔다. **어떤 저장소에도 쓰지 않는다**(ADR-061).
+  새로고침하거나 화면을 벗어나면 사라진다.
 
 `lib/`는 localStorage에 직접 접근하는 유일한 계층이다. 컴포넌트에서
 `localStorage`를 직접 부르지 마라. 이유: 저장소 접근을 DOM 없이 테스트하기 위해서다.
@@ -565,6 +596,7 @@ Azure AZ-900 과목도 같은 흐름이다 — 원본은 `docs/source/azure/raw/
 | `src/data/aws/*.json` | `src/data/aws/data.test.ts`의 스키마 검증 테스트 — 타입 일치, id 유일성, `conceptId` 참조 무결성, `answerIndex` 범위, **개념 커버리지 100%**(개념 640개가 모두 문항 하나 이상을 갖는가), 문항 id의 연속성 |
 | `src/data/network/*.json`·`visuals/` | `src/data/network/data.test.ts` — 주제·개념 id 유일, 개념 id는 `<주제 id>.<슬러그>`, 문항 id `n001`부터 연속, 모든 문항의 `format`과 형식별 필드, 4지선다도 문제문이 물음표로 끝남, **개념 커버리지 100%**, 해설 187자 이상, 모든 주제가 주제 지도 표(`topic-map.md`)에 있음, `importance`는 출제 회차에서 계산(9 이상 3, 6~8은 2, 5 이하 0), `sourcePages`는 강의 주제면 강의 통합본 1~502·강의 밖 주제면 `[0, 0]` (ADR-059), `parentId`·목록 항목 규칙, 굵은 글씨는 목록 항목 안에만. `visuals.test.ts` — `sources`가 실제 네트워크 개념 id, 표 열 셋 이하, 시나리오 id 유일, `glossary`는 비움 (ADR-055) |
 | `src/data/azure/*.json`·`visuals/` | `src/data/azure/data.test.ts` — 주제·개념 id 유일, 개념 id는 `<주제 id>.<슬러그>`, 문항 id `az001`부터 연속, `topicId`·`conceptId` 참조 일치, 모든 문항의 `format`과 형식별 필드, 4지선다도 문제문이 물음표로 끝남, **개념 커버리지 100%**, 해설 187자 이상, 모든 주제가 주제 지도 표(`topic-map.md`)에 있고 앱의 주제 순서가 지도 순서, `importance`는 덤프 문항 수에서 계산(25 이상 3, 13~24는 2, 12 이하 0), `sourcePages`는 `[0, 0]`, `parentId`·목록 항목 규칙, 굵은 글씨는 목록 항목 안에만, 진행 안내 문장 없음. `visuals.test.ts` — `sources`가 실제 Azure 개념 id, 표 열 셋 이하와 `columnWidths` 합 100%, 시나리오 id 유일, `glossary`는 비움 (ADR-060) |
+| `src/data/network/port-drill.json` | `src/data/network/port-drill.test.ts` — 짝마다 서비스·번호·전송 프로토콜이 포트 표(`visuals/ports.json`의 `well-known-ports`)와 같음, 표의 번호가 모두 한 번씩 짝으로 있음, 번호 유일, 문제문이 물음표로 끝나고 서비스 → 번호 문제문에 번호가·번호 → 서비스 문제문에 서비스 이름이 없음, FTP 20번은 두 문제문에 「능동 모드」 (ADR-061) |
 | `src/components/diagrams/azureDiagramCoverage.test.ts` | 모든 Azure 주제에 도식이 하나 이상, 도식과 표가 함께 붙으면 도식이 앞, registry의 Azure 키가 실제 개념 id. 주제 단위로만 본다 (ADR-060) |
 | `src/data/index.ts` (과목 목록) | `src/data/index.test.ts` — 과목 id 유일, 과목 id가 예전 주소의 첫 세그먼트와 겹치지 않음, 주제·개념 id가 과목을 넘어 유일, `progressKey` 유일 (ADR-053), 모든 과목의 예/아니요 문항 — 물음표로 끝남, 「항상」「절대」 없음, 예·아니요 대략 반반 (ADR-054) |
 | `pages/`, `components/` | @testing-library/react. 사용자 관점 동작만. |

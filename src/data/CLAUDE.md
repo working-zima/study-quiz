@@ -53,6 +53,8 @@ src/data/
 - 전사 검사는 `node scripts/check-verbatim.mjs --subject network`다. 개념 요약·문단에 더해 문항의 문제문·해설도 본다.
 - 개념마다 도식이 하나 이상이다. 비교표는 도식을 대신하지 않는다. 글은 `docs/WRITING_GUIDE.md`를 따른다(ADR-056).
 - 개념을 더하면 `src/components/diagrams/networkDiagramCoverage.test.ts`가 그 개념의 도식을 요구한다(ADR-056). 예외를 더하지 말고 도식을 그린다.
+- `network/port-drill.json`은 반복 연습의 포트 문제문·해설이다(ADR-061). 문제 은행이 아니라 커버리지·해설 하한이 걸리지 않는다.
+  기준은 `visuals/ports.json`의 포트 표이고 `network/port-drill.test.ts`가 둘을 맞대어 본다 — 표를 고치면 이 파일도 함께 고친다.
 
 ## Azure 과목 데이터
 
