@@ -1,0 +1,127 @@
+{
+  "diagrams": {
+    "cookie-round-trip": {
+      "label": "브라우저가 www.example.com이 맡긴 쿠키 theme=dark를 쿠키 저장소에 저장해 두었다가, www.example.com으로 보내는 요청에는 싣고 다른 사이트의 서버 www.example.org로 보내는 요청에는 싣지 않는 것을 보이는 도식",
+      "svgLabel": "브라우저 상자 안에 쿠키 저장소와 그 안의 theme=dark, www.example.com과 www.example.org로 보내는 요청 GET /docs/guide 둘을 놓고 앞의 요청에만 theme=dark를 붙였으며, 서버 상자 안에 www.example.com과 www.example.org를 놓은 그림",
+      "question": "브라우저에 저장된 쿠키는 어디로 갈까?",
+      "idleCaption": "브라우저의 쿠키 저장소에는 www.example.com이 맡긴 쿠키 theme=dark가 들어 있다. 브라우저는 www.example.com과 다른 사이트의 서버 www.example.org에 같은 경로의 요청 GET /docs/guide를 보낸다. 버튼을 고르면 어느 요청에 쿠키가 실리는지 볼 수 있다.",
+      "legend": "화살표는 요청이 가는 방향이다. 요청 상자에 붙여 놓은 theme=dark는 그 요청에 함께 실린 쿠키다.",
+      "nodes": {
+        "stored": "theme=dark",
+        "com-request": "GET /docs/guide",
+        "com-cookie": "theme=dark",
+        "org-request": "GET /docs/guide",
+        "com-server": "www.example.com",
+        "org-server": "www.example.org"
+      },
+      "groups": {
+        "browser": "브라우저",
+        "store": "쿠키 저장소",
+        "servers": "서버"
+      },
+      "notes": {
+        "stored-note": "www.example.com이 맡김",
+        "org-none": "실리지 않음"
+      },
+      "scenarios": [
+        {
+          "id": "same-server",
+          "label": "맡긴 서버로",
+          "caption": "브라우저가 쿠키를 맡긴 서버 www.example.com으로 GET /docs/guide를 보낼 때는, 쿠키 저장소에 저장해 둔 theme=dark를 요청에 함께 싣는다. 서버는 실려 온 쿠키를 보고 사용자가 고른 어두운 색으로 꾸민 문서를 돌려준다.",
+          "sources": [
+            "http-cookie.cookie"
+          ]
+        },
+        {
+          "id": "other-server",
+          "label": "다른 서버로",
+          "caption": "다른 사이트의 서버 www.example.org로 같은 경로 GET /docs/guide를 보낼 때는 theme=dark를 싣지 않는다. 이 쿠키를 맡긴 서버가 아니므로, 쿠키 저장소에 쿠키가 남아 있어도 이 요청에는 실리지 않는다.",
+          "sources": [
+            "http-cookie.cookie"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cookie.cookie"
+      ]
+    },
+    "set-cookie-header": {
+      "label": "서버 www.example.com이 응답의 Set-Cookie 줄로 쿠키 theme=dark를 속성 Path=/와 함께 맡기고, 브라우저가 그것을 저장했다가 다음 요청의 Cookie 줄에 이름과 값만 실어 돌려주며, 쿠키가 둘이면 Set-Cookie는 두 줄로 오고 Cookie는 한 줄에 둘을 이어 돌려주는 것을 보이는 도식",
+      "svgLabel": "위에서 아래로 브라우저가 보낸 처음 요청 GET /, 서버가 보낸 응답 200 OK와 Set-Cookie: theme=dark; Path=/ 줄, 브라우저가 쿠키를 저장한 일, 브라우저가 보낸 다음 요청 GET /docs/guide와 Cookie: theme=dark 줄을 놓고, 그 아래에 Set-Cookie 줄 둘을 실은 응답과 Cookie: theme=dark; lang=ko 줄을 실은 요청을 놓은 그림",
+      "question": "쿠키는 어느 헤더 줄에 실려 맡겨지고 돌아올까?",
+      "idleCaption": "위에서 아래로 차례대로 읽는다. 서버 www.example.com이 응답의 헤더 줄로 쿠키 theme=dark를 맡기면, 브라우저는 그것을 저장해 두었다가 다음 요청의 헤더 줄에 실어 돌려준다. 맨 아래 두 상자는 쿠키를 둘 맡길 때다. 버튼을 고르면 단계마다 어느 줄에 무엇이 적히는지 볼 수 있다.",
+      "legend": "화살표는 일이 이어지는 차례다. 헤더 줄은 헤더 이름, 쿠키의 이름=값, 쌍반점, 속성을 칸으로 나눴다.",
+      "nodes": {
+        "first-line": "GET /",
+        "set-status": "200 OK",
+        "set-name": "Set-Cookie:",
+        "set-pair": "theme=dark",
+        "set-semi": ";",
+        "set-attr": "Path=/",
+        "saved": "브라우저가 쿠키를 저장",
+        "next-line": "GET /docs/guide",
+        "cookie-name": "Cookie:",
+        "cookie-pair": "theme=dark",
+        "two-status": "200 OK",
+        "two-set1-name": "Set-Cookie:",
+        "two-set1-pair": "theme=dark",
+        "two-set1-semi": ";",
+        "two-set1-attr": "Path=/",
+        "two-set2-name": "Set-Cookie:",
+        "two-set2-pair": "lang=ko",
+        "two-set2-semi": ";",
+        "two-set2-attr": "Path=/",
+        "two-line": "GET /docs/guide",
+        "two-cookie-name": "Cookie:",
+        "two-cookie-pair1": "theme=dark",
+        "two-cookie-semi": ";",
+        "two-cookie-pair2": "lang=ko"
+      },
+      "groups": {
+        "first-request": "브라우저가 보낸 처음 요청",
+        "set-response": "서버가 보낸 응답",
+        "next-request": "브라우저가 보낸 다음 요청",
+        "two-response": "서버가 쿠키를 둘 맡기는 응답",
+        "two-request": "그 뒤에 브라우저가 보낸 요청"
+      },
+      "notes": {
+        "pair-note": "이름=값",
+        "attr-note": "속성",
+        "no-attr": "속성 없음",
+        "two-each": "줄마다 쿠키 하나",
+        "two-one-line": "한 줄에 이어 적음"
+      },
+      "scenarios": [
+        {
+          "id": "set",
+          "label": "맡기기",
+          "caption": "서버는 처음 요청 GET /에 200 OK로 답하면서 헤더 줄 Set-Cookie: theme=dark; Path=/를 싣는다. 쌍점 뒤의 theme=dark가 쿠키의 이름과 값이고, 쌍반점 뒤의 Path=/가 속성이다. 브라우저는 쿠키를 속성과 함께 저장한다.",
+          "sources": [
+            "http-cookie.set-cookie-header"
+          ]
+        },
+        {
+          "id": "return",
+          "label": "돌려주기",
+          "caption": "브라우저는 같은 서버에 GET /docs/guide를 요청할 때 헤더 줄 Cookie: theme=dark를 싣는다. 이 줄에는 쿠키의 이름과 값만 있고, 맡을 때 함께 받은 속성 Path=/는 싣지 않는다.",
+          "sources": [
+            "http-cookie.set-cookie-header"
+          ]
+        },
+        {
+          "id": "two",
+          "label": "쿠키 둘",
+          "caption": "쿠키를 둘 맡기는 응답에는 Set-Cookie 줄이 둘이고, 줄마다 쿠키 하나와 그 속성이 적힌다. 그 뒤의 요청에서 브라우저는 Cookie 줄 하나에 theme=dark와 lang=ko를 쌍반점과 공백으로 이어 싣는다.",
+          "sources": [
+            "http-cookie.set-cookie-header"
+          ]
+        }
+      ],
+      "sources": [
+        "http-cookie.set-cookie-header"
+      ]
+    }
+  },
+  "tables": {},
+  "glossary": []
+}

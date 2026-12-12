@@ -74,6 +74,7 @@ import { ContentEncodingDiagram } from './ContentEncodingDiagram'
 import { ContentNegotiationDiagram } from './ContentNegotiationDiagram'
 import { ContentTypeMimeDiagram } from './ContentTypeMimeDiagram'
 import { ControlTimingDiagram } from './ControlTimingDiagram'
+import { CookieRoundTripDiagram } from './CookieRoundTripDiagram'
 import { CostAnalysisDiagram } from './CostAnalysisDiagram'
 import { CostFactorsDiagram } from './CostFactorsDiagram'
 import { CronScheduleDiagram } from './CronScheduleDiagram'
@@ -386,6 +387,7 @@ import { ServerErrorCodesDiagram } from './ServerErrorCodesDiagram'
 import { ServerStaticIpDiagram } from './ServerStaticIpDiagram'
 import { ServerlessDutiesDiagram } from './ServerlessDutiesDiagram'
 import { ServiceLifecycleDiagram } from './ServiceLifecycleDiagram'
+import { SetCookieHeaderDiagram } from './SetCookieHeaderDiagram'
 import { SgNaclBoundaryDiagram } from './SgNaclBoundaryDiagram'
 import { SgNaclLayersDiagram } from './SgNaclLayersDiagram'
 import { ShadowFieldsDiagram } from './ShadowFieldsDiagram'
@@ -844,6 +846,8 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-cache.cache-validation': CacheValidationDiagram,
   'http-cache.last-modified': LastModifiedValidationDiagram,
   'http-cache.etag': EtagValidationDiagram,
+  'http-cookie.cookie': CookieRoundTripDiagram,
+  'http-cookie.set-cookie-header': SetCookieHeaderDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,
