@@ -1,5 +1,53 @@
 # 다음에 할 일 — 이어받을 때 읽는 문서
 
+## 지금 상태 (2026-12-12) — 계획한 작업이 모두 끝났다
+
+이 문서는 phase 33 뒤로 갱신되지 않았다. 그 사이에 한 일을 짧게 적고, 이어받을 때 무엇을 보면 되는지 적는다.
+**지금 정해 둔 다음 작업은 없다.** 새 작업은 사용자가 정한다.
+지금 상태를 가장 정확히 알려 주는 것은 이 문서가 아니라 `phases/index.json`과 `git log`다.
+
+> 아래쪽의 「phase 33 결과 보고」와 그보다 앞선 절들은 이 절보다 먼저 쓰인 것이라 낡았다.
+> 당시 기록으로 그대로 둔다. 거기 적힌 브랜치·stash는 지금 남아 있지 않다(4절).
+
+### 1. phase
+
+`phases/index.json`의 phase 96개가 모두 `completed`다. phase 34부터 한 일은 다음과 같다.
+
+| phase | 한 일 | 마친 날 |
+|---|---|---|
+| 34~66 | AWS 과목 다듬기 — 문항·개념의 주제 감사, 도식, 개념 블록 형식, 시험 강조 | 2026-10-23 |
+| 67·68 | 앱 공통 — 과목 분리(ADR-053), 예/아니오 문항 | 2026-10-27 |
+| 69~86 | 네트워크 과목(ADR-055·ADR-059) | 2026-12-12 |
+| 100~108 | Azure AZ-900 과목(ADR-060) | 2026-11-07 |
+
+### 2. 과목별 데이터
+
+| 과목 | 주제 | 문항 |
+|---|---|---|
+| AWS SAA-C03 | 39 | 746 |
+| 네트워크 | 42 | 474 |
+| Azure AZ-900 | 20 | 190 |
+
+네트워크 주제 42개는 ADR-059가 정한 범위와 같다. 강의 주제 22개와 강의 밖 주제 20개이고,
+`docs/source/network/topic-map.md`에 있는 주제를 모두 만들었다.
+
+### 3. Azure 페이지 개선
+
+phase 108 뒤에 `scripts/azure_improve.py`로 Azure 페이지 14개를 고쳤다.
+계획은 `docs/azure-improvement/`(README·GUIDE·pages.json)에 있고, 실행 상태는 `.azure-improvement/state.json`에 있다(gitignore).
+
+- 페이지 14개 모두 마지막 시도가 `completed`다.
+- 최종 통합 검증은 여러 번 막히고 실패한 끝에 `completed`가 됐다. 결과는 main에 `52493271`(2026-12-04)로 들어갔다.
+- 배포된 사이트를 Chrome으로 확인한 기록은 `.azure-improvement/deployed-browser-results.json`이다.
+- GitHub Actions 결과는 확인하지 못했다. 작업 환경에 `gh`가 없었다.
+
+### 4. 저장소 정리 (2026-12-12)
+
+- 병합이 끝난 feature 브랜치는 로컬과 원격 모두에서 지웠다. 남은 브랜치는 `main`과 `develop`뿐이다.
+- stash 41개를 비웠다. 대부분 사용량 한도로 멈춘 step을 보관한 것(`p34-usage-limit …`)이었고,
+  stash에 든 파일은 모두 main에 커밋돼 있었다.
+- `.azure-improvement/`에 남은 빈 잠금 파일(`run.lock`·`quota-watch.lock`)을 지웠다.
+
 ## phase 33 결과 보고 (2026-09-11) — 용어 표기 통일이 끝났다
 
 `feat-33-notation-standardization`에서 step 0~11을 전부 끝냈다. 같은 대상을 두 이름으로
