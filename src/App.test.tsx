@@ -612,6 +612,46 @@ describe('App routes', () => {
     expect(currentPath()).toBe('/plain')
   })
 
+  it('/network/drill에서 반복 연습 시작 화면을 렌더링한다', () => {
+    renderAt('/network/drill')
+
+    expect(screen.getByRole('heading', { name: '반복 연습' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'IP 계산' })).toHaveAttribute('href', '/network/drill/ip')
+  })
+
+  it('반복 연습이 없는 과목의 /drill은 그 과목 홈으로 보낸다', () => {
+    renderAt('/aws/drill')
+
+    expect(screen.queryByRole('heading', { name: '반복 연습' })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '주제 목록' })).toBeInTheDocument()
+    expect(currentPath()).toBe('/aws')
+  })
+
+  it('/network/drill/ip와 /network/drill/ports에서 10문제 연습을 렌더링한다', () => {
+    const { unmount } = renderAt('/network/drill/ip')
+    expect(screen.getByRole('heading', { level: 1, name: 'IP 계산' })).toBeInTheDocument()
+    expect(screen.getByText('1 / 10')).toBeInTheDocument()
+    unmount()
+
+    renderAt('/network/drill/ports')
+    expect(screen.getByRole('heading', { level: 1, name: '포트 번호' })).toBeInTheDocument()
+    expect(screen.getByText('1 / 10')).toBeInTheDocument()
+  })
+
+  it('모르는 연습 종류는 반복 연습 시작 화면으로 보낸다', () => {
+    renderAt('/network/drill/xyz')
+
+    expect(screen.getByRole('heading', { name: '반복 연습' })).toBeInTheDocument()
+    expect(currentPath()).toBe('/network/drill')
+  })
+
+  it('반복 연습이 없는 과목의 /drill/ip는 그 과목 홈으로 보낸다', () => {
+    renderAt('/aws/drill/ip')
+
+    expect(screen.getByRole('heading', { name: '주제 목록' })).toBeInTheDocument()
+    expect(currentPath()).toBe('/aws')
+  })
+
   // 과목이 섞이지 않는 것이 과목을 나눈 이유다. 두 과목의 주제 제목에 같은 낱말을 넣어 검색이 경계를 넘는지 본다.
   describe('과목 경계', () => {
     function makeSubject(id: string, questionCount: number): Subject {

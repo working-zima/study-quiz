@@ -25,3 +25,7 @@
 | `svg-bounds.ts` | 도식 넘침 검사 | ARCHITECTURE 「테스트 경계」, UI_GUIDE 「도식」 |
 | `paragraph-blocks.ts` | 문단 배열을 문단·목록으로 나누기 | ADR-046·ADR-050 |
 | `glossary.ts` | 약어 툴팁을 달 첫 등장 판정 | ADR-037·ADR-044 |
+| `ipv4.ts` | IPv4 주소 파싱·표기와 마스크·네트워크·브로드캐스트 주소·호스트 수 계산 | ADR-061 |
+| `ip-drill.ts` | 반복 연습의 IP 문항·세트·해설. 문제는 데이터가 아니라 이 계산 규칙이 만든다 | ADR-061 |
+| `port-drill.ts` | 반복 연습의 포트 세트(짝 10개, 방향 5:5) | ADR-061 |
+| `drill.ts` | 반복 연습의 세트 크기·종류 파서·입력 채점. 형식이 틀린 입력은 `invalid`로 채점하지 않는다 | ADR-061 |
