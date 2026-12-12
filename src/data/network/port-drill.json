@@ -1,0 +1,82 @@
+[
+  {
+    "service": "FTP",
+    "port": 20,
+    "transport": "TCP",
+    "servicePrompt": "FTP 능동 모드에서 파일 내용이 오가는 데이터 연결에 서버가 쓰는 포트 번호는?",
+    "portPrompt": "능동 모드 데이터 연결에서 서버 쪽 TCP 20번 포트를 쓰는 서비스는?",
+    "explanation": "FTP는 명령이 오가는 제어 연결과 파일 내용이 오가는 데이터 연결을 따로 둔다. 능동 모드에서는 서버가 자기 TCP 20번에서 데이터 연결을 열고, 수동 모드에서는 서버가 그때 골라 알려 준 번호를 쓴다. 제어 연결은 서버의 21번이다."
+  },
+  {
+    "service": "FTP",
+    "port": 21,
+    "transport": "TCP",
+    "servicePrompt": "FTP에서 명령과 그 응답이 오가는 제어 연결은 서버의 몇 번 포트로 맺을까?",
+    "portPrompt": "TCP 21번 포트를 기본으로 쓰는 서비스는?",
+    "explanation": "FTP는 호스트 사이에서 파일을 주고받는 프로토콜로, TCP를 쓴다. 명령과 그 응답이 오가는 제어 연결은 클라이언트가 서버의 21번으로 연다. 파일 내용은 따로 맺는 데이터 연결로 오가고, 능동 모드에서는 서버의 20번을 쓴다."
+  },
+  {
+    "service": "SSH",
+    "port": 22,
+    "transport": "TCP",
+    "servicePrompt": "SSH 서버가 기본으로 요청을 기다리는 포트 번호는?",
+    "portPrompt": "TCP 22번 포트를 기본으로 쓰는 서비스는?",
+    "explanation": "SSH는 원격 접속에 쓰는 프로토콜로, TCP 22번을 쓴다. 주고받는 내용을 암호화한다는 점에서, 같은 원격 접속에 23번을 쓰는 Telnet과 다르다."
+  },
+  {
+    "service": "Telnet",
+    "port": 23,
+    "transport": "TCP",
+    "servicePrompt": "Telnet 서버가 기본으로 요청을 기다리는 포트 번호는?",
+    "portPrompt": "TCP 23번 포트를 기본으로 쓰는 서비스는?",
+    "explanation": "Telnet은 원격 접속에 쓰는 프로토콜로, TCP 23번을 쓴다. 따로 설정하지 않으면 내용을 암호화하지 않아 비밀번호까지 그대로 지나간다는 점에서, 22번을 쓰는 SSH와 다르다."
+  },
+  {
+    "service": "SMTP",
+    "port": 25,
+    "transport": "TCP",
+    "servicePrompt": "SMTP 서버가 기본으로 요청을 기다리는 포트 번호는?",
+    "portPrompt": "TCP 25번 포트를 기본으로 쓰는 서비스는?",
+    "explanation": "SMTP는 메일을 보내는 프로토콜로, TCP를 쓴다. 보낼 메일이 있는 쪽이 메일을 받아 옮겨 주는 SMTP 서버의 25번으로 연결해 메일을 넘긴다."
+  },
+  {
+    "service": "DNS",
+    "port": 53,
+    "transport": "UDP · TCP",
+    "servicePrompt": "DNS 서버가 이름을 묻는 요청을 기본으로 받는 포트 번호는?",
+    "portPrompt": "53번 포트를 UDP와 TCP로 함께 쓰는 서비스는?",
+    "explanation": "DNS는 도메인 이름으로 그 호스트의 IP 주소를 찾아 주는 시스템으로, 53번을 쓴다. 이름을 묻고 답할 때 주로 UDP를 쓰고 TCP도 쓴다."
+  },
+  {
+    "service": "DHCP",
+    "port": 67,
+    "transport": "UDP",
+    "servicePrompt": "DHCP 서버 프로그램이 요청을 받는 포트 번호는?",
+    "portPrompt": "서버가 UDP 67번 포트로 요청을 받는 서비스는?",
+    "explanation": "DHCP는 네트워크에 새로 들어온 호스트에 IP 주소 같은 설정을 나눠 주는 프로토콜로, UDP를 쓴다. 서버는 67번에서 요청을 받고, 서버가 보내는 답은 클라이언트 쪽 68번으로 간다."
+  },
+  {
+    "service": "DHCP",
+    "port": 68,
+    "transport": "UDP",
+    "servicePrompt": "DHCP 서버가 보낸 답을 받는 클라이언트 쪽 포트 번호는?",
+    "portPrompt": "클라이언트가 UDP 68번 포트로 서버의 답을 받는 서비스는?",
+    "explanation": "DHCP는 네트워크에 새로 들어온 호스트에 IP 주소 같은 설정을 나눠 주는 프로토콜로, UDP를 쓴다. 클라이언트는 68번에서 서버의 답을 받고, 서버는 67번에서 요청을 받는다."
+  },
+  {
+    "service": "HTTP",
+    "port": 80,
+    "transport": "TCP",
+    "servicePrompt": "HTTP 웹 서버가 기본으로 요청을 기다리는 포트 번호는?",
+    "portPrompt": "TCP 80번 포트를 기본으로 쓰는 서비스는?",
+    "explanation": "HTTP는 웹 페이지를 주고받는 규칙으로, TCP 80번을 쓴다. 같은 일을 TLS로 보호한 HTTPS는 443번을 쓴다. 웹 주소에 번호를 적지 않으면 http 주소는 80번으로 연결한다."
+  },
+  {
+    "service": "HTTPS",
+    "port": 443,
+    "transport": "TCP",
+    "servicePrompt": "HTTPS 웹 서버가 기본으로 요청을 기다리는 포트 번호는?",
+    "portPrompt": "TCP 443번 포트를 기본으로 쓰는 서비스는?",
+    "explanation": "HTTPS는 HTTP 통신을 TLS로 보호한 것으로, TCP 443번을 쓴다. 보호하지 않는 HTTP는 80번을 쓴다. 웹 주소에 번호를 적지 않으면 https 주소는 443번으로 연결한다."
+  }
+]

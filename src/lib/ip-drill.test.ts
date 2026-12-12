@@ -10,11 +10,15 @@ import {
 } from './ip-drill'
 import { broadcastAddress, formatIpv4, networkAddress, parseIpv4, prefixToMask, usableHostCount } from './ipv4'
 
-function lcg(seed: number) {
+// mulberry32. 시드를 1씩 늘린 LCG는 같은 자리의 난수가 시드마다 거의 같아 고르는 주소가 몰린다.
+function mulberry32(seed: number) {
   let state = seed >>> 0
   return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-    return state / 2 ** 32
+    state = (state + 0x6d2b79f5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32
   }
 }
 
@@ -53,7 +57,7 @@ describe('IP_DRILL_NETWORKS', () => {
 describe('pickIpQuestionTypes', () => {
   it('10문제에 유형 여섯을 2·2·2·2·1·1로 나눈다', () => {
     for (let seed = 1; seed <= 200; seed += 1) {
-      const types = pickIpQuestionTypes(lcg(seed), 10)
+      const types = pickIpQuestionTypes(mulberry32(seed), 10)
       expect(types).toHaveLength(10)
       const counts = IP_QUESTION_TYPES.map((type) => types.filter((candidate) => candidate === type).length)
       expect([...counts].sort()).toEqual([1, 1, 2, 2, 2, 2])
@@ -63,7 +67,7 @@ describe('pickIpQuestionTypes', () => {
   it('한 문제씩인 유형은 세트마다 달라진다', () => {
     const singles = new Set<string>()
     for (let seed = 1; seed <= 50; seed += 1) {
-      const types = pickIpQuestionTypes(lcg(seed), 10)
+      const types = pickIpQuestionTypes(mulberry32(seed), 10)
       for (const type of IP_QUESTION_TYPES) {
         if (types.filter((candidate) => candidate === type).length === 1) singles.add(type)
       }
@@ -78,7 +82,7 @@ describe('buildIpItem', () => {
     for (const type of IP_QUESTION_TYPES) {
       for (const prefix of IP_DRILL_PREFIXES) {
         for (let round = 0; round < 40; round += 1) {
-          const item = buildIpItem(type, prefix, lcg(seed++))
+          const item = buildIpItem(type, prefix, mulberry32(seed++))
           const question = readQuestion(item)
           expect(question.prefix).toBe(prefix)
           expect(IP_DRILL_NETWORKS).toContain(networkAddress(question.address, 24))
@@ -106,9 +110,9 @@ describe('buildIpItem', () => {
 
   it('/30에서 첫 호스트를 물으면 마지막 호스트 주소를, 마지막 호스트를 물으면 첫 호스트 주소를 낸다', () => {
     for (let seed = 1; seed <= 30; seed += 1) {
-      const first = readQuestion(buildIpItem('first-host', 30, lcg(seed)))
+      const first = readQuestion(buildIpItem('first-host', 30, mulberry32(seed)))
       expect(first.address).toBe(broadcastAddress(first.address, 30) - 1)
-      const last = readQuestion(buildIpItem('last-host', 30, lcg(seed)))
+      const last = readQuestion(buildIpItem('last-host', 30, mulberry32(seed)))
       expect(last.address).toBe(networkAddress(last.address, 30) + 1)
     }
   })
@@ -157,7 +161,7 @@ describe('buildIpSet', () => {
   it('10문제를 만들고, 접두사 길이는 /24~/30에서 고른다', () => {
     const prefixes = new Set<number>()
     for (let seed = 1; seed <= 30; seed += 1) {
-      const items = buildIpSet(lcg(seed), 10)
+      const items = buildIpSet(mulberry32(seed), 10)
       expect(items).toHaveLength(10)
       for (const item of items) prefixes.add(readQuestion(item).prefix)
     }
