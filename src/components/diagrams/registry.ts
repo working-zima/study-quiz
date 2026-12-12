@@ -1,4 +1,5 @@
 import { AbacTagDiagram } from './AbacTagDiagram'
+import { AcceptHeadersDiagram } from './AcceptHeadersDiagram'
 import { AccessTierDiagram } from './AccessTierDiagram'
 import { AccountIdsDiagram } from './AccountIdsDiagram'
 import { AccountLockoutDiagram } from './AccountLockoutDiagram'
@@ -37,7 +38,9 @@ import { BroadcastDomainDiagram } from './BroadcastDomainDiagram'
 import { BudgetAlertDiagram } from './BudgetAlertDiagram'
 import { BuiltinLocalGroupsDiagram } from './BuiltinLocalGroupsDiagram'
 import { BusTerminatorDiagram } from './BusTerminatorDiagram'
+import { CacheControlDirectivesDiagram } from './CacheControlDirectivesDiagram'
 import { CacheExpiryDiagram } from './CacheExpiryDiagram'
+import { CacheValidationDiagram } from './CacheValidationDiagram'
 import { CapacityPlanningDiagram } from './CapacityPlanningDiagram'
 import { CastTypesDiagram } from './CastTypesDiagram'
 import { CellHandoffDiagram } from './CellHandoffDiagram'
@@ -67,7 +70,14 @@ import { CongestionLoopDiagram } from './CongestionLoopDiagram'
 import { ConnectionCloseDiagram } from './ConnectionCloseDiagram'
 import { ContainerImageDiagram } from './ContainerImageDiagram'
 import { ContainerIsolationDiagram } from './ContainerIsolationDiagram'
+import { ContentEncodingDiagram } from './ContentEncodingDiagram'
+import { ContentNegotiationDiagram } from './ContentNegotiationDiagram'
+import { ContentTypeMimeDiagram } from './ContentTypeMimeDiagram'
 import { ControlTimingDiagram } from './ControlTimingDiagram'
+import { CookieLifetimeDiagram } from './CookieLifetimeDiagram'
+import { CookieRoundTripDiagram } from './CookieRoundTripDiagram'
+import { CookieScopeDiagram } from './CookieScopeDiagram'
+import { CookieTheftDiagram } from './CookieTheftDiagram'
 import { CostAnalysisDiagram } from './CostAnalysisDiagram'
 import { CostFactorsDiagram } from './CostFactorsDiagram'
 import { CronScheduleDiagram } from './CronScheduleDiagram'
@@ -121,6 +131,7 @@ import { EmrRuntimeRoleDiagram } from './EmrRuntimeRoleDiagram'
 import { EncapsulationDiagram } from './EncapsulationDiagram'
 import { EntraConnectDiagram } from './EntraConnectDiagram'
 import { ErrorControlWaysDiagram } from './ErrorControlWaysDiagram'
+import { EtagValidationDiagram } from './EtagValidationDiagram'
 import { EtcFilesDiagram } from './EtcFilesDiagram'
 import { EtherTypeLengthDiagram } from './EtherTypeLengthDiagram'
 import { EthernetFrameDiagram } from './EthernetFrameDiagram'
@@ -149,6 +160,7 @@ import { FragmentFieldsDiagram } from './FragmentFieldsDiagram'
 import { FragmentationDiagram } from './FragmentationDiagram'
 import { FreeAccountOffersDiagram } from './FreeAccountOffersDiagram'
 import { FreeMemoryDiagram } from './FreeMemoryDiagram'
+import { FreshStaleDiagram } from './FreshStaleDiagram'
 import { FstabFieldsDiagram } from './FstabFieldsDiagram'
 import { FtpConnectionsDiagram } from './FtpConnectionsDiagram'
 import { FtpModesDiagram } from './FtpModesDiagram'
@@ -161,6 +173,7 @@ import { GroupPolicyDiagram } from './GroupPolicyDiagram'
 import { GroupPolicyLinkDiagram } from './GroupPolicyLinkDiagram'
 import { GroupScopesDiagram } from './GroupScopesDiagram'
 import { GrubMenuDiagram } from './GrubMenuDiagram'
+import { HeaderFieldLinesDiagram } from './HeaderFieldLinesDiagram'
 import { HealthViewsDiagram } from './HealthViewsDiagram'
 import { HierarchyInheritanceDiagram } from './HierarchyInheritanceDiagram'
 import { HopByHopDiagram } from './HopByHopDiagram'
@@ -168,6 +181,7 @@ import { HostEndpointsDiagram } from './HostEndpointsDiagram'
 import { HostsFileDiagram } from './HostsFileDiagram'
 import { Http2StreamsDiagram } from './Http2StreamsDiagram'
 import { Http3QuicDiagram } from './Http3QuicDiagram'
+import { HttpCacheReuseDiagram } from './HttpCacheReuseDiagram'
 import { HttpExchangeDiagram } from './HttpExchangeDiagram'
 import { HttpMessagePartsDiagram } from './HttpMessagePartsDiagram'
 import { HttpMethodsDiagram } from './HttpMethodsDiagram'
@@ -212,6 +226,7 @@ import { L4SwitchNatDiagram } from './L4SwitchNatDiagram'
 import { L7SwitchUrlDiagram } from './L7SwitchUrlDiagram'
 import { LakePermissionsDiagram } from './LakePermissionsDiagram'
 import { LanWanDiagram } from './LanWanDiagram'
+import { LastModifiedValidationDiagram } from './LastModifiedValidationDiagram'
 import { LayerJourneyDiagram } from './LayerJourneyDiagram'
 import { LayerMappingDiagram } from './LayerMappingDiagram'
 import { LeftoverResourcesDiagram } from './LeftoverResourcesDiagram'
@@ -263,6 +278,7 @@ import { NetworkHostPartsDiagram } from './NetworkHostPartsDiagram'
 import { NetworkStructureDiagram } from './NetworkStructureDiagram'
 import { NfvArchitectureDiagram } from './NfvArchitectureDiagram'
 import { NicFilterDiagram } from './NicFilterDiagram'
+import { NoCacheNoStoreDiagram } from './NoCacheNoStoreDiagram'
 import { NodeRoleDiagram } from './NodeRoleDiagram'
 import { NotActionDenyDiagram } from './NotActionDenyDiagram'
 import { NsgAssociationDiagram } from './NsgAssociationDiagram'
@@ -305,6 +321,7 @@ import { PowerShellCommandsDiagram } from './PowerShellCommandsDiagram'
 import { PricingCalculatorDiagram } from './PricingCalculatorDiagram'
 import { PrivateEndpointDiagram } from './PrivateEndpointDiagram'
 import { PrivateRangesDiagram } from './PrivateRangesDiagram'
+import { PrivateSharedCacheDiagram } from './PrivateSharedCacheDiagram'
 import { ProcViewDiagram } from './ProcViewDiagram'
 import { ProcessControlDiagram } from './ProcessControlDiagram'
 import { ProcessTreeDiagram } from './ProcessTreeDiagram'
@@ -316,6 +333,7 @@ import { PublicPrivateCloudDiagram } from './PublicPrivateCloudDiagram'
 import { PurviewDataMapDiagram } from './PurviewDataMapDiagram'
 import { PutPatchDiagram } from './PutPatchDiagram'
 import { PxeBootDiagram } from './PxeBootDiagram'
+import { QualityValuesDiagram } from './QualityValuesDiagram'
 import { QueryModesDiagram } from './QueryModesDiagram'
 import { RaidArrayDiagram } from './RaidArrayDiagram'
 import { RaidMirroringDiagram } from './RaidMirroringDiagram'
@@ -333,6 +351,7 @@ import { RegionConditionDiagram } from './RegionConditionDiagram'
 import { RegionPairDiagram } from './RegionPairDiagram'
 import { RemoteAccessServicesDiagram } from './RemoteAccessServicesDiagram'
 import { RepeaterRegenerateDiagram } from './RepeaterRegenerateDiagram'
+import { RepresentationHeadersDiagram } from './RepresentationHeadersDiagram'
 import { RequestBodyLimitDiagram } from './RequestBodyLimitDiagram'
 import { RequestFilteringDiagram } from './RequestFilteringDiagram'
 import { ReservedAddressesDiagram } from './ReservedAddressesDiagram'
@@ -361,15 +380,19 @@ import { S3ClassMapDiagram } from './S3ClassMapDiagram'
 import { SafeIdempotentDiagram } from './SafeIdempotentDiagram'
 import { ScaleSetDiagram } from './ScaleSetDiagram'
 import { SdnPlanesDiagram } from './SdnPlanesDiagram'
+import { SecureHttpOnlyDiagram } from './SecureHttpOnlyDiagram'
 import { SelectiveRepeatDiagram } from './SelectiveRepeatDiagram'
 import { SendLimitDiagram } from './SendLimitDiagram'
 import { SensitivityLabelDiagram } from './SensitivityLabelDiagram'
 import { SentinelFlowDiagram } from './SentinelFlowDiagram'
 import { SequenceNumbersDiagram } from './SequenceNumbersDiagram'
+import { ServerDateHeadersDiagram } from './ServerDateHeadersDiagram'
 import { ServerErrorCodesDiagram } from './ServerErrorCodesDiagram'
 import { ServerStaticIpDiagram } from './ServerStaticIpDiagram'
 import { ServerlessDutiesDiagram } from './ServerlessDutiesDiagram'
 import { ServiceLifecycleDiagram } from './ServiceLifecycleDiagram'
+import { SessionIdDiagram } from './SessionIdDiagram'
+import { SetCookieHeaderDiagram } from './SetCookieHeaderDiagram'
 import { SgNaclBoundaryDiagram } from './SgNaclBoundaryDiagram'
 import { SgNaclLayersDiagram } from './SgNaclLayersDiagram'
 import { ShadowFieldsDiagram } from './ShadowFieldsDiagram'
@@ -451,6 +474,7 @@ import { UrlPartsDiagram } from './UrlPartsDiagram'
 import { UrlPathQueryDiagram } from './UrlPathQueryDiagram'
 import { UrlUrnDiagram } from './UrlUrnDiagram'
 import { UseraddOptionsDiagram } from './UseraddOptionsDiagram'
+import { UserAgentRefererDiagram } from './UserAgentRefererDiagram'
 import { ViColonCommandsDiagram } from './ViColonCommandsDiagram'
 import { ViEditCommandsDiagram } from './ViEditCommandsDiagram'
 import { ViModesDiagram } from './ViModesDiagram'
@@ -816,6 +840,30 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'http-messages.redirection-3xx': RedirectCodesDiagram,
   'http-messages.client-error-4xx': ClientErrorCodesDiagram,
   'http-messages.server-error-5xx': ServerErrorCodesDiagram,
+  'http-headers.http-header': HeaderFieldLinesDiagram,
+  'http-headers.user-agent-referer': UserAgentRefererDiagram,
+  'http-headers.server-date': ServerDateHeadersDiagram,
+  'http-headers.representation-headers': RepresentationHeadersDiagram,
+  'http-headers.content-type': ContentTypeMimeDiagram,
+  'http-headers.content-encoding': ContentEncodingDiagram,
+  'http-headers.content-negotiation': ContentNegotiationDiagram,
+  'http-headers.accept-headers': AcceptHeadersDiagram,
+  'http-headers.quality-values': QualityValuesDiagram,
+  'http-cache.http-caching': HttpCacheReuseDiagram,
+  'http-cache.private-shared-cache': PrivateSharedCacheDiagram,
+  'http-cache.cache-control': CacheControlDirectivesDiagram,
+  'http-cache.no-cache-no-store': NoCacheNoStoreDiagram,
+  'http-cache.freshness': FreshStaleDiagram,
+  'http-cache.cache-validation': CacheValidationDiagram,
+  'http-cache.last-modified': LastModifiedValidationDiagram,
+  'http-cache.etag': EtagValidationDiagram,
+  'http-cookie.cookie': CookieRoundTripDiagram,
+  'http-cookie.set-cookie-header': SetCookieHeaderDiagram,
+  'http-cookie.cookie-domain-path': CookieScopeDiagram,
+  'http-cookie.cookie-lifetime': CookieLifetimeDiagram,
+  'http-cookie.session': SessionIdDiagram,
+  'http-cookie.cookie-security': CookieTheftDiagram,
+  'http-cookie.secure-httponly': SecureHttpOnlyDiagram,
   'network-devices.device-layers': DeviceLayersDiagram,
   'network-devices.repeater': RepeaterRegenerateDiagram,
   'network-devices.gateway': GatewayTranslateDiagram,

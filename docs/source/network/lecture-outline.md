@@ -454,8 +454,8 @@ Ch5-7은 curl 옵션 목록이다.
 
 - 메시지 구조를 다시 보이고(p415와 같은 그림), 헤더는 `필드 이름 ":" 필드 값` 꼴로 메시지 전송에 필요한 부가 정보를 담는다고 설명한다. p442–p443
 - 대표 헤더: Host — 요청 대상의 호스트 이름과 포트, Date — 메시지를 만든 시각, Referer — 바로 전에 있던 URL, User-Agent — 클라이언트 소프트웨어·브라우저 이름과 정보,
-  Server — 서버 소프트웨어 이름과 정보, Connection — keep-alive면 연결을 유지, Location — 리다이렉트할 경로. ⚠ L17 p444–p445
-- 예시: `Host: www.example.com`, `Date: Sat, 07 Aug 2023 12:34:56 GMT`(GMT는 그리니치 표준시. 2023-08-07은 실제로 월요일이라 요일이 맞지 않는다), `Referer: https://www.google.com/`. p446
+  Server — 서버 소프트웨어 이름과 정보, Connection — keep-alive면 연결을 유지, Location — 리다이렉트할 경로. ⚠ L17, L61 p444–p445
+- 예시: `Host: www.example.com`, `Date: Sat, 07 Aug 2023 12:34:56 GMT`(GMT는 그리니치 표준시. 2023-08-07은 실제로 월요일이라 요일이 맞지 않는다), `Referer: https://www.google.com/`. ⚠ L61 p446
 - User-Agent 예 `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.212 Safari/537.36` 읽는 법:
   Mozilla — Mozilla와 호환됨(대부분 들어 있음), Windows NT 10.0; Win64; x64 — 윈도우 10 64비트 x64, AppleWebKit — 애플 웹킷 렌더링 엔진, Chrome·Safari — 브라우저 이름과 버전. p447
 - 예시: `Server: Apache/2.4.38 (Unix) OpenSSL/1.1.1d PHP/7.3.6`, `Location: https://www.example.com/redirected-page`. p448
@@ -463,9 +463,9 @@ Ch5-7은 curl 옵션 목록이다.
   요청 URL, 직전 페이지, 클라이언트 운영체제, 서버의 웹 서버, 리다이렉트 경로를 묻는다. 요청 헤더와 응답 헤더를 한 덩어리에 섞은 연습용 예시다. p449
 - Content-Type은 요청·응답 본문의 콘텐츠 유형이다: `text/html; charset=utf-8`(HTML, utf-8), `application/json`(JSON, API 요청·응답에 주로 씀), `image/png`, `text/plain; charset=utf-8`,
   `application/xml`. p450
-- Content-Type은 MIME 타입(`type/subtype`, `*`은 「모든」)으로 적는다 — 웹에서 확장자 구실을 하는 표기다. 그림은 MDN 공통 MIME 타입 표(.css text/css, .csv text/csv, .doc application/msword …). p451
-- Content-Encoding은 데이터의 인코딩·압축 방식이다: gzip(가장 흔함), deflate, br(브로틀리), identity(압축 안 함). p452
-- Content-Length는 바이트 단위 길이, Content-Language는 데이터의 언어다(en 일반 영어, en-US 미국 영어, ko 일반 한국어, ko-KR 한국 한국어). p453
+- Content-Type은 MIME 타입(`type/subtype`, `*`은 「모든」)으로 적는다 — 웹에서 확장자 구실을 하는 표기다. 그림은 MDN 공통 MIME 타입 표(.css text/css, .csv text/csv, .doc application/msword …). ⚠ L62 p451
+- Content-Encoding은 데이터의 인코딩·압축 방식이다: gzip(가장 흔함), deflate, br(브로틀리), identity(압축 안 함). ⚠ L63 p452
+- Content-Length는 바이트 단위 길이, Content-Language는 데이터의 언어다(en 일반 영어, en-US 미국 영어, ko 일반 한국어, ko-KR 한국 한국어). ⚠ L64 p453
 - 강의가 가리킨 곳: MDN User-Agent, MDN 공통 MIME 타입 목록.
 
 ## Ch5-7 HTTP 요청-응답 직접 확인하기 (p454–p464) → 주제 없음(실습)
@@ -477,8 +477,8 @@ Ch5-7은 curl 옵션 목록이다.
 
 - HTTP는 상태를 유지하지 않는데, 그러면 자원을 요청할 때마다 새로 받아야 하는가라는 물음에서 시작한다. p467
 - 캐시는 서버 지연을 줄이려고 웹 페이지·이미지 같은 자원의 사본을 잠시 저장해 두는 기술이고, 저장 위치는 클라이언트(브라우저)나 별도 서버(캐시 서버, 프록시 서버)다. p468
-- Cache-Control 헤더로 캐시 방식을 알린다: `max-age=초`(캐시해 둘 시간), `no-cache`(캐시는 하되 쓸 때마다 원 서버에 검증), `no-store`(캐시하면 안 되는 자원). p469
-- 캐시한 자원에는 유효 기간이 있다. Last-Modified 헤더가 자원이 마지막으로 바뀐 시각을 알린다(예 2023년 8월 1일 09:00:00). p470
+- Cache-Control 헤더로 캐시 방식을 알린다: `max-age=초`(캐시해 둘 시간), `no-cache`(캐시는 하되 쓸 때마다 원 서버에 검증), `no-store`(캐시하면 안 되는 자원). ⚠ L65 p469
+- 캐시한 자원에는 유효 기간이 있다. Last-Modified 헤더가 자원이 마지막으로 바뀐 시각을 알린다(예 2023년 8월 1일 09:00:00). ⚠ L65 p470
 - 캐시한 자원이 바뀌었다면? 확인 방법 1: 클라이언트가 If-Modified-Since 헤더로 그 시각 이후에 바뀌었는지 묻는다. 바뀌었으면 다시 받고, 그대로면 서버가 304 Not Modified를 보낸다 —
   강의는 이를 「바뀌지 않았으니 캐시로 리다이렉트하라」는 뜻으로 설명한다. ⚠ L22 p471–p472
 - 예: `GET /example.jpg HTTP/1.1`, `Host: www.example.com`, `If-Modified-Since: Wed, 10 Aug 2023 12:00:00 GMT` → `HTTP/1.1 304 Not Modified`, `Date: Thu, 11 Aug 2023 10:00:00 GMT`. p473
@@ -491,7 +491,7 @@ Ch5-7은 curl 옵션 목록이다.
 ## Ch5-9 쿠키 (p478–p492) → http-cookie
 
 - HTTP는 상태를 유지하지 않는데, 그러면 요청마다 필요한 정보를 전부 URL 쿼리나 본문에 실어야 하는가, 「오늘은 그만 보기」 같은 기능은 어떻게 만드는가라는 물음에서 시작한다. p480–p481
-- 쿠키는 서버가 준 정보를 클라이언트(웹 브라우저)에 잠시 저장해 둔 `이름=값` 꼴의 데이터다. 유효 기간이 있고, 쿠키를 보낼 도메인과 경로가 정해져 있다.
+- 쿠키는 서버가 준 정보를 클라이언트(웹 브라우저)에 잠시 저장해 둔 `이름=값` 꼴의 데이터다. ⚠ L66 유효 기간이 있고, 쿠키를 보낼 도메인과 경로가 정해져 있다.
   브라우저 개발자 도구 Application → Storage → Cookies에서 볼 수 있다. p482–p483
 - 서버가 Set-Cookie 헤더로 쿠키를 넘기면, 클라이언트는 저장했다가 다음 요청의 Cookie 헤더에 실어 보낸다. p484
 - `domain=example.com` — example.com과 그 서브 도메인에 접속할 때 쓴다. p485
@@ -720,6 +720,40 @@ POST는 본문의 데이터를 처리해 달라는 것이고 어떻게 처리할
 4XX 셋(p436 — 401은 유효한 인증 정보가 없음(RFC 9110 §15.5.2, MDN은 뜻이 「인증되지 않음」이라 적는다), 403은 알아들었지만 거부(§15.5.4), 404의 「공개한 자원이 아님」은 §15.5.5의 「있다는 것을 알리지 않으려 한다」와 맞다 — 본문은 「찾지 못했다」와 함께 쓰고 404를 「공개하지 않은 자원」으로만 좁히지 않는다),
 5XX 둘(p437 — RFC 9110 §15.6.1·§15.6.4). p416의 메시지 예시는 L21 말고도 요청 쪽(`GET /restapi/v1.0 HTTP/1.1`)에 Host 줄이 없다 — HTTP/1.1 요청에는 Host가 꼭 있어야 하고 없으면 서버가 400으로 답해야 한다(RFC 9112 §3.2). 이 예시는 옮기지 않으므로 L 항목을 따로 두지 않는다.
 p416의 메시지 예시와 p420·p423·p424·p426·p427의 예시 메시지(`/api/data/123` 등)는 `phases/85-network-uri-http-messages/guide.md` 「예시 값」대로 옮기지 않는다. 이 주제의 기출 1문항([기출 2025-05-25 #44])의 판정은 `exam-notes.md` 「phase 85 step 11」 문단에 있다 — 표준과 맞아 E 항목을 만들지 않았다.
+phase 86 step 0에서 `http-headers` 주제(Ch5-6·Ch5-10)의 개념 아홉(HTTP 헤더, User-Agent와 Referer, Server와 Date, 표현 헤더, Content-Type과 MIME 타입, Content-Encoding, 콘텐츠 협상, Accept 계열 헤더, 품질 값)이 쓸 사실을 표준·공식 문서 쪽에서 확인하며 더한 것:
+L61(Referer를 「직전에 머물렀던 URL」로 설명), L62(Content-Type 표기에 「`*`은 모든」을 함께 적음), L63(Content-Encoding의 값으로 `identity`를 듦), L64(Content-Language를 「데이터의 언어」로 설명). 근거 문서는 rfc-editor.org의 RFC 원문(텍스트판과 상태 json — RFC 9110·9112·2045·5646), IANA 레지스트리 XML(HTTP Field Name Registry 2026-11-02판·HTTP Parameters 2025-10-02판), MDN 문서의 `index.json`을 IPv4로 내려받아 절까지 확인했다(2026-12-12).
+그림 슬라이드 p442·p446–p449·p451·p495·p500·p501은 렌더해서 봤다. 이미 있던 L17·L21의 처리는 그대로다(L21의 「p452 설명은 표준과 맞는다」는 압축 방식 셋에 대한 판정이고 `identity`는 L63이 다룬다). 강의가 가리킨 위키백과 화면(p495·p502)은 근거로 쓰지 않았다. 이 주제의 기출은 없다(0/11회).
+Ch5-6·Ch5-10의 나머지는 표준·공식 문서와 어긋나지 않았다 —
+헤더가 `필드 이름 ":" 필드 값` 꼴로 메시지 전송에 필요한 정보를 덧붙인다는 것(p443 — RFC 9110 §5·§6.3, RFC 9112 §5. 그림의 `header-field`는 RFC 7230의 이름이고 RFC 9112는 같은 줄을 `field-line`이라 부른다), Host·Date·User-Agent·Server·Location의 뜻(p444–p445 — RFC 9110 §7.2·§6.6.1·§10.1.5·§10.2.4·§10.2.2. Connection은 L17),
+GMT가 그리니치 표준시라는 것(p446 — RFC 9110 §5.6.7은 시각을 UTC로 보고 그 앞 이름인 GMT의 약자로 적는다고 한다), User-Agent의 `Mozilla`가 Mozilla와 호환된다는 표시이고 대부분 들어 있다는 것(p447 — MDN 「User-Agent」),
+Content-Type이 요청·응답 본문의 콘텐츠 종류이고 `text/html; charset=utf-8`·`application/json`·`image/png`·`text/plain; charset=utf-8`·`application/xml`의 뜻(p450 — RFC 9110 §8.3·§8.3.1·§8.3.2, MDN 「Content-Type」·「Media types」), Content-Encoding이 압축 방식이고 gzip이 가장 흔하며 deflate·br이 있다는 것(p452 — RFC 9110 §8.4·§8.4.1, IANA HTTP Content Coding Registry, MDN 「Compression in HTTP」),
+Content-Length가 바이트 단위 길이라는 것(p453 — RFC 9110 §8.6), 콘텐츠 협상이 클라이언트가 원하는 형태를 서버에 청하는 기능이고 Accept·Accept-Encoding·Accept-Language를 쓴다는 것(p496–p497 — RFC 9110 §12·§12.1·§12.5, MDN 「Content negotiation」. 서버는 그 선호를 따르지 않을 수도 있다 — §12.1),
+여러 후보를 한 줄에 적고 품질 값 0 ≤ q ≤ 1로 순위를 매기며 클수록 앞선다는 것과 p499–p501의 풀이(RFC 9110 §12.4.2, MDN 용어집 「Quality values」. q를 적지 않은 후보는 1이다 — p500의 「q=1.0」과 맞다. 강의가 말하지 않은 q=0의 뜻 — 받아들이지 않는다 — 은 본문이 표준으로 더한다).
+p448의 Server 예는 판과 하위 제품을 자세히 적은 꼴이라 RFC 9110 §10.2.4가 권하지 않는 모양이다 — 옮기지 않으므로 L 항목을 따로 두지 않는다. p449의 연습 예시는 상태줄 `HTTP/1.1 301 Moved Permanently` 아래에 요청 헤더(Host·Referer·User-Agent)와 응답 헤더(Server·Location)를 함께 놓아 한 메시지에 함께 올 수 없는 묶음이지만, 옮기지 않으므로 L 항목을 두지 않는다(phase 85가 p416을 다룬 방식과 같다).
+p446의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미 적혀 있고(p449도 같은 날짜다) 옮기지 않으므로 L 항목을 두지 않는다. 강의 그림의 값(날짜, `https://www.google.com/`, p447의 User-Agent 문자열, p448의 Server 값, p495·p502의 위키백과 화면)은 `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」대로 옮기지 않는다.
+phase 86 step 6에서 `http-cache` 주제(Ch5-8)의 개념 여덟(HTTP 캐시, 개인 캐시와 공유 캐시, Cache-Control, no-cache와 no-store, 신선한 응답과 오래된 응답, 캐시 검증과 조건부 요청, Last-Modified와 If-Modified-Since, ETag와 If-None-Match)이 쓸 사실을 표준·공식 문서 쪽에서 확인하며 더한 것:
+L65(`max-age`를 「캐시한 자원의 지속 시간」으로, `Last-Modified`를 「유효 기간」 아래에 듦). 근거 문서는 rfc-editor.org의 RFC 원문(텍스트판과 상태 json — RFC 9110·9111), IANA 레지스트리 XML(HTTP Cache Directive Registry 2022-06-08판), MDN 문서의 `index.json`을 IPv4로 내려받아 절까지 확인했다(2026-12-12).
+p468–p470·p472·p473·p475–p477은 렌더해서 봤다. 이미 있던 L22의 처리는 그대로다(p472의 「캐시로 리다이렉트」는 맞다 — RFC 9110 §15.4.5도 304를 저장해 둔 표현을 쓰도록 그쪽으로 보내는 응답으로 적는다). 이 주제의 기출은 없다(0/11회).
+Ch5-8의 나머지는 표준·공식 문서와 어긋나지 않았다 —
+HTTP가 상태를 기억하지 않는데 자원을 요청할 때마다 새로 받아야 하는가라는 물음(p467 — 앞서 받은 응답을 다시 써 성능을 높이는 것이 캐시의 목표다, RFC 9111 §1), 캐시가 지연을 줄이려고 자원의 사본을 저장해 두는 것이고 저장하는 곳이 브라우저나 따로 둔 서버라는 것
+(p468 — RFC 9111 §1: 응답 시간과 네트워크 대역폭을 줄이려고 응답을 저장하고, 개인 캐시는 흔히 브라우저 안에, 공유 캐시는 대개 중개자 안에 둔다. 「캐시 서버」는 표준 용어가 아니다 — RFC는 프록시 같은 중개자에 든 캐시로 부르므로 본문은 「프록시 안의 공유 캐시」로 쓰고, 틀린 말은 아니라 L 항목을 두지 않는다),
+`Cache-Control`로 캐시 방식을 알리고 `no-cache`는 저장해도 되지만 쓸 때마다 원 서버에서 검증받는 것, `no-store`는 저장하면 안 되는 것(p469 — RFC 9111 §5.2·§5.2.2.4·§5.2.2.5, MDN 「Cache-Control」. `max-age`의 설명은 L65),
+`If-Modified-Since`로 그 시각 뒤에 바뀌었는지 묻고 바뀌었으면 다시 받고 그대로면 304를 받는다는 것(p472 — RFC 9110 §13.1.3·§15.4.5, RFC 9111 §4.3.3. 헤더 이름을 소문자로 적은 것은 이름이 대소문자를 가리지 않으므로 맞다 — RFC 9110 §5.1),
+서버가 응답에 `ETag`라는 식별 문자열을 붙이고 클라이언트가 `If-None-Match`로 그것이 바뀌었는지 묻는다는 것과 그 예의 흐름 — 처음 200, `If-None-Match`를 실은 다시 요청, 바뀌지 않았으면 304(p474–p477 — RFC 9110 §8.8.3·§13.1.2, RFC 9111 §4.3.1).
+p474·p475·p476의 글자는 헤더 이름을 「Etag」로 적지만(그림 p475의 헤더 줄은 `ETag`) 면접 수정 이력 I14의 처리(표기는 `ETag`)를 그대로 따르므로 L 항목을 따로 두지 않는다. p477의 304 예는 p475의 200이 실었던 `ETag`·`Cache-Control`을 싣지 않아 RFC 9110 §15.4.5(304를 만드는 서버는 200이었다면 실었을 `Date`·`ETag`·`Cache-Control`·`Expires` 등을 실어야 한다 — MUST)와 맞지 않고, `Date`도 처음 200과 같은 시각이다.
+이 예는 옮기지 않으므로 L 항목을 두지 않는다(phase 86 step 0이 p449를 다룬 방식과 같다) — 개념·도식이 304를 예로 보일 때는 200에 실었던 `ETag`·`Cache-Control`을 함께 싣는다. p473·p475·p477의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미 적혀 있다.
+강의 그림의 값(날짜, `/example.jpg`·`/example.css`, `"abc123"`, `max-age=100`)은 `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」대로 옮기지 않는다. 강의가 가리킨 MDN 「Cache-Control」은 허용한 출처라 근거로 썼다.
+phase 86 step 12에서 `http-cookie` 주제(Ch5-9)의 개념 일곱(쿠키, Set-Cookie와 Cookie, 쿠키의 Domain과 Path, 쿠키의 유효 기간, 세션, 쿠키 보안, Secure와 HttpOnly)이 쓸 사실을 표준·공식 문서 쪽에서 확인하며 더한 것:
+L66(쿠키를 「서버로부터 받은 정보를 클라이언트에 임시 저장한 데이터」로 정의). 근거 문서는 rfc-editor.org의 RFC 원문(텍스트판과 상태 json — RFC 6265)과 MDN 문서의 `index.json`을 IPv4로 내려받아 절까지 확인했다(2026-12-12). RFC 6265를 폐기하거나 고친 RFC는 없다 — 쿠키의 개정 초안(인터넷 초안)은 근거로 쓰지 않았다.
+p481·p483·p484·p488·p489는 렌더해서 봤고, p491·p492는 앞서 렌더해 둔 확대 그림을 다시 봤다. 이미 있던 L23·L24의 처리는 그대로다. 이 주제의 기출은 없다(0/11회).
+Ch5-9의 나머지는 표준·공식 문서와 어긋나지 않았다 —
+HTTP가 상태를 기억하지 않는데 요청마다 모든 정보를 URL 쿼리나 본문에 실어야 하는가와 「오늘은 그만 보기」 같은 기능은 어떻게 만드는가라는 물음(p480–p481 — 쿠키는 상태를 거의 기억하지 않는 HTTP 위에서 상태를 잇게 한다, RFC 6265 Abstract. 요청마다 URL에 정보를 싣는 방법과 쿠키를 견주는 말은 허용한 출처에서 찾지 못했다 — 「쿠키와 쿼리」 짝은 강의의 물음으로만 쓴다),
+쿠키에 유효 기간이 있고 보낼 도메인과 경로가 정해져 있다는 것(p482 — RFC 6265 §1·§4.1.2), 개발자 도구에서 쿠키를 볼 수 있다는 것(p483 — MDN 「Using HTTP cookies」 「Data storage」의 Note. 메뉴의 차례는 브라우저마다 다르므로 옮기지 않는다),
+서버가 Set-Cookie로 쿠키를 넘기면 클라이언트가 저장했다가 다음 요청의 Cookie 헤더에 싣는다는 것(p484 — RFC 6265 §3·§3.1), `domain=example.com`이면 그 도메인과 하위 도메인에 쓴다는 것(p485 — §4.1.2.3. 속성 이름을 소문자로 적은 것은 받는 쪽이 속성 이름을 대소문자 가리지 않고 읽으므로 맞다 — §5.2.1~§5.2.4),
+`path=/posts`이면 그 경로와 그 아래 경로(`/posts/1` 등)에 쓴다는 것(p486 — §4.1.2.4·§5.1.4), 유효 기간을 `expires`(날짜)나 `max-age`(초)로 적는다는 것(p487 — §4.1.2.1·§4.1.2.2. 그림의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미 적혀 있다), 쿠키는 보안에 민감해 빼앗기지 않게 해야 한다는 것(p488 — §8.3·§8.4, MDN 「Using HTTP cookies」 「Security」),
+쿠키는 클라이언트가, 세션은 서버가 저장·관리하고 서버가 준 세션 ID를 클라이언트가 쿠키로 보내 자신을 가려내게 한다는 것(p489 — RFC 6265 §3.1·§8.4, MDN 「Using HTTP cookies」·「Django Tutorial Part 7」 「What are sessions?」. 「호스트를 식별」은 서버가 세션 ID로 그 브라우저(사용자)의 세션을 찾는다는 뜻으로만 읽는다 — 옮기지 않으므로 L 항목을 두지 않는다), Secure가 HTTPS일 때만 쿠키를 보내게 한다는 것(p490 — §4.1.2.5, MDN 「Set-Cookie」. 「HTTPOnly」와 「XSS 공격 방지」는 L23).
+p491·p492의 해석 연습 줄은 맨 끝 속성 뒤에도 `;`를 붙여 RFC 6265 §4.1.1의 서버 쪽 꼴과 맞지 않고(받는 쪽은 비어 있는 속성을 이름 모를 속성으로 보고 무시한다 — §5.2), p492의 `Cookie: session_id=…` 요청은 그 앞 `Set-Cookie`의 `Domain=/` 때문에 쿠키가 버려져 실제로는 실리지 않는다(L24) — 둘 다 옮기지 않으므로 L 항목을 따로 두지 않는다(phase 86 step 0이 p449를 다룬 방식과 같다).
+강의 그림의 값(날짜, `session_id=abcdef1234567890`, `/example`, `/posts`, p488의 `POST /login` 요청과 `username=user&password=1234`)은 `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」대로 옮기지 않는다.
 
 ### L1 — 이더타입/길이 필드가 1500 이하일 때 (Ch2-1 p67) [후보 a]
 
@@ -1310,3 +1344,66 @@ p416의 메시지 예시와 p420·p423·p424·p426·p427의 예시 메시지(`/a
 - 근거: RFC 9110 §9.2.2 — https://www.rfc-editor.org/rfc/rfc9110 , IANA 「Hypertext Transfer Protocol (HTTP) Method Registry」 — https://www.iana.org/assignments/http-methods/http-methods.xhtml , MDN 용어집 「Idempotent」 — https://developer.mozilla.org/en-US/docs/Glossary/Idempotent
 - 처리: 한정해 쓴다 — 멱등을 「같은 요청을 여러 번 보내도 **서버에 남는 결과(자원의 상태)**가 한 번 보낸 것과 같다」로 쓰고, 「응답이 같다」는 뜻으로 쓰지 않는다. 같은 DELETE를 두 번 보내면 자원은 지워진 채로 같지만 두 번째 응답은 404일 수 있다는 것을 함께 밝힐 수 있다.
   문항(해설 포함)이 「멱등이면 같은 응답이 온다」를 맞는 말로 쓰지 않는다. 표의 POST 「캐시 가능 예」는 L20의 처리 그대로다.
+
+### L61 — Referer를 「직전에 머물렀던 URL」로 설명 (Ch5-6 p444, p446) [phase 86에서 찾음]
+
+- 강의: Referer를 직전에 머물렀던 URL(p444), 이전에 참조한 페이지나 자원(p446)으로 설명한다. 바로 전에 보던 페이지의 주소가 늘 실린다는 뜻으로 읽힌다.
+- 표준: Referer는 **지금 요청하는 대상 URI를 얻은 자원**의 URI다 — 이름은 「referrer」의 잘못된 철자다(RFC 9110 §10.1.3). 링크를 눌렀으면 그 링크가 든 페이지의 주소가, 페이지가 다른 도메인의 그림 같은 자원을 불러오면 그 자원을 쓰는 페이지의 주소가 실린다(MDN 「Referer」) — 그래서 페이지가 불러오는 그림 요청에도 그 페이지의 주소가 실린다.
+  늘 실리지도, 늘 전체 주소이지도 않다. 사용자가 주소를 직접 쳐 넣거나 책갈피로 열어 URI를 얻은 곳에 자기 URI가 없으면 이 헤더를 빼거나 `about:blank`로 보내야 하고(MUST), 출처(origin) 말고 나머지는 잘라 보내도 되며(MAY), 보안 프로토콜로 연 페이지에서 보안이 없는 HTTP 요청에는 보내면 안 된다(MUST NOT)(RFC 9110 §10.1.3).
+  브라우저의 기본 정책(`strict-origin-when-cross-origin`)은 같은 출처 요청에는 출처·경로·쿼리를, 다른 출처 요청에는 출처만 보내고, HTTPS에서 HTTP로 가는 요청에는 보내지 않는다(MDN 「Referrer-Policy」). 값에 프래그먼트와 사용자 정보는 넣지 않는다.
+- 근거: RFC 9110 §10.1.3 — https://www.rfc-editor.org/rfc/rfc9110 , MDN 「Referer」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referer ,
+  MDN 「Referrer-Policy」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy
+- 처리: 한정해 쓴다 — Referer를 「지금 요청하는 자원의 주소를 어디서 얻었는지, 곧 그 링크가 있던 페이지나 그 자원을 불러온 페이지의 주소」로 쓰고, 「직전에 머문 페이지의 주소가 늘 실린다」로 쓰지 않는다.
+  주소를 직접 쳐 넣거나 책갈피로 열면 실리지 않고, 브라우저가 출처만 남기거나 빼고 보낼 수 있다는 것을 한 줄로 밝힐 수 있다. 정책의 값 하나하나는 쓰지 않는다.
+
+### L62 — Content-Type의 MIME 타입 표기에 「`*`은 모든」을 함께 적음 (Ch5-6 p451) [phase 86에서 찾음]
+
+- 강의: Content-Type을 MIME 타입으로 적는다며 그 표기를 `<type/subtype>`으로 보이고, `*`은 「모든」을 뜻한다고 함께 적는다. Content-Type의 값에 `*`을 써서 여러 종류를 가리킬 수 있는 것처럼 읽힌다.
+- 표준: Content-Type의 값은 실린(또는 선택된) 표현의 미디어 타입 **하나**다(`Content-Type = media-type` — RFC 9110 §8.3, §8.3.1). `*`로 여러 미디어 타입을 한데 묶는 뜻 — `*/*`는 모든 미디어 타입, `종류/*`는 그 종류의 모든 세부 종류 — 은 Accept의 미디어 범위(media-range)에 정의돼 있다(RFC 9110 §12.5.1).
+  MDN 「Accept」도 `<종류>/*`·`*/*`를 Accept의 값으로 든다. 같은 쪽의 「웹에서 확장자를 나타내는 방법」은 브라우저가 파일 확장자가 아니라 미디어 타입을 보고 다룰 방법을 정한다는 뜻(MDN 「Media types」)으로 읽으면 표준과 맞는다.
+- 근거: RFC 9110 §8.3, §8.3.1, §12.5.1 — https://www.rfc-editor.org/rfc/rfc9110 , MDN 「Accept」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept ,
+  MDN 「Media types (MIME types)」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types
+- 처리: 한정해 쓴다 — `*`(`text/*`·`*/*`)은 Accept 계열 헤더에서 「그 종류는 아무것이나」·「아무 미디어 타입이나」를 뜻할 때만 쓰고, Content-Type에는 본문의 미디어 타입 하나를 적는다고 쓴다. `Content-Type: text/*` 같은 꼴을 개념·문항·도식에 쓰지 않는다.
+  「확장자 구실」은 「받는 쪽이 파일 확장자가 아니라 이 값을 보고 본문을 어떻게 다룰지 정한다」는 뜻으로만 쓴다.
+
+### L63 — Content-Encoding의 값으로 「identity: 압축하지 않음」을 듦 (Ch5-6 p452) [phase 86에서 찾음]
+
+- 강의: Content-Encoding의 값으로 gzip·deflate·br과 함께 identity(압축하지 않음)를 든다. 압축하지 않은 본문에 `Content-Encoding: identity`를 적는 것처럼 읽힌다.
+- 표준: `identity`는 Accept-Encoding에서 「인코딩 없음」을 뜻하려고 남겨 둔 이름이라 Content-Encoding에 넣지 않는 것이 좋다(SHOULD NOT — RFC 9110 §8.4). IANA HTTP Content Coding Registry도 `identity`를 「Reserved」로 두고 근거를 RFC 9110 §12.5.3(Accept-Encoding)으로 적는다.
+  Content-Encoding은 표현에 코딩을 씌웠을 때 씌운 쪽이 그 차례대로 적는 헤더다(MUST — §8.4). MDN 「Content-Encoding」의 값 목록에도 `identity`가 없고, MDN 「Accept-Encoding」은 `identity`를 Accept-Encoding의 값(바꾸지 않음 — 적지 않아도 늘 받아들일 수 있다)으로 든다.
+  L21은 p452의 설명이 표준과 맞는다고 적었는데, 그 판정은 gzip·deflate·br이 압축 방식이라는 데까지이고 `identity`를 Content-Encoding 값으로 둔 것은 이 항목이 따로 다룬다.
+- 근거: RFC 9110 §8.4, §12.5.3 — https://www.rfc-editor.org/rfc/rfc9110 , IANA 「HTTP Content Coding Registry」 — https://www.iana.org/assignments/http-parameters/http-parameters.xhtml ,
+  MDN 「Content-Encoding」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Encoding , MDN 「Accept-Encoding」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Encoding
+- 처리: 쓰지 않는다 — `Content-Encoding: identity`와 「Content-Encoding의 값 identity는 압축하지 않음」을 개념·문항·도식에 쓰지 않는다. `identity`는 Accept-Encoding의 값(「압축하지 않은 본문도 받는다」)으로만 쓰고, 압축하지 않은 본문의 응답에는 Content-Encoding 줄이 없다고 쓴다.
+
+### L64 — Content-Language를 「데이터의 언어」로 설명 (Ch5-6 p453) [phase 86에서 찾음]
+
+- 강의: Content-Language를 데이터의 언어라 하고, `en`(일반 영어)·`en-US`(미국 영어)·`ko`(일반 한국어)·`ko-KR`(한국의 한국어)을 든다.
+- 표준: Content-Language는 표현이 **겨냥한 독자의 자연어**를 알리고, 표현 안에 쓰인 모든 언어와 같지 않을 수 있다 — 라틴어가 들어 있어도 영어 독자를 위한 라틴어 입문서라면 `en`만 적는다(RFC 9110 §8.5). MDN 「Content-Language」도 독일어 사용자를 위해 영어로 쓴 교재 문서에 `de-DE`를 다는 예를 들고, 문서가 쓰인 언어는 HTML의 `lang` 속성으로 적으라고 한다.
+  이 헤더가 없으면 모든 언어의 독자를 위한 것으로 본다(§8.5). 언어 태그의 꼴 — 첫 하위 태그가 언어, 뒤의 하위 태그가 범위를 좁힌다(`en-US`) — 은 강의의 설명과 맞다(RFC 9110 §8.5.1, RFC 5646 §2.2.4 — `US`·`KR`은 ISO 3166-1의 나라 코드에서 온 지역 하위 태그다).
+- 근거: RFC 9110 §8.5, §8.5.1 — https://www.rfc-editor.org/rfc/rfc9110 , RFC 5646 §2.2.4 — https://www.rfc-editor.org/rfc/rfc5646 , MDN 「Content-Language」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Language
+- 처리: 한정해 쓴다 — Content-Language를 「본문이 겨냥한 독자의 언어(흔히 본문이 쓰인 언어)」로 쓰고, 본문에 들어 있는 언어를 모두 적는 줄로 쓰지 않는다. 언어 태그의 예(`ko`·`ko-KR`·`en`·`en-US`)와 강의의 풀이(언어 뒤에 나라를 `-`로 붙인다)는 그대로 쓸 수 있다.
+
+### L65 — `max-age`를 「캐시한 자원의 지속 시간」으로, `Last-Modified`를 「유효 기간」 아래에 듦 (Ch5-8 p469–p470) [phase 86에서 찾음]
+
+- 강의: `Cache-Control: max-age=숫자(초)`를 캐시한 자원이 지속되는 시간으로 설명하고(p469), 다음 쪽의 제목 「캐시된 자원에는 유효 기간이 있다」 아래에 자원이 마지막으로 바뀐 때를 알리는 `Last-Modified`를 든다(p470 — 예 「Last-Modified: 2023년 8월 1일 09:00:00」).
+  유효 기간이 지나면 캐시가 사본을 버리고, 그 유효 기간을 `Last-Modified`가 정하는 것처럼 읽힌다.
+- 표준: 유효 기간(freshness lifetime)은 원 서버가 `Cache-Control`의 `max-age`나 `Expires`로 알리는 명시적 만료 시각으로 정하고, 둘 다 있으면 `max-age`가 앞선다(RFC 9111 §4.2, §4.2.1, §5.3). `max-age`의 초는 받은 때가 아니라 원 서버가 응답을 만든 때부터 세는 나이의 한도다(RFC 9111 §4.2, §5.2.2.1, MDN 「Cache-Control」).
+  유효 기간이 지난 응답은 버려지는 것이 아니라 오래된(stale) 응답이 되고, 검증해서 바뀌지 않았으면 다시 신선한 응답으로 쓴다(RFC 9111 §1, §4.3, MDN 「HTTP caching」 「Validation」).
+  `Last-Modified`는 원 서버가 표현이 마지막으로 바뀌었다고 아는 시각을 알리는 검증자이고 `If-Modified-Since`로 검증하는 데 쓴다(RFC 9110 §8.8.2, §13.1.3). 유효 기간을 정하는 헤더가 아니다 — 명시적 만료 시각이 없을 때만 캐시가 그 시각부터 지난 시간의 일부(흔히 10%)로 유효 기간을 어림해도 되고(MAY), 명시적 만료 시각이 있으면 어림을 쓰면 안 된다(MUST NOT)(RFC 9111 §4.2.2).
+  p470의 예 값도 헤더의 꼴이 아니다 — `Last-Modified`의 값은 `Date`와 같은 HTTP-date(`요일, 일 월 연 시:분:초 GMT`)로 적는다(RFC 9110 §8.8.2, §5.6.7).
+- 근거: RFC 9111 §1, §4.2, §4.2.1, §4.2.2, §4.3, §5.2.2.1, §5.3 — https://www.rfc-editor.org/rfc/rfc9111 , RFC 9110 §5.6.7, §8.8.2, §13.1.3 — https://www.rfc-editor.org/rfc/rfc9110 ,
+  MDN 「Cache-Control」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control , MDN 「HTTP caching」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+- 처리: 한정해 쓴다 — 유효 기간은 `max-age`(또는 `Expires`)가 정하는, 원 서버에 묻지 않고 다시 써도 되는 기간으로 쓰고, 지나면 오래된 응답이 되어 검증을 거쳐 다시 쓸 수 있다고 쓴다(「지나면 버린다」로 쓰지 않는다). `max-age`의 초를 「받은 뒤」로 줄여 쓸 때는 브라우저가 원 서버에서 바로 받는 경우로 한정한다.
+  `Last-Modified`는 자원이 바뀐 시각을 알려 검증에 쓰는 헤더로 쓰고, 유효 기간을 정하는 헤더로 쓰지 않는다 — 유효 기간이 적혀 있지 않을 때 캐시가 어림하는 재료가 될 수 있다는 것만 한 줄로 밝힐 수 있다. `Last-Modified`의 예는 HTTP-date 꼴(예시 값 `Tue, 01 Dec 2026 09:00:00 GMT`)로 적는다.
+
+### L66 — 쿠키를 「서버로부터 받은 정보를 클라이언트에 임시 저장한 데이터」로 정의 (Ch5-9 p482–p483) [phase 86에서 찾음]
+
+- 강의: 쿠키를 서버로부터 받은 정보를 클라이언트(웹 브라우저)에 임시로 저장해 둔 `이름=값` 꼴의 데이터라고 정의한다(p482, p483에도 같은 글). 쿠키는 모두 서버가 준 것이고, 잠시 머물다 사라지는 것으로 읽힌다.
+- 표준·공식 문서: HTTP에서는 서버가 `Set-Cookie`로 쿠키를 맡긴다(RFC 6265 §3, §4.1). 그러나 쿠키가 생기는 길이 그것뿐은 아니다 — 브라우저는 새 쿠키를 만들거나 있는 쿠키를 고칠 수 있고, 페이지의 자바스크립트가 `Document.cookie` 같은 API로 쿠키를 만들고 읽는다(MDN 「Using HTTP cookies」 도입·「Updating cookie values」, MDN 용어집 「Cookie」).
+  그렇게 만든 쿠키도 같은 저장소에 있다가 범위가 맞는 요청의 `Cookie` 헤더에 서버가 맡긴 쿠키와 함께 실린다(MDN 「Cookie header」). RFC 6265도 저장 모델 안에 「HTTP가 아닌」 API로 받은 쿠키를 다루는 규칙을 둔다(§5.3 10·11단계).
+  「임시」도 모든 쿠키에 맞지는 않는다 — `Expires`나 `Max-Age`가 있는 영속 쿠키는 브라우저를 닫았다 다시 열어도 그 시각까지 남고, 둘 다 없는 세션 쿠키가 브라우저가 정한 세션이 끝날 때 지워진다(RFC 6265 §3.1, §4.1.2.2, §5.3, MDN 「Using HTTP cookies」 「Removal: defining the lifetime of a cookie」).
+- 근거: RFC 6265 §3, §3.1, §4.1, §4.1.2.2, §5.3 — https://www.rfc-editor.org/rfc/rfc6265 , MDN 「Using HTTP cookies」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies ,
+  MDN 「Cookie header」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cookie , MDN 용어집 「Cookie」 — https://developer.mozilla.org/en-US/docs/Glossary/Cookie
+- 처리: 한정해 쓴다 — 쿠키를 「서버가 `Set-Cookie`로 브라우저에 맡겨 두는 `이름=값` 꼴의 작은 정보」로 쓰는 것은 이 주제(HTTP)가 다루는 쓰임으로 맞다. 「쿠키는 서버만 만든다」로 단정하지 않는다 — 페이지의 스크립트도 쿠키를 만들고 읽을 수 있다는 것을 한 줄로 밝힐 수 있다(`HttpOnly`가 왜 필요한지와 이어진다).
+  「임시로 저장한다」는 「정해진 유효 기간이 지나거나 브라우저가 정한 세션이 끝나면 지워진다」로 풀고, 모든 쿠키가 브라우저를 닫으면 사라진다고 쓰지 않는다. 스크립트 API(`Document.cookie`·Cookie Store API)의 사용법은 쓰지 않는다.
