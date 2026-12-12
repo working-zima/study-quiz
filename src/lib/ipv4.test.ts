@@ -21,9 +21,15 @@ describe('parseIpv4', () => {
     expect(parseIpv4('255.255.255.255')).toBe(0xffffffff)
   })
 
-  it('공백은 걷어 내고 읽는다', () => {
+  it('앞뒤와 점 둘레의 공백은 읽고 넘어간다', () => {
     expect(parseIpv4(' 192.0.2.64 ')).toBe(0xc0000240)
     expect(parseIpv4('192. 0 .2.64')).toBe(0xc0000240)
+  })
+
+  it('숫자 사이에 낀 공백은 형식 오류다 — 다른 주소로 붙여 읽지 않는다', () => {
+    for (const text of ['19 3.0.2.64', '192.0.2.6 4', '1 9 2.0.2.64', '192.0.2.64 1']) {
+      expect(parseIpv4(text), text).toBeNull()
+    }
   })
 
   it('형식이 틀리면 null이다', () => {

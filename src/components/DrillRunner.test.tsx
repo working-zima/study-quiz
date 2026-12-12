@@ -121,6 +121,38 @@ describe('DrillRunner', () => {
     expect(renderComplete).toHaveBeenLastCalledWith([true, true, false])
   })
 
+  it('누르고 있는 Enter의 자동 반복은 무시한다 — 떼었다 다시 눌러야 다음 문제다', async () => {
+    const user = userEvent.setup()
+    const { input } = renderRunner()
+
+    await user.type(input(), '192.0.2.64')
+    // 누른 채로 둔다. 첫 keydown 뒤로 자동 반복 keydown이 네 번 더 온다.
+    await user.keyboard('{Enter>5}')
+    expect(screen.getByText('맞혔습니다')).toBeInTheDocument()
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+    expect(screen.getByTestId('drill-answer')).toHaveTextContent('192.0.2.64')
+
+    await user.keyboard('{/Enter}')
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+
+    await user.keyboard('{Enter}')
+    expect(screen.getByText('2 / 3')).toBeInTheDocument()
+    expect(screen.queryByText('맞혔습니다')).not.toBeInTheDocument()
+    expect(input()).toHaveFocus()
+  })
+
+  it('형식 오류에서 누르고 있는 Enter도 그 문항에 머문다', async () => {
+    const user = userEvent.setup()
+    const { input } = renderRunner()
+
+    await user.type(input(), '19 2.0.2.64')
+    await user.keyboard('{Enter>5}')
+    expect(screen.getByRole('status')).toHaveTextContent('점으로 나눈 0~255 숫자 네 개로 입력하세요.')
+    expect(screen.getByText('1 / 3')).toBeInTheDocument()
+    expect(screen.queryByText('맞혔습니다')).not.toBeInTheDocument()
+    expect(screen.queryByText('틀렸습니다')).not.toBeInTheDocument()
+  })
+
   it('Enter는 제출에서 한 번, 다음 문제에서 한 번만 움직인다', async () => {
     const user = userEvent.setup()
     const { input } = renderRunner()

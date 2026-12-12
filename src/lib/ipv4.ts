@@ -1,13 +1,14 @@
 // IPv4 주소 계산(반복 연습, ADR-061). 주소는 32비트 부호 없는 정수로 들고 다닌다.
 // JavaScript의 비트 연산은 결과를 부호 있는 32비트로 돌려주므로, 연산 뒤에는 늘 `>>> 0`으로 부호 없는 값으로 되돌린다.
 
-const IPV4_PATTERN = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/
+const OCTET_PATTERN = /^\d{1,3}$/
 
-// 점으로 나눈 0~255 숫자 넷이 아니면 null이다. 공백은 걷어 내고 읽는다.
+// 점으로 나눈 0~255 숫자 넷이 아니면 null이다. 앞뒤와 점 둘레의 공백은 읽고 넘어간다.
+// 숫자 사이에 낀 공백은 형식 오류다 — `19 3`을 193으로 붙여 읽으면 오타가 채점된다.
 export function parseIpv4(text: string): number | null {
-  const match = IPV4_PATTERN.exec(text.replace(/\s+/g, ''))
-  if (!match) return null
-  const octets = match.slice(1).map(Number)
+  const parts = text.split('.').map((part) => part.trim())
+  if (parts.length !== 4 || parts.some((part) => !OCTET_PATTERN.test(part))) return null
+  const octets = parts.map(Number)
   if (octets.some((octet) => octet > 255)) return null
   return octets.reduce((value, octet) => value * 256 + octet, 0)
 }

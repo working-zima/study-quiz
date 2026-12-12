@@ -36,6 +36,12 @@ describe('gradeDrillInput', () => {
     }
   })
 
+  it('숫자 사이에 공백이 낀 주소는 붙여 읽어 채점하지 않는다', () => {
+    // 붙여 읽으면 193.0.2.64가 되어 정답으로 채점된다.
+    expect(gradeDrillInput({ kind: 'ipv4', value: 0xc1000240 }, '19 3.0.2.64')).toBe('invalid')
+    expect(gradeDrillInput(address, '192.0.2.6 4')).toBe('invalid')
+  })
+
   it('수는 숫자만 받는다', () => {
     expect(gradeDrillInput(count, '62')).toBe('correct')
     expect(gradeDrillInput(count, ' 62 ')).toBe('correct')

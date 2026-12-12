@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { gradeDrillInput } from '../lib/drill'
 import type { DrillAnswer, DrillItem } from '../types/drill'
 import { EmphasizedText } from './EmphasizedText'
@@ -76,6 +76,12 @@ export function DrillRunner({ title, items, renderComplete }: DrillRunnerProps) 
     setResults((current) => current.map((value, index) => index === questionIndex ? grade === 'correct' : value))
   }
 
+  // Enter를 누르고 있으면 브라우저가 keydown을 되풀이해 보낸다. 그대로 두면 한 번 누른 Enter가 제출과 다음 문제를 잇달아 실행해
+  // 해설을 건너뛴다. 되풀이로 온 keydown은 막아 form 제출이 일어나지 않게 한다 — 떼었다 다시 눌러야 다음 단계다.
+  function ignoreHeldEnter(event: KeyboardEvent) {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault()
+  }
+
   function advance() {
     if (isLast) {
       setComplete(true)
@@ -95,7 +101,7 @@ export function DrillRunner({ title, items, renderComplete }: DrillRunnerProps) 
         <h2 className="text-lg font-medium text-neutral-100"><EmphasizedText text={item.prompt} /></h2>
       </header>
 
-      <form className="space-y-3" noValidate onSubmit={handleSubmit}>
+      <form className="space-y-3" noValidate onKeyDown={ignoreHeldEnter} onSubmit={handleSubmit}>
         <input
           aria-label="답"
           autoCapitalize="off"
