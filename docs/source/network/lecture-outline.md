@@ -491,7 +491,7 @@ Ch5-7은 curl 옵션 목록이다.
 ## Ch5-9 쿠키 (p478–p492) → http-cookie
 
 - HTTP는 상태를 유지하지 않는데, 그러면 요청마다 필요한 정보를 전부 URL 쿼리나 본문에 실어야 하는가, 「오늘은 그만 보기」 같은 기능은 어떻게 만드는가라는 물음에서 시작한다. p480–p481
-- 쿠키는 서버가 준 정보를 클라이언트(웹 브라우저)에 잠시 저장해 둔 `이름=값` 꼴의 데이터다. 유효 기간이 있고, 쿠키를 보낼 도메인과 경로가 정해져 있다.
+- 쿠키는 서버가 준 정보를 클라이언트(웹 브라우저)에 잠시 저장해 둔 `이름=값` 꼴의 데이터다. ⚠ L66 유효 기간이 있고, 쿠키를 보낼 도메인과 경로가 정해져 있다.
   브라우저 개발자 도구 Application → Storage → Cookies에서 볼 수 있다. p482–p483
 - 서버가 Set-Cookie 헤더로 쿠키를 넘기면, 클라이언트는 저장했다가 다음 요청의 Cookie 헤더에 실어 보낸다. p484
 - `domain=example.com` — example.com과 그 서브 도메인에 접속할 때 쓴다. p485
@@ -743,6 +743,17 @@ HTTP가 상태를 기억하지 않는데 자원을 요청할 때마다 새로 �
 p474·p475·p476의 글자는 헤더 이름을 「Etag」로 적지만(그림 p475의 헤더 줄은 `ETag`) 면접 수정 이력 I14의 처리(표기는 `ETag`)를 그대로 따르므로 L 항목을 따로 두지 않는다. p477의 304 예는 p475의 200이 실었던 `ETag`·`Cache-Control`을 싣지 않아 RFC 9110 §15.4.5(304를 만드는 서버는 200이었다면 실었을 `Date`·`ETag`·`Cache-Control`·`Expires` 등을 실어야 한다 — MUST)와 맞지 않고, `Date`도 처음 200과 같은 시각이다.
 이 예는 옮기지 않으므로 L 항목을 두지 않는다(phase 86 step 0이 p449를 다룬 방식과 같다) — 개념·도식이 304를 예로 보일 때는 200에 실었던 `ETag`·`Cache-Control`을 함께 싣는다. p473·p475·p477의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미 적혀 있다.
 강의 그림의 값(날짜, `/example.jpg`·`/example.css`, `"abc123"`, `max-age=100`)은 `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」대로 옮기지 않는다. 강의가 가리킨 MDN 「Cache-Control」은 허용한 출처라 근거로 썼다.
+phase 86 step 12에서 `http-cookie` 주제(Ch5-9)의 개념 일곱(쿠키, Set-Cookie와 Cookie, 쿠키의 Domain과 Path, 쿠키의 유효 기간, 세션, 쿠키 보안, Secure와 HttpOnly)이 쓸 사실을 표준·공식 문서 쪽에서 확인하며 더한 것:
+L66(쿠키를 「서버로부터 받은 정보를 클라이언트에 임시 저장한 데이터」로 정의). 근거 문서는 rfc-editor.org의 RFC 원문(텍스트판과 상태 json — RFC 6265)과 MDN 문서의 `index.json`을 IPv4로 내려받아 절까지 확인했다(2026-12-12). RFC 6265를 폐기하거나 고친 RFC는 없다 — 쿠키의 개정 초안(인터넷 초안)은 근거로 쓰지 않았다.
+p481·p483·p484·p488·p489는 렌더해서 봤고, p491·p492는 앞서 렌더해 둔 확대 그림을 다시 봤다. 이미 있던 L23·L24의 처리는 그대로다. 이 주제의 기출은 없다(0/11회).
+Ch5-9의 나머지는 표준·공식 문서와 어긋나지 않았다 —
+HTTP가 상태를 기억하지 않는데 요청마다 모든 정보를 URL 쿼리나 본문에 실어야 하는가와 「오늘은 그만 보기」 같은 기능은 어떻게 만드는가라는 물음(p480–p481 — 쿠키는 상태를 거의 기억하지 않는 HTTP 위에서 상태를 잇게 한다, RFC 6265 Abstract. 요청마다 URL에 정보를 싣는 방법과 쿠키를 견주는 말은 허용한 출처에서 찾지 못했다 — 「쿠키와 쿼리」 짝은 강의의 물음으로만 쓴다),
+쿠키에 유효 기간이 있고 보낼 도메인과 경로가 정해져 있다는 것(p482 — RFC 6265 §1·§4.1.2), 개발자 도구에서 쿠키를 볼 수 있다는 것(p483 — MDN 「Using HTTP cookies」 「Data storage」의 Note. 메뉴의 차례는 브라우저마다 다르므로 옮기지 않는다),
+서버가 Set-Cookie로 쿠키를 넘기면 클라이언트가 저장했다가 다음 요청의 Cookie 헤더에 싣는다는 것(p484 — RFC 6265 §3·§3.1), `domain=example.com`이면 그 도메인과 하위 도메인에 쓴다는 것(p485 — §4.1.2.3. 속성 이름을 소문자로 적은 것은 받는 쪽이 속성 이름을 대소문자 가리지 않고 읽으므로 맞다 — §5.2.1~§5.2.4),
+`path=/posts`이면 그 경로와 그 아래 경로(`/posts/1` 등)에 쓴다는 것(p486 — §4.1.2.4·§5.1.4), 유효 기간을 `expires`(날짜)나 `max-age`(초)로 적는다는 것(p487 — §4.1.2.1·§4.1.2.2. 그림의 날짜 요일이 맞지 않는 것은 이 문서의 정리 줄에 이미 적혀 있다), 쿠키는 보안에 민감해 빼앗기지 않게 해야 한다는 것(p488 — §8.3·§8.4, MDN 「Using HTTP cookies」 「Security」),
+쿠키는 클라이언트가, 세션은 서버가 저장·관리하고 서버가 준 세션 ID를 클라이언트가 쿠키로 보내 자신을 가려내게 한다는 것(p489 — RFC 6265 §3.1·§8.4, MDN 「Using HTTP cookies」·「Django Tutorial Part 7」 「What are sessions?」. 「호스트를 식별」은 서버가 세션 ID로 그 브라우저(사용자)의 세션을 찾는다는 뜻으로만 읽는다 — 옮기지 않으므로 L 항목을 두지 않는다), Secure가 HTTPS일 때만 쿠키를 보내게 한다는 것(p490 — §4.1.2.5, MDN 「Set-Cookie」. 「HTTPOnly」와 「XSS 공격 방지」는 L23).
+p491·p492의 해석 연습 줄은 맨 끝 속성 뒤에도 `;`를 붙여 RFC 6265 §4.1.1의 서버 쪽 꼴과 맞지 않고(받는 쪽은 비어 있는 속성을 이름 모를 속성으로 보고 무시한다 — §5.2), p492의 `Cookie: session_id=…` 요청은 그 앞 `Set-Cookie`의 `Domain=/` 때문에 쿠키가 버려져 실제로는 실리지 않는다(L24) — 둘 다 옮기지 않으므로 L 항목을 따로 두지 않는다(phase 86 step 0이 p449를 다룬 방식과 같다).
+강의 그림의 값(날짜, `session_id=abcdef1234567890`, `/example`, `/posts`, p488의 `POST /login` 요청과 `username=user&password=1234`)은 `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」대로 옮기지 않는다.
 
 ### L1 — 이더타입/길이 필드가 1500 이하일 때 (Ch2-1 p67) [후보 a]
 
@@ -1385,3 +1396,14 @@ p474·p475·p476의 글자는 헤더 이름을 「Etag」로 적지만(그림 p4
   MDN 「Cache-Control」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control , MDN 「HTTP caching」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
 - 처리: 한정해 쓴다 — 유효 기간은 `max-age`(또는 `Expires`)가 정하는, 원 서버에 묻지 않고 다시 써도 되는 기간으로 쓰고, 지나면 오래된 응답이 되어 검증을 거쳐 다시 쓸 수 있다고 쓴다(「지나면 버린다」로 쓰지 않는다). `max-age`의 초를 「받은 뒤」로 줄여 쓸 때는 브라우저가 원 서버에서 바로 받는 경우로 한정한다.
   `Last-Modified`는 자원이 바뀐 시각을 알려 검증에 쓰는 헤더로 쓰고, 유효 기간을 정하는 헤더로 쓰지 않는다 — 유효 기간이 적혀 있지 않을 때 캐시가 어림하는 재료가 될 수 있다는 것만 한 줄로 밝힐 수 있다. `Last-Modified`의 예는 HTTP-date 꼴(예시 값 `Tue, 01 Dec 2026 09:00:00 GMT`)로 적는다.
+
+### L66 — 쿠키를 「서버로부터 받은 정보를 클라이언트에 임시 저장한 데이터」로 정의 (Ch5-9 p482–p483) [phase 86에서 찾음]
+
+- 강의: 쿠키를 서버로부터 받은 정보를 클라이언트(웹 브라우저)에 임시로 저장해 둔 `이름=값` 꼴의 데이터라고 정의한다(p482, p483에도 같은 글). 쿠키는 모두 서버가 준 것이고, 잠시 머물다 사라지는 것으로 읽힌다.
+- 표준·공식 문서: HTTP에서는 서버가 `Set-Cookie`로 쿠키를 맡긴다(RFC 6265 §3, §4.1). 그러나 쿠키가 생기는 길이 그것뿐은 아니다 — 브라우저는 새 쿠키를 만들거나 있는 쿠키를 고칠 수 있고, 페이지의 자바스크립트가 `Document.cookie` 같은 API로 쿠키를 만들고 읽는다(MDN 「Using HTTP cookies」 도입·「Updating cookie values」, MDN 용어집 「Cookie」).
+  그렇게 만든 쿠키도 같은 저장소에 있다가 범위가 맞는 요청의 `Cookie` 헤더에 서버가 맡긴 쿠키와 함께 실린다(MDN 「Cookie header」). RFC 6265도 저장 모델 안에 「HTTP가 아닌」 API로 받은 쿠키를 다루는 규칙을 둔다(§5.3 10·11단계).
+  「임시」도 모든 쿠키에 맞지는 않는다 — `Expires`나 `Max-Age`가 있는 영속 쿠키는 브라우저를 닫았다 다시 열어도 그 시각까지 남고, 둘 다 없는 세션 쿠키가 브라우저가 정한 세션이 끝날 때 지워진다(RFC 6265 §3.1, §4.1.2.2, §5.3, MDN 「Using HTTP cookies」 「Removal: defining the lifetime of a cookie」).
+- 근거: RFC 6265 §3, §3.1, §4.1, §4.1.2.2, §5.3 — https://www.rfc-editor.org/rfc/rfc6265 , MDN 「Using HTTP cookies」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies ,
+  MDN 「Cookie header」 — https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cookie , MDN 용어집 「Cookie」 — https://developer.mozilla.org/en-US/docs/Glossary/Cookie
+- 처리: 한정해 쓴다 — 쿠키를 「서버가 `Set-Cookie`로 브라우저에 맡겨 두는 `이름=값` 꼴의 작은 정보」로 쓰는 것은 이 주제(HTTP)가 다루는 쓰임으로 맞다. 「쿠키는 서버만 만든다」로 단정하지 않는다 — 페이지의 스크립트도 쿠키를 만들고 읽을 수 있다는 것을 한 줄로 밝힐 수 있다(`HttpOnly`가 왜 필요한지와 이어진다).
+  「임시로 저장한다」는 「정해진 유효 기간이 지나거나 브라우저가 정한 세션이 끝나면 지워진다」로 풀고, 모든 쿠키가 브라우저를 닫으면 사라진다고 쓰지 않는다. 스크립트 API(`Document.cookie`·Cookie Store API)의 사용법은 쓰지 않는다.

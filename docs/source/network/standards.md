@@ -253,6 +253,13 @@ RFC는 rfc-editor.org의 텍스트판과 json(상태)을 IPv4로, man7.org의 md
 **RFC 9111(§1 개인·공유 캐시, §4.3·§4.3.1 검증, §4.3.3·§4.3.4 304)과 RFC 9110(§6.4.1·§8.8.2·§8.8.3·§9.2.3·§13.1.2·§13.1.3·§15.4.5)의 기존 줄은 다시 찾지 않고 빠진 절만 더했다.** MDN 「HTTP caching」이 공유 캐시의 예로 드는 관리형 캐시(역방향 프록시·CDN·서비스 워커)는 쓰지 않는다 — CDN 업체의 문서는 열지 않았다.
 **강의·면접이 묻지 않는 것은 사실로 가져오지 않았다** — 나머지 `Cache-Control` 지시어(`s-maxage`·`must-revalidate`·`proxy-revalidate`·`public`·`immutable`·`stale-while-revalidate` 등)와 요청 지시어의 세부, `Age`·`Pragma`·`Vary`·`Warning`, 나이와 유효 기간의 계산식, 강한·약한 검증자와 ETag의 비교 규칙, `If-Match`·`If-Unmodified-Since`·`If-Range`·412, 캐시 키, 요청 합치기, 저장한 응답의 무효화(RFC 9111 §4.4), 캐시 버스팅·`Clear-Site-Data`, 뒤로·앞으로 캐시(bfcache).
 이 주제의 기출은 없다(0/11회) — 그래서 `exam-notes.md`에 문단을 두지 않았다. 헤더 일반(step 0)과 쿠키(step 12)는 정리하지 않았고, 읽다가 본 줄 하나(RFC 9111 §7.3 — `Set-Cookie`가 실려 있어도 캐시를 막지 않는다)만 `http-cache.private-shared-cache`가 쓰도록 적어 두었다.
+「(phase 86 step 12)」가 붙은 줄과 항목은 phase 86 step 12에서 `http-cookie` 주제의 개념 일곱(쿠키, Set-Cookie와 Cookie, 쿠키의 Domain과 Path, 쿠키의 유효 기간, 세션, 쿠키 보안, Secure와 HttpOnly)이 쓸 사실을 확인하며 더했다(확인한 날 2026-12-12).
+이 주제는 강의 주제라 강의(Ch5-9)·표준·면접을 쓴다. RFC는 rfc-editor.org의 텍스트판과 json(상태)을, MDN은 문서마다 `index.json`(본문과 고친 날)을 IPv4로 받아 절을 직접 읽었다. 한국어 이름을 고르려고 MDN 한국어판에서 낱말만 확인했다 — 사실은 영문판으로만 확인한다.
+**쿠키의 사실은 RFC 6265를 따른다** — json에 이 문서를 폐기하거나 고친 RFC가 없다(Proposed Standard, 2011-04). IANA HTTP Field Name Registry가 `Set-Cookie`·`Cookie`의 근거로 적은 `RFC-ietf-httpbis-rfc6265bis-22`(위 「(phase 86 step 0) IANA …」 항목)는 RFC 번호가 없는 인터넷 초안이라 근거로 쓰지 않았다.
+MDN에는 RFC 6265에 없는 뒷날의 브라우저 규칙(`http:` 페이지는 `Secure` 쿠키를 만들 수 없다 같은 것)도 있다 — 이런 것은 MDN을 근거로 그렇다고 밝혀 적었다.
+**기존 줄은 다시 찾지 않고 빠진 절만 더했다** — RFC 6265의 Abstract·§1·§3.1·§4.1.2.3·§4.1.2.5·§4.1.2.6·§5.2.6·§5.3 6단계·§8.4 줄, MDN 「Set-Cookie」의 HttpOnly·Domain·Secure 줄, RFC 9110 §5.3의 `Set-Cookie` 예외 줄(「(phase 86 step 0)」).
+**강의·면접이 묻지 않는 것은 사실로 가져오지 않았다** — `SameSite`·`Partitioned`·쿠키 이름 접두사(`__Host-`·`__Secure-` 등)·제3자 쿠키·CSRF·세션 고정, `Document.cookie`·Cookie Store API의 사용법, 서버가 세션을 저장하는 방식(메모리·데이터베이스)과 토큰 방식(JWT), 웹 스토리지, 쿠키의 크기·개수 제한, 공개 접미사, 포트·스킴·형제 도메인으로 쿠키가 나뉘지 않는 것(§8.5·§8.6에서 `Path`를 뺀 나머지), `Secure` 쿠키를 보안 없는 연결로 덮어쓰는 공격, 쿠키에 관한 법규.
+이 주제의 기출은 없다(0/11회) — 그래서 `exam-notes.md`에 문단을 두지 않았다. 헤더 일반(step 0)과 캐시(step 6)는 정리하지 않았다.
 
 ---
 
@@ -1796,6 +1803,59 @@ https://www.rfc-editor.org/rfc/rfc6265
 - (phase 85 step 6, 새로 읽은 문서 없음 — 위 줄들과 Abstract를 다시 봄) **스테이트리스와 쿠키**: 「상태가 거의 없는 HTTP 위에서 쿠키로 상태 있는 세션을 잇는다」(Abstract)와 위 「(phase 85 step 4)」 두 줄(§1·§3.1 — 서버가 맡겨 두고 뒤의 요청마다 돌려받는다)로 `http-basics.stateless`의 쿠키 한 줄에 충분하다 — 따로 더 찾지 않았다.
   MDN 「An overview of HTTP」의 「HTTP is stateless, but not sessionless」(기존 줄)와 같은 말이다. 속성(`Domain`·`Secure`·`HttpOnly` 등)과 `Set-Cookie`의 꼴은 phase 86(`http-cookie`)의 몫이라 쓰지 않는다
   쓰일 곳: (phase 85 step 6에서 쓰일 곳) `http-basics.stateless`(로그인처럼 상태가 필요한 일은 쿠키 — 서버가 맡겨 두고 다음 요청마다 돌려받는 작은 정보 — 로 잇는다, 면접 Q26)
+- (phase 86 step 12, 2026-12-12 텍스트판과 json을 IPv4로 다시 받아 읽음 — Proposed Standard, 2011-04, RFC 2965를 폐기, json의 `obsoleted_by`·`updated_by`가 비어 있어 이 문서를 고치거나 폐기한 RFC가 없다. 이 phase는 RFC 6265를 따른다 — 머리의 「(phase 86 step 12)」 문단) **쿠키가 무엇이고 어디로 돌아가는가**(§1, §3, §4.1.2):
+  쿠키는 이름과 값의 짝에 거기 딸린 정보(속성)를 붙인 것이고, 서버가 응답의 `Set-Cookie`로 사용자 에이전트에 맡긴다. 서버는 쿠키를 맡길 때 그 쿠키를 얼마 동안, 어느 서버들로, 어떤 URI 스킴에 돌려줄지 — 쿠키의 범위 — 를 함께 정한다 — §1.
+  사용자 에이전트는 쿠키를 속성과 함께 저장해 두었다가, 뒤에 요청을 보낼 때 범위가 맞고 아직 만료되지 않은 쿠키만 `Cookie` 헤더에 싣는다 — §4.1.2. 속성이 따로 정하지 않으면 쿠키는 그것을 맡긴 원 서버에만(그 하위 도메인에는 가지 않는다) 돌아가고, 사용자 에이전트가 정한 지금의 세션이 끝날 때 만료된다 — §4.1.2.
+  `Cookie` 헤더를 받은 서버는 그것을 무시해도 되고 자기 응용이 정한 대로 써도 된다. 쿠키 값이 무엇을 뜻하는지는 이 RFC가 정하지 않는다 — §3, §4.1.1, §4.2.2
+- (phase 86 step 12) **요청에 쿠키가 실리는 조건**(§5.4, §5.1.3, §5.1.4, §7.2): 사용자 에이전트는 요청을 만들 때 저장소에서 다음을 모두 만족하는 쿠키만 골라 `Cookie` 헤더를 만든다 —
+  쿠키에 `Domain`이 없었으면 요청한 호스트가 쿠키를 맡긴 그 호스트와 똑같을 때, `Domain`이 있었으면 요청한 호스트가 그 도메인과 맞을 때(그 도메인 자체이거나, 그 도메인으로 끝나고 바로 앞 글자가 `.`인 호스트 이름 — 하위 도메인으로 넓히는 이 맞춤은 IP 주소에는 쓰지 않는다 — §5.1.3).
+  요청한 경로가 쿠키의 경로와 맞을 때(§5.1.4 — 아래 Path 줄), 쿠키에 `Secure`가 있으면 요청이 「안전한」 프로토콜일 때(무엇이 안전한지는 사용자 에이전트가 정하고, 흔히 `https`를 그렇게 본다), 쿠키에 `HttpOnly`가 있으면 그 목록을 HTTP가 아닌 API에 내주는 것이 아닐 때 — §5.4.
+  고른 쿠키는 `이름=값`을 `; `(쌍반점과 공백)로 이어 값 하나로 만든다. 요청 하나에 `Cookie` 헤더를 둘 이상 붙이면 안 된다(MUST NOT) — §5.4. 사용자 에이전트는 `Cookie` 헤더를 통째로 빼도 되고(MAY — §5.4), 사용자가 쿠키를 꺼 두면 `Cookie`를 싣지도 `Set-Cookie`를 처리하지도 않는다(MUST NOT — §7.2)
+- (phase 86 step 12) **Set-Cookie의 꼴과 여러 쿠키**(§4.1, §4.1.1, §3): `Set-Cookie`는 서버가 사용자 에이전트에 쿠키를 보내는 응답 헤더이고, 한 줄에 쿠키 하나를 담는다 — 맨 앞에 `이름=값` 짝이 오고, 그 뒤로 속성이 0개 이상 `; `로 이어 붙는다 — §4.1, §4.1.1.
+  속성은 `Expires=`·`Max-Age=`·`Domain=`·`Path=`처럼 값을 붙이는 것과 `Secure`·`HttpOnly`처럼 이름만 쓰는 것이 있다 — §4.1.1. 한 응답에 `Set-Cookie` 줄을 여럿 실을 수 있고, 여러 줄을 쉼표로 이은 한 줄로 접지 않는 것이 좋다(SHOULD NOT) — 쿠키 안에도 쉼표가 쓰여 접으면 뜻이 바뀔 수 있다 — §3(위 RFC 9110 항목의 「(phase 86 step 0)」 §5.3 Note 줄과 같은 말).
+  서버는 한 응답에 같은 이름의 쿠키를 `Set-Cookie` 두 줄로 보내지 않는 것이 좋다(SHOULD NOT) — §4.1.1
+- (phase 86 step 12) **Cookie 헤더의 꼴과 속성이 실리지 않는 것**(§4.2.1, §4.2.2): `Cookie`는 사용자 에이전트가 저장한 쿠키를 원 서버에 돌려보내는 요청 헤더이고, 값은 `이름=값` 짝들을 `; `로 이은 것이다 — §4.2.1.
+  속성은 돌려보내지 않는다 — 그래서 서버는 `Cookie` 헤더만 보고는 그 쿠키가 언제 만료되는지, 어느 호스트·경로에 걸린 것인지, `Secure`·`HttpOnly`가 붙어 있었는지 알 수 없다. 헤더에 적힌 쿠키의 차례에 기대지 않는 것이 좋다(SHOULD NOT) — §4.2.2
+- (phase 86 step 12) **같은 쿠키를 다시 받으면**(§4.1.2, §5.3 11단계): 이미 저장한 쿠키와 이름·도메인·경로가 모두 같은 쿠키를 다시 받으면, 사용자 에이전트는 옛 쿠키를 지우고 새 쿠키로 바꾼다(만든 시각만 옛 쿠키의 것을 물려받는다) — §4.1.2, §5.3.
+  이름이 같아도 도메인이나 경로가 다르면 다른 쿠키로 따로 저장되고, 요청에 둘이 함께 실릴 수 있다(아래 「(phase 86 step 12) MDN …」 항목의 Set-Cookie와 Cookie 줄)
+- (phase 86 step 12) **Path와 기본 경로**(§4.1.2.4, §5.1.4, §5.2.4): `Path`는 쿠키를 실을 경로를 정한다 — 요청한 경로가 그 경로이거나 그 아래 경로일 때만 싣고, `/`를 디렉터리를 나누는 글자로 본다 — §4.1.2.4.
+  맞춤 규칙(§5.1.4): 쿠키의 경로와 요청한 경로가 똑같거나, 쿠키의 경로가 요청한 경로의 앞부분이면서 쿠키의 경로가 `/`로 끝나거나 요청한 경로에서 그 앞부분 바로 뒤 글자가 `/`일 때 맞는다.
+  그래서 `Path=/docs`인 쿠키는 `/docs`·`/docs/guide`로 가는 요청에는 실리고, `/blog`(앞부분이 다르다)·`/docsx`(바로 뒤 글자가 `/`가 아니다)로 가는 요청에는 실리지 않는다.
+  `Path`를 빼거나 값이 `/`로 시작하지 않으면, 그 쿠키를 맡긴 요청 경로의 「디렉터리」 — 맨 오른쪽 `/` 바로 앞까지, 그 경로에 `/`가 하나뿐이면 `/` — 가 기본 경로가 된다(예: `/docs/guide`에 대한 응답이 `Path` 없이 맡기면 `/docs`) — §4.1.2.4, §5.1.4, §5.2.4
+- (phase 86 step 12) **Path는 보안 장치가 아니다**(§4.1.2.4, §8.5, §8.6): `Path`는 경로마다 쿠키를 나눠 주는 것처럼 보이지만 보안을 맡길 수 없다 — §4.1.2.4. 네트워크로는 다른 경로의 쿠키를 보내지 않아도, 스크립트에 쿠키를 보여 주는 API를 가진 브라우저에서는 한 경로에서 받은 자원이 다른 경로의 쿠키를 읽을 수 있고(§8.5), 사용자 에이전트는 어떤 `Path` 값이든 받아들이므로 무결성도 지켜 주지 못한다(§8.6).
+  그래서 서로 믿지 않는 서비스들을 한 호스트의 다른 경로에 두는 일과 보안에 민감한 정보를 쿠키에 담는 일을 함께 하지 않는 것이 좋다(SHOULD NOT) — §8.6
+- (phase 86 step 12) **Domain 줄 보강**(§4.1.2.3, §5.1.3, §5.2.3): `Domain=example.com`이면 `example.com`·`www.example.com`·`www.corp.example.com`으로 가는 요청에 쿠키를 싣는다 — §4.1.2.3. 도메인이 맞는지는 위 「요청에 쿠키가 실리는 조건」 줄의 규칙(§5.1.3)으로 가린다.
+  값 앞에 붙은 `.`은 무시하고 소문자로 바꿔 다룬다 — §5.2.3. `foo.example.com`이 맡기는 쿠키는 `Domain`을 `example.com`이나 `foo.example.com`으로 둘 수 있고, `bar.example.com`·`baz.foo.example.com`을 적으면 받아들여지지 않는다 — §4.1.2.3(위 기존 §5.3 6단계 줄과 같은 규칙).
+  `Domain`이 없는 쿠키는 맡긴 호스트와 똑같은 호스트로 가는 요청에만 실린다 — §5.3 6단계, §5.4(MDN은 이런 쿠키를 「host-only cookie」라 부른다)
+- (phase 86 step 12) **본문 예의 판정**(`phases/86-network-headers-cache-cookie/guide.md` 「예시 값」을 §5.3·§5.1.3·§5.1.4·§5.4로 하나씩 따짐): `www.example.com`이 `Set-Cookie: lang=ko; Domain=example.com; Path=/docs`를 맡기면 — `www.example.com`이 `example.com`과 맞아 쿠키가 받아들여지고, 도메인 `example.com`·경로 `/docs`로 저장된다.
+  `shop.example.com/docs/guide`로 가는 요청은 호스트가 `example.com`과 맞고 경로 `/docs/guide`가 `/docs`와 맞아 이 쿠키가 실린다. `www.example.com/blog`로 가는 요청은 호스트는 맞지만 경로가 맞지 않아 실리지 않는다.
+  `Domain` 없이 맡긴 `theme=dark`는 맡긴 `www.example.com`으로 가는 요청에만 실리고 `www.example.org`·`shop.example.com`으로 가는 요청에는 실리지 않는다. 다만 `Path`까지 빼면 기본 경로가 그 쿠키를 맡긴 요청의 경로를 따르므로, 그 호스트의 모든 경로에 싣는 예로 쓸 때는 `Path=/`를 함께 적는다(guide.md의 `Set-Cookie: theme=dark; Path=/`)
+- (phase 86 step 12) **Expires와 Max-Age**(§4.1.1, §4.1.2.1, §4.1.2.2, §5.3 3단계): `Expires`는 쿠키가 만료되는 날짜와 시각이고, 서버는 네 자리 연도를 쓰는 rfc1123-date 꼴로 적는 것이 좋다(SHOULD — §4.1.1의 NOTE. MDN 「Set-Cookie」는 그 값이 `Date` 헤더와 같은 HTTP-date라고 적는다 — 아래 MDN 「Set-Cookie」 항목의 줄). `Max-Age`는 만료까지 남은 초다 — §4.1.2.1, §4.1.2.2.
+  둘 다 쿠키의 최대 수명일 뿐이라, 사용자 에이전트는 그때까지 쿠키를 꼭 남겨 두지 않아도 되고 실제로 저장 공간이나 개인 정보 보호 때문에 일찍 지우기도 하며, 사용자가 손수 지울 수도 있다 — §3.1, §4.1.2.1, §4.1.2.2.
+  둘 다 있으면 `Max-Age`가 앞서 만료 시각을 정한다 — §4.1.2.2, §5.3 3단계. 만료된 쿠키는 저장소에서 지워야 한다(MUST) — §5.3. 예시 값 `Expires=Thu, 31 Dec 2026 23:59:59 GMT`는 이 꼴에 맞고 2026-12-31은 목요일이다(달력으로 확인)
+- (phase 86 step 12) **둘 다 없을 때 — 세션 쿠키**(§4.1.2.2, §5.3 3단계와 끝 문단, §7.2): `Expires`도 `Max-Age`도 없는 쿠키는 영속 플래그(persistent-flag)가 거짓으로 저장되고, 사용자 에이전트가 정하는 「지금의 세션」이 끝날 때 저장소에서 지워진다(MUST) — 그 세션이 언제 끝나는지는 RFC가 정하지 않고 사용자 에이전트에 맡긴다 — §4.1.2.2, §5.3.
+  `Expires`나 `Max-Age`가 있으면 영속 플래그가 참이 되어 그 시각까지 남는다 — §5.3 3단계. 사용자가 「세션을 넘겨 쿠키를 남기지 않음」을 고르면 받은 쿠키를 모두 영속 플래그가 거짓인 것처럼 다룬다 — §7.2.
+  RFC 6265는 「세션」을 두 뜻으로 쓴다 — 쿠키로 이어 가는 서버와의 「상태 있는 세션」(Abstract)과, 세션 쿠키가 지워지는 때를 정하는 사용자 에이전트의 「지금의 세션」(§4.1.2.2, §5.3)
+- (phase 86 step 12) **쿠키를 지우는 법**(§3.1, §4.1.2, §4.1.1, §5.2.2): 서버는 지울 쿠키와 같은 이름으로, 지난 날짜를 적은 `Expires`를 붙여 다시 보내면 쿠키를 지울 수 있다 — 처음 맡길 때와 `Path`·`Domain`이 같아야 그 쿠키가 지워진다 — §3.1, §4.1.2.
+  사용자 에이전트는 `Max-Age`가 0이거나 음수이면 쿠키를 곧바로 만료시킨다(가장 이른 시각을 만료 시각으로 둔다) — §5.2.2. 다만 §4.1.1의 서버 쪽 꼴은 `Max-Age` 값이 0이 아닌 숫자로 시작하게 정해 두었다 — RFC가 서버에 보이는 지우는 법은 지난 `Expires`이고, `Max-Age=0`은 브라우저가 곧바로 만료로 다루는 값으로 쓴다(MDN은 두 방법을 함께 든다 — 아래 MDN 항목)
+- (phase 86 step 12) **보안 — 평문으로 오갈 때**(§8.3): TLS 같은 안전한 채널로 보내지 않으면 `Cookie`·`Set-Cookie` 헤더의 내용은 암호화되지 않은 채 오간다 — 그래서 그 헤더에 든 민감한 정보는 엿보는 쪽에 그대로 드러나고, 중간에 끼어든 쪽이 헤더를 바꿀 수 있으며, 악의 있는 클라이언트는 보내기 전에 `Cookie`를 고칠 수 있다 — §8.3.
+  쿠키 내용을 암호화하고 서명해도 남의 쿠키를 다른 사용자 에이전트로 옮겨 쓰거나 나중에 다시 보내는 것은 막지 못한다. 보안이 더 필요한 서버는 쿠키를 안전한 채널로만 주고받고, 그때 모든 쿠키에 `Secure`를 붙이는 것이 좋다(SHOULD) — 붙이지 않으면 안전한 채널의 보호가 거의 쓸모없어진다 — §8.3.
+  §8.3의 예: 세션 식별자를 쿠키에 담고 대개 HTTPS로 쓰는 웹 메일 서버가 `Secure`를 붙이지 않으면, 네트워크 공격자가 사용자의 HTTP 요청을 가로채 그 서버로 가게 만들 수 있고, 그 요청에 실린 쿠키를 빼내 서버에 다시 보내 사용자의 메일을 읽을 수 있다 — `Secure`가 있었다면 그 평문 요청에 쿠키가 실리지 않는다
+- (phase 86 step 12) **세션 식별자를 쓰는 까닭과 한계**(§8.4 — 위 「(phase 85 step 4)」 줄을 보강): 상태 정보를 쿠키에 바로 넣어 두면 그것이 공격자 손에 들어가 읽히거나 재사용될 수 있으므로, 서버는 흔히 그때그때 만든 값(nonce) — 세션 식별자 — 만 쿠키에 담는다.
+  세션 식별자는 그 서버에 요청할 때 말고는 아무 뜻이 없는 값이라, 공격자가 쿠키 내용을 알아내도 피해가 줄어든다(쿠키에 담은 내용 자체가 민감할 수 있는 것과 다르다) — §8.4. 그래도 위험이 없지는 않다(세션 고정 공격 — 이름만, 쓰지 않는다)
+- (phase 86 step 12, 새로 받은 문서 없음 — RFC 9110 §3.3은 step 0이 같은 날 받은 텍스트판에서, X.200은 아래 항목의 기존 줄로 다시 봄) **OSI 세션 계층과 같은 낱말**(판정): 「세션」이라는 낱말이 같다는 것만으로는 둘이 같다거나 다르다는 근거가 되지 않는다. 근거는 두 쪽의 정의를 나란히 놓는 데서 온다 —
+  X.200의 세션 계층은 대화를 조직하고 동기를 맞추는 OSI의 한 계층이고(위 「ITU-T X.200」 항목의 §7.3.2.1 줄), RFC 9110은 HTTP가 믿을 수 있는 전송 계층이나 세션 계층의 연결 「위에서」 돈다고 적는다(§3.3 — 위 RFC 9110 항목의 「(phase 85 step 6)」 줄).
+  이 주제의 세션은 상태를 거의 기억하지 않는 HTTP 「위에서」 쿠키로 이어 가는 상태 있는 세션이고(Abstract), 서버가 세션 식별자를 열쇠로 찾는 사용자의 상태다(§8.4). 그래서 「이 세션은 OSI의 세션 계층과 이름만 같고 가리키는 것이 다르다」는 두 정의를 견준 한 줄로 쓸 수 있다.
+  둘 사이의 관계(이 세션이 어느 계층의 일인가)를 단정하는 말은 쓰지 않는다. TCP/IP 모델에 세션 계층이 따로 없다는 것은 강의 수정 이력 L25
+- (phase 86 step 12) **Secure와 HttpOnly를 함께 쓰는 예**(§3.1, §4.1.2.5, §4.1.2.6): §3.1의 예는 더 민감한 세션 식별자 쿠키에만 `Secure`와 `HttpOnly`를 함께 붙이고, 사용자의 언어 설정 쿠키에는 붙이지 않는다 — 세션 ID 쿠키에 둘을 함께 붙이는 권고의 근거로 쓸 수 있다(MDN의 권고와 함께 — 아래 MDN 항목).
+  `HttpOnly`는 `Secure`와 따로 동작하는 속성이라 한 쿠키에 둘 다 붙일 수 있다 — §4.1.2.6. `Secure`가 지키는 것은 쿠키의 기밀성뿐이다 — §4.1.2.5(보안 없는 채널에서 `Secure` 쿠키를 덮어쓰는 공격(§4.1.2.5, §8.6)은 범위 밖이라 쓰지 않는다)
+- (phase 86 step 12) 쓰지 않는 것: 날짜 해석 알고리즘(§5.1.1)과 2038년 문제, 호스트 이름 정규화(§5.1.2), 공개 접미사(§5.3 5단계), 쿠키의 크기·개수 제한과 넘쳤을 때 지우는 차례(§5.3·§6.1), 쿠키를 늘어놓는 차례(§5.4 2단계), 제3자 쿠키·추적(§7·§7.1), 만료 기간을 알맞게 잡으라는 권고(§7.3), 앰비언트 권한·CSRF·세션 고정(§8.1·§8.2·§8.4), 포트·스킴·형제 도메인의 격리와 DNS 의존(§8.5·§8.6·§8.7에서 `Path`를 뺀 나머지), `Cookie2`·`Set-Cookie2`(§9)
+- (phase 86 step 12) **한국어 이름**: cookie → 쿠키(강의 p480–p492, 면접 Q26·Q39, MDN 한국어판), attribute → 속성(MDN 한국어판 「Set-Cookie」 — 강의는 `Secure`·「HTTPOnly」를 「보안 기능」이라 부른다), user agent → 사용자 에이전트(위 RFC 9110 항목의 「(phase 86 step 0)」 한국어 이름 — 본문은 주로 「브라우저」),
+  session cookie → 세션 쿠키(MDN 한국어판), persistent cookie → 영속 쿠키(RFC의 persistent-flag, MDN 한국어판 「영속적인 쿠키」 — MDN 영문판은 permanent cookie라 부른다), session → 세션(강의 p489), session identifier·session ID → 세션 ID(강의 p489 「세션 ID」 — RFC는 session identifier, MDN은 session ID),
+  secure channel → 안전한 채널(본문은 「암호화한 연결」로 풀 수 있다), host-only cookie → 이름으로 쓰지 않는다(본문은 「`Domain`이 없는 쿠키」)
+  쓰일 곳: (phase 86 step 12에서 쓰일 곳) `http-cookie.cookie`(§1·§3·§4.1.2 — 쿠키의 뜻과 범위, 서버가 맡기고 돌려받는 차례, §5.4 — 맡긴 곳과 맞는 요청에만 싣는다), `http-cookie.set-cookie-header`(§3·§4.1·§4.1.1 — 꼴과 여러 줄·접지 않는다, §4.2.1·§4.2.2 — `Cookie`의 꼴·속성이 실리지 않는다, §4.1.2·§5.3 11단계 — 이름·도메인·경로가 같으면 바뀐다),
+  `http-cookie.cookie-domain-path`(§4.1.2.3·§5.1.3·§5.2.3·§5.3 6단계 — Domain, §4.1.2.4·§5.1.4·§5.2.4 — Path와 기본 경로, §4.1.2.4·§8.5·§8.6 — Path는 보안 장치가 아니다, 본문 예의 판정, 강의 수정 이력 L24), `http-cookie.cookie-lifetime`(§4.1.1·§4.1.2.1·§4.1.2.2·§5.3 — 만료·앞서는 쪽·세션 쿠키와 영속 플래그, §3.1·§5.2.2 — 지우는 법과 말의 세기, 「세션」의 두 뜻),
+  `http-cookie.session`(Abstract·§3.1·§8.4 — 세션 식별자만 담고 서버가 상태를 찾는다, 세션 식별자를 쓰는 까닭, 「세션」의 두 뜻, OSI 세션 계층과 견주는 한 줄), `http-cookie.cookie-security`(§8.3 — 평문으로 오갈 때의 세 위험과 웹 메일 예, §8.4), `http-cookie.secure-httponly`(§3.1·§4.1.2.5·§4.1.2.6·§5.4·§8.3 — 안전한 채널의 뜻, 함께 붙이는 예, 모든 쿠키에 `Secure`, 강의 수정 이력 L23), 강의 수정 이력 L66
 
 쓰인 곳: 강의 수정 이력 L23, L24
 
@@ -1806,6 +1866,18 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
   이것은 XSS 공격의 피해를 **줄인다** — 「HttpOnly」
 - `Domain` 값은 쿠키를 보내는 서버의 도메인이거나 그 상위 도메인이어야 하고, 이 규칙을 어긴 쿠키는 무시된다. 도메인을 정하면 하위 도메인이 늘 포함된다 — 「Domain=<domain-value>」
 - `Secure`는 `https:` 요청일 때만(localhost 제외) 쿠키를 보내게 한다 — 「Secure」
+- (phase 86 step 12, 2026-12-12 `index.json`을 IPv4로 받아 다시 읽음 — 문서 제목 「Set-Cookie header」, 고친 날 2026-09-01) **빠진 속성 — Expires·Max-Age·Path**(「Expires=<date>」·「Max-Age=<number>」·「Path=<path-value>」):
+  `Expires`는 쿠키의 최대 수명을 HTTP-date로 적고, 그 꼴은 `Date` 헤더와 같다. 적지 않으면 세션 쿠키가 되어 클라이언트가 꺼져 세션이 끝날 때 지워진다 — 다만 많은 브라우저가 닫기 전의 탭을 다음에 되살리는 기능을 갖고 있어, 그때 세션 쿠키도 함께 되살아난다(경고 상자). `Expires`는 서버의 시계로 적히므로 브라우저의 시계와 어긋날 수 있다.
+  `Max-Age`는 만료까지 남은 초이고, 0이나 음수면 곧바로 만료된다. 둘 다 있으면 `Max-Age`가 앞선다. `Path`는 쿠키를 실으려면 요청 URL에 들어 있어야 하는 경로이고, `/`를 디렉터리 구분자로 보아 그 아래 디렉터리도 맞는다 — `Path=/docs`는 `/docs`·`/docs/`·`/docs/Web/`에 맞고 `/`·`/docsets`·`/fr/docs`에는 맞지 않는다.
+  `Path`를 빼면 요청 URL의 경로를 기본값으로 쓴다 — 문서는 `/docs/Web/HTTP/index.html`에 대한 응답이면 `/docs/Web/HTTP/`가 된다고 예를 드는데, RFC 6265 §5.1.4의 규칙으로는 맨 오른쪽 `/` 앞까지인 `/docs/Web/HTTP`다(기본 경로는 RFC를 따른다 — 위 RFC 6265 항목의 Path 줄).
+  `Path`는 사이트의 부분마다 보낼 쿠키를 가르는 장치일 뿐 보안 장치가 아니라, 다른 경로에서 쿠키를 읽는 것을 막지 못한다 — 「Path=<path-value>」의 Note
+- (phase 86 step 12) **Domain 줄 보강**(「Domain=<domain-value>」·「Invalid domains」): `Domain`을 빼면 쿠키는 그것을 보낸 호스트에만 돌아가고(문서는 이것을 host-only cookie라 부른다) 그 하위 도메인에는 가지 않는다 — 그래서 `Domain`을 적은 쪽이 범위가 더 넓다.
+  맡긴 서버를 포함하지 않는 도메인이나 맡긴 서버의 하위 도메인을 `Domain`에 적은 쿠키는 거부된다. `com`·`co.uk` 같은 공개 접미사도 값으로 쓸 수 없다(이름만 — 쓰지 않는다)
+- (phase 86 step 12) **Secure 줄 보강**(「Secure」의 본문과 Note): `Secure`는 쿠키를 `https:` 요청에만 실어, 연결 중간에 끼어드는 공격(manipulator in the middle)에 더 잘 버티게 한다. 그러나 `Secure`가 쿠키 속 민감한 정보에 닿는 길을 모두 막는다고 여기면 안 된다 — 클라이언트의 하드 디스크에 손댈 수 있는 사람이나, `HttpOnly`가 없을 때의 자바스크립트는 그 쿠키를 읽고 고칠 수 있다.
+  보안이 없는 사이트(`http:`)는 `Secure` 쿠키를 만들 수 없다 — RFC 6265에는 없고 MDN이 적는 브라우저의 규칙이다(그래서 `Secure` 쿠키를 맡기는 예는 `https`로 받은 응답으로 둔다). `SameSite`·`Partitioned`·쿠키 이름 접두사는 쓰지 않는다
+- (phase 86 step 12) **세션 쿠키와 영속 쿠키의 예**(「Examples」의 「Session cookie」·「Permanent cookie」): `Expires`·`Max-Age`가 없는 쿠키는 세션 쿠키이고 클라이언트가 꺼질 때 지워진다. 문서가 permanent cookie라 부르는 쿠키는 `Expires`의 날짜나 `Max-Age`의 시간이 지나면 지워지고, 클라이언트를 닫는다고 지워지지는 않는다
+- (phase 86 step 12) **한국어 이름**: 위 RFC 6265 항목의 「(phase 86 step 12)」 한국어 이름 줄과 같다 — 한국어판 「Set-Cookie」(2025-10-09)는 attribute를 「속성」으로 옮긴다
+  쓰일 곳: (phase 86 step 12에서 쓰일 곳) `http-cookie.cookie-domain-path`(Domain을 빼면 맡긴 호스트에만, Path의 맞춤과 기본값, Path는 보안 장치가 아니다), `http-cookie.cookie-lifetime`(`Expires`의 꼴은 `Date`와 같다, `Max-Age` 0 이하, 앞서는 쪽, 세션 복원으로 세션 쿠키가 남는 경우 — 말의 세기), `http-cookie.secure-httponly`(`Secure`의 한계, `http:`는 `Secure` 쿠키를 만들 수 없다 — 예의 조건)
 
 쓰인 곳: 강의 수정 이력 L23, L24
 
@@ -3147,6 +3219,7 @@ RFC 5737·3849·9637은 Informational, RFC 2606은 BCP 32다.
 (phase 77 step 2) `ports.well-known-ports`(RFC 2606 §3 — DNS 항목의 예 `www.example.com`과 웹 주소의 예 `http://www.example.com:8080/`), `ports.client-server-ports`(RFC 5737 §3 — 클라이언트 `192.0.2.10`·`192.0.2.11`, 서버 `198.51.100.10`), 문항 n174(`www.example.com`)·n175(`192.0.2.20`·`198.51.100.20`)
 (phase 79 step 0에서 쓰일 곳) `phases/79-network-dns-linux-servers/guide.md` 「예시 값」 — `dns`·`linux-servers`의 본문·문항·도식에 쓰는 주소(RFC 5737)와 이름(RFC 2606 §3 — `example.com`은 문서의 예로 쓰라고 남겨 둔 **2단계 도메인 이름**이다. 「2단계 도메인」이라는 말의 근거로도 쓴다 — 강의 p342의 Second Level Domain)
 (phase 85 step 0에서 쓰일 곳) `phases/85-network-uri-http-messages/guide.md` 「예시 값」 — `uri-web-server`의 본문·문항·도식에 쓰는 이름(RFC 2606 §3 — `www.example.com`, `mailto:help@example.com`의 `example.com`)과, IPv6 주소를 대괄호로 감싼 호스트를 예로 들 때의 주소(RFC 3849 — `2001:db8::`로 시작하는 주소)
+(phase 86 step 12에서 쓰일 곳) `phases/86-network-headers-cache-cookie/guide.md` 「예시 값」 — `http-cookie`의 본문·문항·도식이 쿠키가 실리지 않는 다른 사이트로 쓰는 `www.example.org`(RFC 2606 §3 — `example.org`도 문서의 예로 쓰라고 남겨 둔 2단계 도메인 이름이다)와, `Domain=example.com`의 하위 도메인으로 쓰는 `shop.example.com`
 
 ## (phase 73 step 1) RFC 826 — An Ethernet Address Resolution Protocol
 https://www.rfc-editor.org/rfc/rfc826
@@ -10829,3 +10902,55 @@ https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/304
 쓰일 곳: (phase 86 step 6에서 쓰일 곳) `http-cache.http-caching`(캐시가 하는 일과 얻는 것 — 빨라지고 서버의 부담이 준다, 브라우저 캐시가 가장 흔한 예, 정적 파일이 가장 잘 맞는다(면접 Q34), 나이는 TTL과 비슷하다 — DNS 캐시와 견줄 때), `http-cache.private-shared-cache`(두 캐시의 뜻, 개인 응답이 공유 캐시에서 새는 일, `private`, 쿠키만으로는 개인 응답이 되지 않는다, 프록시 캐시),
 `http-cache.cache-control`(꼴·대소문자·쉼표·인자, 요청 지시어는 강제 새로 고침 때 붙는 `no-cache` 정도로 한 줄), `http-cache.no-cache-no-store`(`no-cache`는 캐시하지 말라가 아니다, 언제 무엇을 — `private`·`no-cache`·`no-store`, `no-store`는 이미 저장된 것을 지우지 않는다), `http-cache.freshness`(신선함·오래됨·나이, `max-age`는 만든 때부터, `Expires`와 그 내력, 어림한 캐싱 — L65),
 `http-cache.cache-validation`(오래된 응답은 버리지 않고 검증한다, 조건부 요청과 검증자 둘, 304는 본문 없이 헤더만, 바뀌었으면 200과 새 판), `http-cache.last-modified`(뜻·꼴, GET·HEAD에만, 시각의 한계와 ETag가 생긴 까닭, 덜 정확한 대비책), `http-cache.etag`(판을 가리키는 식별자, 바뀌면 새 값, 만드는 방법은 정해지지 않았다, 같으면 304·다르면 200, 둘이 함께면 `If-None-Match`가 앞선다)
+
+## (phase 86 step 12) MDN — Using HTTP cookies, Cookie, Secure cookie configuration, Document: cookie property, Django Tutorial Part 7: Sessions framework, 용어집(Cookie·Cross-site scripting (XSS)·Session hijacking)
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies
+https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cookie
+https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/Cookies
+https://developer.mozilla.org/en-US/docs/Web/API/Document/cookie
+https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Django/Sessions
+https://developer.mozilla.org/en-US/docs/Glossary/Cookie
+https://developer.mozilla.org/en-US/docs/Glossary/Cross-site_scripting
+https://developer.mozilla.org/en-US/docs/Glossary/Session_Hijacking
+
+판: MDN 영문판, 문서마다 `index.json`을 IPv4로 받아 읽었다(2026-12-12). 문서 제목과 고친 날 — 「Using HTTP cookies」 2026-11-17, 「Cookie header」 2026-09-01, 「Secure cookie configuration」 2026-02-11, 「Document: cookie property」 2026-06-15, 「Django Tutorial Part 7: Sessions framework」 2026-10-29, 용어집 「Cookie」 2025-07-11·「Cross-site scripting (XSS)」 2026-09-17·「Session hijacking」 2026-08-15.
+한국어 이름을 고르려고 한국어판 「HTTP 쿠키」(2025-07-07)·「Set-Cookie」(2025-10-09)·「Cookie」(2026-04-09)와 용어집 「크로스 사이트 스크립팅」(2025-07-24)·「세션 하이재킹」(2023-10-07)에서 낱말만 확인했다 — 한국어판 「HTTP 쿠키」는 절 구성부터 영문판과 달라(「세션 하이재킹과 XSS」·「Do-Not-Track」 절이 따로 있다) 사실은 영문판과 RFC로만 확인한다.
+「Django Tutorial Part 7」은 한 서버 프레임워크의 학습 문서라, 그 프레임워크의 동작(설정·저장 위치·API)은 쓰지 않고 「What are sessions?」 절이 말하는 세션의 일반적인 뜻만 쓴다.
+
+- **쿠키의 뜻과 쓰임 셋**(「Using HTTP cookies」 도입·「What cookies are used for」): 서버가 브라우저에 보내 두는 작은 데이터 조각이 쿠키이고, 브라우저는 이것을 간직했다가 같은 서버로 가는 뒤의 요청에 실어 돌려준다 — HTTP는 기본으로 상태를 기억하지 않으므로, 웹 응용은 이 적은 양의 데이터로 앞의 상태를 잇는다.
+  서버는 흔히 쿠키의 내용으로 여러 요청이 같은 브라우저(사용자)에게서 왔는지 가려, 그 사용자에게 맞춘 응답이나 누구에게나 같은 응답을 돌려준다. 문서가 드는 쓰임은 셋이다 — 세션 관리(로그인 상태, 장바구니, 게임 점수처럼 서버가 기억해야 하는 사용자 세션의 정보), 개인 설정(화면 언어·테마 같은 사용자의 선호), 추적(사용자의 행동을 기록하고 분석함)
+- **로그인과 세션 ID의 차례**(「What cookies are used for」): 사용자가 로그인 정보를 서버에 보낸다 → 맞으면 서버가 로그인 상태를 기록한 세션 ID를 든 쿠키를 응답에 실어 보낸다 → 사용자가 같은 사이트의 다른 페이지로 가면 브라우저가 그 쿠키를 요청에 함께 보낸다 →
+  서버가 세션 ID를 확인해 아직 유효하면 그 사용자에게 맞춘 페이지를, 유효하지 않으면 세션 ID를 지우고 누구에게나 같은 페이지나 다시 로그인하라는 안내를 보낸다
+- **쿠키는 스크립트도 만든다**(「Using HTTP cookies」 도입·「Updating cookie values」, 「Cookie header」 도입, 용어집 「Cookie」): 브라우저는 쿠키를 저장하는 것 말고도 새 쿠키를 만들거나 있는 쿠키를 고칠 수 있다 — 서버는 `Set-Cookie`로, 페이지의 자바스크립트는 `Document.cookie`(나 Cookie Store API)로 쿠키를 만들고 고친다.
+  `Cookie` 요청 헤더에는 서버가 `Set-Cookie`로 보낸 쿠키와 자바스크립트로 만든 쿠키가 함께 실린다. 강의 수정 이력 L66의 근거다(스크립트 API의 사용법은 쓰지 않는다)
+- **저장한 쿠키를 보는 곳**(「Using HTTP cookies」 「Data storage」의 Note): 저장된 쿠키는 Firefox 개발자 도구의 저장소 검사기나 Chrome 개발자 도구의 Application 패널에서 볼 수 있다 — 강의 p483의 「개발자 도구에서 볼 수 있다」의 근거다(메뉴의 이름과 차례는 브라우저와 판마다 다르므로 쓰지 않는다).
+  RFC 6265 §7.2도 많은 사용자 에이전트가 저장한 쿠키를 사용자가 살펴볼 수 있는 화면을 둔다고 적는다
+- **Set-Cookie와 Cookie의 차례와 여러 쿠키**(「Creating, removing, and updating cookies」, 「Cookie header」 「Syntax」·「Cookies with the same name」): 서버는 응답에 `Set-Cookie`를 하나 이상 싣고, 줄마다 쿠키 하나를 맡긴다. 브라우저는 새 요청을 보낼 때 그 도메인에 저장해 둔 쿠키를 대개 `Cookie` 헤더에 담아 돌려보내고, 짝들은 `; `(쌍반점과 공백)로 나뉜다.
+  `Cookie`에는 속성이 실리지 않고 쿠키의 차례도 정해져 있지 않아, 서버는 헤더만으로 쿠키의 경로·도메인을 알 수 없다. `Path`나 `Domain`이 다르면 같은 이름의 쿠키가 여럿 있을 수 있고, 요청에 둘 다 맞으면 함께 실린다 — 「Cookies with the same name」(그 쪽의 예는 옮기지 않는다)
+- **같은 이름으로 다시 보내면 바뀐다**(「Updating cookie values」): 서버는 있는 쿠키의 이름에 새 값을 붙인 `Set-Cookie`를 보내 쿠키 값을 바꿀 수 있다 — 예로 사용자가 설정을 바꾼 것을 반영할 때(RFC 6265 §4.1.2·§5.3 11단계 — 이름·도메인·경로가 같아야 바뀐다)
+- **유효 기간과 지우기**(「Removal: defining the lifetime of a cookie」): `Expires`·`Max-Age`가 있는 쿠키는 그 날짜나 그 기간이 지나면 지워지고, 둘 다 없는 세션 쿠키는 지금의 세션이 끝날 때 지워진다. 「지금의 세션」이 언제 끝나는지는 브라우저가 정하고, 다시 시작할 때 세션을 되살리는 브라우저에서는 세션 쿠키가 끝없이 남을 수도 있다.
+  `Max-Age`가 덜 틀리고 둘 다 있으면 앞선다 — `Expires`의 시각은 서버와 브라우저의 시계가 다르면 어긋날 수 있다. 쿠키를 곧바로 지우려면 같은 이름·경로·(적었다면) 도메인으로 다시 보내면서 `Expires`에 지난 날짜를 적거나 `Max-Age`를 0이나 음수로 둔다
+- **보안 — 사용자가 보고 고칠 수 있다, 빼앗긴 세션 ID**(「Security」): 쿠키에 담은 값은 기본으로 사용자가 모두 볼 수 있고 바꿀 수도 있다. 쿠키가 잘못 쓰이면 — 나쁜 사람이 읽거나 바꾸거나, 보내면 안 되는 도메인으로 가면 — 그 결과는 귀찮은 정도부터 아주 큰 피해까지 이를 수 있다.
+  예로 범죄자가 세션 ID를 훔쳐 그 값으로 쿠키를 두면, 다른 사람으로 로그인한 것처럼 보여 그 사람의 계정을 가로챌 수 있다
+- **Secure와 HttpOnly로 막기**(「Block access to your cookies」): `Secure`가 붙은 쿠키는 HTTPS로 암호화한 요청에만 실리고 보안이 없는 HTTP로는 가지 않아(localhost는 예외), 연결 중간에 끼어든 공격자가 쉽게 얻지 못한다. `Secure`가 쿠키 속 정보에 닿는 길을 모두 막지는 않는다(위 MDN 「Set-Cookie」 항목의 「(phase 86 step 12)」 Secure 줄).
+  `HttpOnly`가 붙은 쿠키는 `Document.cookie` 같은 자바스크립트로 읽을 수 없고 서버에 닿을 때만 쓰인다 — 사용자 세션을 이어 주는 쿠키에는 `HttpOnly`를 붙여야 한다고 문서는 권하고, 이것이 XSS 공격의 피해를 줄이는 데 돕는다고 적는다(L23의 처리와 맞다).
+  민감한 정보를 쿠키에 바로 담기보다 서버가 찾아보는 뜻 없는 식별자(opaque identifier)를 담는 방법을 든다 — 「Block access to your cookies」의 Note(같은 Note가 드는 JSON Web Token은 쓰지 않는다). 면접 Q39의 「중요한 개인정보는 쿠키에 담지 않는다」의 근거로 쓸 수 있다
+- **Domain·Path가 정하는 범위**(「Define where cookies are sent」): `Domain`과 `Path`가 쿠키를 보낼 URL의 범위를 정한다. `Domain`을 적으면 그 서버와 하위 도메인으로, 빼면 쿠키를 맡긴 서버로만(하위 도메인 제외) 간다. 서버는 `Domain`을 자기 도메인이나 상위 도메인으로만 둘 수 있다. `Path=/docs`의 맞춤 예와 「보안 장치가 아니다」는 위 MDN 「Set-Cookie」 항목의 줄과 같다
+- **세션 ID 쿠키에 두 속성을 함께**(「Secure cookie configuration」 「Problem」·「Solution」·「Examples」): 쿠키에는 흔히 세션 식별자 같은 민감한 정보가 들어 있어 남이 손에 넣으면 문제가 생기므로, 쿠키에 닿는 길을 되도록 좁히라고 권한다 — `Secure`는 늘 붙이고, 자바스크립트가 읽을 필요가 없는 쿠키에는 `HttpOnly`를 붙이며, 특히 세션 식별자가 든 쿠키는 XSS로 빼앗기지 않게 자바스크립트가 읽지 못하게 한다.
+  세션 식별자는 되도록 빨리 만료되게 하라고 하고, `Expires`·`Max-Age`가 둘 다 없으면 사용자가 브라우저를 닫을 때까지 남는다고 적는다. 예로 지금 호스트에만 쓰이고 브라우저를 닫으면 사라지는 세션 식별자 쿠키에 `Path=/; Secure; HttpOnly`를 붙인다 — `http-cookie.secure-httponly`의 「세션 ID 쿠키에는 둘을 함께」 권고의 근거다(쿠키 이름 접두사·`SameSite`는 쓰지 않는다)
+- **쿠키를 빼앗는 길과 HttpOnly**(「Document: cookie property」 「Security」): 웹 응용은 흔히 쿠키로 사용자와 그 사용자의 로그인한 세션을 가려내므로, 쿠키를 빼앗기면 그 세션을 가로채이게 된다. 흔한 길은 사회 공학과 응용의 XSS 약점이다 — 끼어든 스크립트가 `document.cookie`를 읽어 다른 서버로 보낸다. `HttpOnly`가 자바스크립트에서 쿠키 값을 읽지 못하게 해 이 공격을 누그러뜨린다.
+  같은 절은 `path`가 다른 경로에서 쿠키를 읽는 것을 막지 못한다고 적는다(숨긴 iframe의 예는 쓰지 않는다)
+- **세션의 일반적인 뜻**(「Django Tutorial Part 7」 「What are sessions?」): HTTP는 상태를 기억하지 않아 사이트가 한 클라이언트와 이어지는 관계를 따라가려면 그 장치를 스스로 갖춰야 하고, 세션은 사이트와 한 브라우저 사이의 「상태」를 이어 가는 장치다 — 브라우저마다 데이터를 저장해 두고 그 브라우저가 올 때마다 꺼내 쓰게 한다.
+  쿠키에는 특별한 세션 ID만 담아 브라우저마다의 세션을 가려내고, 실제 세션 데이터는 서버 쪽에 둔다 — 문서는 이것이 데이터를 쿠키에 담는 것보다 안전하다고 적는다(쿠키에 담은 데이터는 악의 있는 사용자에게 더 쉽게 드러난다). 강의 p489의 「세션은 서버가 저장·관리」와 맞다. 서버 쪽 저장 위치(데이터베이스·캐시·파일)와 그 프레임워크의 API는 쓰지 않는다
+- **세션 하이재킹**(용어집 「Session hijacking」): 공격자가 남의 유효한 세션 ID를 손에 넣어, 그 사용자가 쓰던 세션을 자기 것처럼 이어 쓰는 것이다. 일어나는 까닭으로 약한 세션 ID 생성 방식, 짧은 세션 ID, 끝이 없는 세션 만료 시간, 평문 전송 등을 들고,
+  막는 방법으로 인증 쿠키를 HTTPS로 주고받기, 로그인에 성공한 뒤 세션 ID 만들기, 세션 키로 긴 무작위 수나 글자열 쓰기, 사용자가 세션을 끝낼 수 있는 로그아웃 기능을 든다 — 세션 ID는 짐작하기 어려운 값(길고 무작위인 값)이어야 한다는 근거다.
+  같은 용어집이 말하는 TCP 세션 하이재킹과 그 절차(패킷 엿보기·연결 끊기·패킷 끼워 넣기), SSH는 쓰지 않는다
+- **크로스 사이트 스크립팅(XSS)**(용어집 「Cross-site scripting (XSS)」): 공격자가 꾸민 코드가 대상 사이트의 페이지 안에서 그 사이트의 코드와 같은 자격으로 실행되게 하는 공격이다. 그렇게 실행된 코드는 사이트의 코드가 하는 일을 무엇이든 할 수 있어, 불러온 페이지의 내용을 읽고 바꾸거나 사용자의 자격 증명이 실린 HTTP 요청을 보내 사용자인 척하거나 민감한 데이터에 닿을 수 있다.
+  XSS는 사이트가 공격자가 꾸밀 수 있는 입력을 받아, 실행되지 않게 처리하지 않은 채 페이지에 넣을 때 일어난다(공격의 갈래와 막는 법은 쓰지 않는다)
+- 쓰지 않는 것: 웹 스토리지·IndexedDB, 쿠키의 크기·개수 제한, `Clear-Site-Data`와 좀비 쿠키, 세션 고정과 로그인할 때마다 세션 쿠키를 새로 보내라는 권고, `SameSite`·쿠키 이름 접두사·`Partitioned`(CHIPS)·제3자 쿠키·추적과 법규, `fetch()`·`XMLHttpRequest`와 CORS에서의 쿠키, 요청의 `Cookie` 헤더를 손수 바꾸지 못한다는 것,
+  각 쪽의 예시 메시지와 값(`yummy_cookie=chocolate`, `id=a3fWa`, `mozilla.org`, `MOZSESSIONID` 등 — 본문은 guide.md의 예시 값을 쓴다), 브라우저 호환 표, MDN 「Cross-site scripting (XSS)」 공격 문서(`Web/Security/Attacks/XSS`, 2026-12-07 — 읽었으나 쿠키를 말하지 않아 용어집으로 충분하다)
+- **한국어 이름**: cookie → 쿠키, session cookie → 세션 쿠키, permanent cookie → 영속 쿠키(한국어판 「영속적인 쿠키」 — 위 RFC 6265 항목의 한국어 이름 줄), session ID → 세션 ID(강의 p489), session hijacking → 세션 하이재킹(한국어판 용어집 제목), cross-site scripting → 크로스 사이트 스크립팅(한국어판 용어집 제목 — 본문은 「XSS(크로스 사이트 스크립팅)」로 풀고, 한국어판 「Set-Cookie」의 「사이트 간 스크립팅」은 쓰지 않는다),
+  opaque identifier → 이름으로 쓰지 않는다(본문은 「그 자체로는 뜻이 없는 식별 값」), manipulator in the middle → 이름으로 쓰지 않는다(본문은 「연결 중간에 끼어든 공격자」), developer tools → 개발자 도구(강의 p483)
+
+쓰일 곳: (phase 86 step 12에서 쓰일 곳) `http-cookie.cookie`(뜻과 쓰임 셋, 스크립트도 만든다 — L66, 개발자 도구에서 볼 수 있다 — 강의 p483), `http-cookie.set-cookie-header`(줄마다 쿠키 하나, `Cookie`의 꼴·속성 없음·같은 이름의 쿠키, 같은 이름으로 다시 보내면 바뀐다), `http-cookie.cookie-domain-path`(Domain·Path의 범위), `http-cookie.cookie-lifetime`(세션 쿠키·영속 쿠키, 세션 복원, 앞서는 쪽과 까닭, 지우는 법),
+`http-cookie.session`(로그인과 세션 ID의 차례, 세션의 일반적인 뜻 — 서버 쪽에 두고 쿠키에는 ID만, 세션 ID는 길고 무작위인 값), `http-cookie.cookie-security`(사용자가 보고 고칠 수 있다, 빼앗긴 세션 ID로 그 사용자인 척한다 — 세션 하이재킹, 빼앗는 길 — 평문 전송·XSS, 민감한 정보 대신 뜻 없는 식별자, XSS의 뜻), `http-cookie.secure-httponly`(두 속성의 일과 한계, 세션 ID 쿠키에 함께 붙이는 권고, L23)
