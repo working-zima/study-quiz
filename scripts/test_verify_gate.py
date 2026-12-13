@@ -53,7 +53,7 @@ def repo(tmp_path):
     def npm_calls():
         return log.read_text().splitlines() if log.exists() else []
 
-    return SimpleNamespace(root=root, env=env, npm_calls=npm_calls)
+    return SimpleNamespace(root=root, env=env, npm_calls=npm_calls, git=git)
 
 
 def hook(repo, event, agent="claude", **ids):
@@ -91,6 +91,22 @@ def test_claude_change_reverted_within_turn_skips(repo):
     hook(repo, "UserPromptSubmit", prompt_id="p1")
     (repo.root / "a.txt").write_text("changed in turn\n")
     (repo.root / "a.txt").write_text("dirty before turn\n")
+    hook(repo, "Stop", prompt_id="p1")
+    assert repo.npm_calls() == []
+
+
+@pytest.mark.parametrize("action", ["stage", "commit tracked", "commit untracked"])
+def test_claude_turn_that_only_stages_or_commits_skips(repo, action):
+    # 스테이징·커밋은 파일 내용을 바꾸지 않는다. 다른 미커밋 변경이 남아 있어도 건너뛴다.
+    (repo.root / "b.txt").write_text("untracked before turn\n")
+    hook(repo, "UserPromptSubmit", prompt_id="p1")
+    if action == "stage":
+        repo.git("add", "a.txt")
+    elif action == "commit tracked":
+        repo.git("commit", "-qam", "commit a")
+    else:
+        repo.git("add", "b.txt")
+        repo.git("commit", "-qm", "commit b")
     hook(repo, "Stop", prompt_id="p1")
     assert repo.npm_calls() == []
 

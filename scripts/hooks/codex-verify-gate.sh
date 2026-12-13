@@ -25,15 +25,16 @@ fi
 
 cd "$ROOT" || { printf '%s\n' "$ALLOW"; exit 0; }
 
-# 턴 시작과 종료의 staged·unstaged diff 및 미추적 파일 경로와 내용을 비교한다.
+# 턴 시작과 종료의 워킹 트리 내용(미추적 파일 포함, .gitignore 제외)을 트리 해시로 비교한다.
+# 커밋·스테이징은 내용을 바꾸지 않으므로 바뀐 것으로 치지 않는다.
+# 실제 인덱스를 복사한 임시 인덱스에 담으므로 실제 인덱스는 건드리지 않는다.
 worktree_snapshot() (
-  set -o pipefail
-  {
-    git diff --cached --binary --no-ext-diff --no-textconv &&
-    git diff --binary --no-ext-diff --no-textconv &&
-    git ls-files --others --exclude-standard -z &&
-    git ls-files --others --exclude-standard -z | xargs -0 -r git hash-object --no-filters --
-  } | git hash-object --stdin
+  INDEX=$(git rev-parse --git-path index) || exit 1
+  TMP_INDEX=$(mktemp) || exit 1
+  trap 'rm -f -- "$TMP_INDEX"' EXIT
+  if [ -f "$INDEX" ]; then cp -- "$INDEX" "$TMP_INDEX" || exit 1; else rm -f -- "$TMP_INDEX"; fi
+  GIT_INDEX_FILE="$TMP_INDEX" git add -A -- . 2>/dev/null &&
+    GIT_INDEX_FILE="$TMP_INDEX" git write-tree
 )
 
 EVENT=$(printf '%s' "$INPUT" | jq -r '.hook_event_name // empty')
