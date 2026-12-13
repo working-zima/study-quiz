@@ -358,6 +358,7 @@ import { ReservedAddressesDiagram } from './ReservedAddressesDiagram'
 import { ResolutionStepsDiagram } from './ResolutionStepsDiagram'
 import { ResolvConfDiagram } from './ResolvConfDiagram'
 import { ResourceGroupScopeDiagram } from './ResourceGroupScopeDiagram'
+import { ResourceHierarchyOverviewDiagram } from './ResourceHierarchyOverviewDiagram'
 import { ResourceHealthDiagram } from './ResourceHealthDiagram'
 import { ResourceManagerDiagram } from './ResourceManagerDiagram'
 import { ResourceMonitorDiagram } from './ResourceMonitorDiagram'
@@ -1100,14 +1101,15 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
 
 // 개념 id → 그 개념의 한 줄 요약 바로 아래, 본문보다 앞에 붙는 표(UI_GUIDE 「비교표」의 예외).
 // 본문 뒤의 도식·표와 달리, 주제 첫머리에서 무엇을 고를지 먼저 보인다.
-export const summaryFiguresByConceptId: Record<string, ComponentType> = {
+// 주제 전체의 짜임을 먼저 보일 개관 도식도 이 자리에 둘 수 있다. 배열이면 순서대로 붙이고, 도식을 표보다 앞에 둔다.
+export const summaryFiguresByConceptId: Record<string, ComponentType | ComponentType[]> = {
   'azure-cloud-computing.cloud-computing': CloudComputingReviewTable,
   'azure-cloud-models.cloud-models': CloudModelsReviewTable,
   'azure-cloud-benefits.high-availability': CloudBenefitsReviewTable,
   'azure-service-types.shared-responsibility-model': ServiceTypesReviewTable,
   'azure-sla-lifecycle.sla': SlaLifecycleReviewTable,
   'azure-regions-zones.datacenter': RegionsReviewTable,
-  'azure-resource-hierarchy.resource': ResourceScopeTable,
+  'azure-resource-hierarchy.resource': [ResourceHierarchyOverviewDiagram, ResourceScopeTable],
   'azure-compute.virtual-machines': ComputeReviewTable,
   'azure-virtual-networking.virtual-network': VirtualNetworkingReviewTable,
   'azure-network-protection.network-security-groups': NetworkProtectionReviewTable,

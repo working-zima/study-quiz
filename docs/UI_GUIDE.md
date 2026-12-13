@@ -797,6 +797,9 @@ EMR·Glue·Athena·Lake Formation 도식 다섯(phase 62), IAM 도식 여덟(pha
 
 - **요약 바로 아래의 표.** `registry`의 `summaryFiguresByConceptId`에 둔 표는 개념의 한 줄 요약과 본문 사이에 붙는다.
   Azure 거버넌스, 관리 도구, 모니터링, 비용 관리의 도구 선택표와 ARM과 코드형 인프라의 용어별 역할 표, Azure 비용 요인과 가격 계산기 개요표가 이 자리에 있다.
+  주제 전체의 짜임을 먼저 알아야 본문이 읽히는 주제는 이 자리에 개관 도식을 둘 수 있다. 리소스 계층의 첫 개념 「리소스」는 테넌트 루트 그룹·관리 그룹·구독·리소스 그룹이
+  차례로 다음 층을 담는 중첩 상자(`ResourceHierarchyOverviewDiagram`, 정적 도식)를 적용 범위 표 앞에 둔다(사용자 결정 2026-12-13). 한 개념에 둘 이상이면 registry 값을 배열로 두고,
+  본문 뒤와 같이 도식을 표보다 앞에 둔다. 담는 관계는 이 개관 도식이, 정책·역할 할당의 상속은 마지막 개념의 `HierarchyInheritanceDiagram`이 맡는다.
 - **표 바로 가기.** 표에 `shortcut`(`id`·`label`)이 있으면 개념 읽기 머리(주제 제목 아래)에 그 표로 가는 링크를 두고, 표 `figure`에 그 `id`와
   `scroll-mt-24`를 단다. 링크는 `#/과목/topic/주제#id`이고, `ConceptReadPage`의 해시 effect가 스크롤과 초점을 옮긴다.
   표와 검색 결과가 가리키는 읽기 화면의 개념에는 `tabIndex={-1}`을 두어 다음 Tab이 목적지부터 이어지게 한다.

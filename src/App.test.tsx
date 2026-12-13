@@ -425,12 +425,14 @@ describe('App routes', () => {
       expect(review.nextElementSibling?.firstElementChild).toHaveTextContent(/^네트워크 보안 그룹\(NSG, Network Security Group\)/)
     })
 
-    it('리소스 계층은 첫 개념의 요약과 본문 사이에 적용 범위 표를 보여 준다', () => {
+    it('리소스 계층은 첫 개념의 요약과 본문 사이에 전체 계층 도식과 적용 범위 표를 차례로 보여 준다', () => {
       window.history.replaceState(null, '', '#/azure/topic/azure-resource-hierarchy')
       render(<App />)
 
+      const overview = screen.getByRole('figure', { name: '테넌트 루트 그룹부터 리소스까지, 리소스 계층의 각 층이 바로 아래 층을 담는 모습을 한눈에 보는 도식' })
       const table = screen.getByRole('figure', { name: '리소스 계층과 적용 범위' })
-      expect(within(table.previousElementSibling as HTMLElement).getByRole('heading', { name: '리소스' })).toBeInTheDocument()
+      expect(within(overview.previousElementSibling as HTMLElement).getByRole('heading', { name: '리소스' })).toBeInTheDocument()
+      expect(overview.nextElementSibling).toBe(table)
       expect(table.nextElementSibling?.firstElementChild).toHaveTextContent(/^리소스\(resource\)는 Azure를 이루는 기본 단위다\./)
     })
 

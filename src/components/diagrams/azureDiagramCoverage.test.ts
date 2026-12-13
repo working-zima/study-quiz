@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { describe, expect, it } from 'vitest'
 import { azureSubject } from '../../data/azure'
-import { diagramsByConceptId } from './registry'
+import { diagramsByConceptId, summaryFiguresByConceptId } from './registry'
 
 // Azure 과목은 주제마다 도식이 하나 이상이다. 구조·흐름이 있는 개념(지역과 가용성 영역, 리소스 계층, 공동 책임 같은 것)에는
 // 개념마다 두지만, 어느 개념이 그런지는 각 phase의 설계가 정하므로 이 테스트는 주제 단위만 본다. 비교표는 도식을 대신하지 않는다
@@ -62,5 +62,17 @@ describe('Azure 주제의 도식', () => {
     )
 
     expect(orphans).toEqual([])
+  })
+
+  it('요약 자리에 도식과 표가 함께 붙은 Azure 개념도 도식을 모두 표보다 앞에 둔다', () => {
+    const misordered = conceptIds.filter((conceptId) => {
+      const entry = summaryFiguresByConceptId[conceptId]
+      const kinds = (entry === undefined ? [] : Array.isArray(entry) ? entry : [entry]).map(kindOf)
+      const lastDiagram = kinds.lastIndexOf('diagram')
+      const firstTable = kinds.indexOf('table')
+      return lastDiagram !== -1 && firstTable !== -1 && firstTable < lastDiagram
+    })
+
+    expect(misordered).toEqual([])
   })
 })

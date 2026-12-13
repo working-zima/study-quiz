@@ -1,5 +1,31 @@
 {
   "diagrams": {
+    "overview": {
+      "label": "테넌트 루트 그룹부터 리소스까지, 리소스 계층의 각 층이 바로 아래 층을 담는 모습을 한눈에 보는 도식",
+      "svgLabel": "테넌트 루트 그룹 박스 안에 관리 그룹 박스가, 그 안에 구독 박스가, 그 안에 리소스 그룹 박스가 있고, 리소스 그룹 안에 VM·가상 네트워크·데이터베이스가 있다",
+      "question": "VM 한 대는 어떤 묶음들 안에 들어 있을까?",
+      "idleCaption": "VM·가상 네트워크·데이터베이스 같은 리소스는 저마다 리소스 그룹 하나에 들어가고, 리소스 그룹은 구독 안에 만든다. 구독은 관리 그룹으로 묶으며, 관리 그룹과 구독은 모두 테넌트마다 하나뿐인 테넌트 루트 그룹 아래로 모인다. 관리 그룹은 안에 다른 관리 그룹을 넣어 여러 단계로 쌓을 수 있지만, 리소스 그룹 안에는 다른 리소스 그룹을 둘 수 없다.",
+      "legend": "박스는 그 안에 든 것을 담는 단위다. 층마다 하나씩만 그렸지만 관리 그룹·구독·리소스 그룹·리소스는 여럿 둘 수 있다. 일부 리소스 유형은 리소스 그룹이 아니라 구독·관리 그룹·테넌트 범위에 직접 배포된다.",
+      "nodes": {
+        "vm": "VM",
+        "vnet": "가상 네트워크",
+        "db": "데이터베이스"
+      },
+      "groups": {
+        "root": "테넌트 루트 그룹",
+        "mg": "관리 그룹",
+        "sub": "구독",
+        "rg": "리소스 그룹"
+      },
+      "scenarios": [],
+      "sources": [
+        "azure-resource-hierarchy.resource",
+        "azure-resource-hierarchy.resource-group",
+        "azure-resource-hierarchy.subscription",
+        "azure-resource-hierarchy.management-group",
+        "azure-resource-hierarchy.hierarchy"
+      ]
+    },
     "resource-group": {
       "label": "리소스 그룹을 지우거나 접근 권한을 줄 때 그 일이 어느 리소스에 미치는지 보는 도식",
       "svgLabel": "리소스 그룹 「개발 환경」 안에 VM 1·가상 네트워크·데이터베이스가 있고, 리소스 그룹 「운영」 안에 VM 2가 있다",
