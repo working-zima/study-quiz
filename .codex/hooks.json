@@ -24,6 +24,18 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/scripts/hooks/codex-verify-gate.sh\"",
+            "timeout": 15,
+            "statusMessage": "작업 시작 상태 확인"
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
@@ -31,7 +43,7 @@
             "type": "command",
             "command": "bash \"$(git rev-parse --show-toplevel)/scripts/hooks/codex-verify-gate.sh\"",
             "timeout": 600,
-            "statusMessage": "lint·build·test 게이트"
+            "statusMessage": "변경 확인 및 검증"
           }
         ]
       }
