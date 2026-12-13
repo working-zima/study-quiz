@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { networkSubject } from '../data/network'
 import { renderWithSubject } from '../test/subject'
 import type { Question, Topic } from '../types/content'
 import type { Progress } from '../types/progress'
@@ -165,5 +166,26 @@ describe('TopicListPage', () => {
     )
 
     expect(screen.getByRole('link', { name: /랜덤 문제.*1문항/ })).toBeInTheDocument()
+  })
+  it('반복 연습이 있는 과목은 랜덤 문제 바로 아래, 주제 카드 위에 반복 연습 링크를 렌더한다', () => {
+    renderWithSubject(
+      <MemoryRouter>
+        <TopicListPage progress={emptyProgress} questions={testQuestions} topics={testTopics} />
+      </MemoryRouter>,
+      networkSubject,
+    )
+    const randomLink = screen.getByRole('link', { name: /랜덤 문제/ })
+    const drillLink = screen.getByRole('link', { name: /반복 연습.*IP 계산 · 포트 번호/ })
+    const topicLink = screen.getByRole('link', { name: /중요 주제/ })
+
+    expect(drillLink).toHaveAttribute('href', '/network/drill')
+    expect(randomLink.compareDocumentPosition(drillLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(drillLink.compareDocumentPosition(topicLink) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('반복 연습이 없는 과목에는 반복 연습 링크가 없다', () => {
+    renderPage(emptyProgress, testTopics, testQuestions)
+
+    expect(screen.queryByRole('link', { name: /반복 연습/ })).not.toBeInTheDocument()
   })
 })

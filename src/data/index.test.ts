@@ -70,6 +70,7 @@ describe('과목 목록', () => {
     expect(awsSubject.title).toBe('AWS SAA-C03')
     expect(awsSubject.progressKey).toBe('aws-quiz.progress')
     expect(awsSubject.hasKeywordQuiz).toBe(true)
+    expect(awsSubject.drill).toBeUndefined()
     expect(awsSubject.topics).toBe(topics)
     expect(awsSubject.questions).toBe(questions)
     expect(awsSubject.visualsByTopicId).toBe(visualsByTopicId)

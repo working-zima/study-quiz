@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import portDrillData from './port-drill.json'
 import questionsData from './questions.json'
 import topicsData from './topics.json'
 import { networkSubject, questions, topics, visualsByTopicId } from './index'
@@ -17,5 +18,9 @@ describe('네트워크 데이터 로더', () => {
     expect(networkSubject.topics).toBe(topics)
     expect(networkSubject.questions).toBe(questions)
     expect(networkSubject.visualsByTopicId).toBe(visualsByTopicId)
+  })
+
+  it('반복 연습(ADR-061)의 포트 데이터를 담는다', () => {
+    expect(networkSubject.drill?.ports).toBe(portDrillData)
   })
 })

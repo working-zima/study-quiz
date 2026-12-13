@@ -13,6 +13,7 @@
 - 진행률은 `useProgress` 훅으로 읽고 쓴다. 화면에서 `localStorage`를 직접 부르지 마라(ARCHITECTURE 「상태 관리」).
 - 확인 문제·랜덤 문제·복습 문제 풀기는 문항 화면을 `QuizRunner`로 함께 쓴다. 페이지가 맡는 것은 세트를 고르는 일(섞고 자르기)과
   완료 화면이다(ARCHITECTURE 「확인 문제 화면의 공유 구조」).
+- 반복 연습(`DrillStartPage`·`DrillPage`)은 문제 은행 밖이라 `QuizRunner`가 아니라 `DrillRunner`를 쓰고, 진행률을 읽거나 쓰지 않는다(ARCHITECTURE 「반복 연습」, ADR-061).
 - 스크롤은 `Layout`이 맡는다. 해시(`#개념 id`)를 붙인 링크로 들어오는 화면은 그 화면이 스크롤을 옮긴다(ARCHITECTURE 「화면 전환 시 스크롤」, ADR-020).
 - 화면 테스트는 @testing-library/react로 사용자 관점 동작만 본다(ARCHITECTURE 「테스트 경계」).
 - 화면마다의 모양(카드·버튼·검색 화면·완료 화면·하단 고정 액션 바)은 UI_GUIDE 「컴포넌트」 아래 같은 이름의 절에 있다.

@@ -1,10 +1,12 @@
-import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { Layout } from './components/Layout'
 import { SubjectScope } from './components/SubjectScope'
 import { subjects as defaultSubjects } from './data'
 import { useSubject } from './hooks/useSubject'
 import { ConceptReadPage } from './pages/ConceptReadPage'
+import { DrillPage } from './pages/DrillPage'
+import { DrillStartPage } from './pages/DrillStartPage'
 import { KeywordQuizPage } from './pages/KeywordQuizPage'
 import { QuizPage } from './pages/QuizPage'
 import { RandomQuizPage } from './pages/RandomQuizPage'
@@ -34,6 +36,16 @@ function SubjectKeywordQuiz() {
   return useSubject().hasKeywordQuiz ? <KeywordQuizPage /> : <SubjectHomeRedirect />
 }
 
+function SubjectDrillStart() {
+  return useSubject().drill ? <DrillStartPage /> : <SubjectHomeRedirect />
+}
+
+// 주소로 연습 종류만 바뀌어도 앞 종류의 세트가 남지 않게 종류마다 다시 마운트한다.
+function SubjectDrill() {
+  const { kind } = useParams()
+  return useSubject().drill ? <DrillPage key={kind} /> : <SubjectHomeRedirect />
+}
+
 export function AppRoutes({ subjects = defaultSubjects }: { subjects?: Subject[] }) {
   return (
     <Routes>
@@ -59,6 +71,8 @@ export function AppRoutes({ subjects = defaultSubjects }: { subjects?: Subject[]
           <Route path="random" element={<RandomStartPage />} />
           <Route path="random/:count" element={<RandomQuizPage />} />
           <Route path="keywords" element={<SubjectKeywordQuiz />} />
+          <Route path="drill" element={<SubjectDrillStart />} />
+          <Route path="drill/:kind" element={<SubjectDrill />} />
           <Route path="*" element={<SubjectHomeRedirect />} />
         </Route>
       </Route>

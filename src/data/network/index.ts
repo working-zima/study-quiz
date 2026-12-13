@@ -1,3 +1,4 @@
+import portDrill from './port-drill.json'
 import questionsData from './questions.json'
 import topicsData from './topics.json'
 import appProtocolsMailFileVisuals from './visuals/app-protocols-mail-file.json'
@@ -104,4 +105,6 @@ export const networkSubject: Subject = {
   questions,
   visualsByTopicId,
   hasKeywordQuiz: false,
+  // 반복 연습(ADR-061). IP 계산은 데이터 없이 계산 규칙(lib/ip-drill.ts)이 문제를 만든다.
+  drill: { ports: portDrill },
 }

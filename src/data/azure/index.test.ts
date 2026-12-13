@@ -14,6 +14,7 @@ describe('Azure 데이터 로더', () => {
     expect(azureSubject.title).toBe('Azure AZ-900')
     expect(azureSubject.progressKey).toBe('azure-quiz.progress')
     expect(azureSubject.hasKeywordQuiz).toBe(false)
+    expect(azureSubject.drill).toBeUndefined()
     expect(azureSubject.topics).toBe(topics)
     expect(azureSubject.questions).toBe(questions)
     expect(azureSubject.visualsByTopicId).toBe(visualsByTopicId)
