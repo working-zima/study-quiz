@@ -84,6 +84,30 @@ describe('ConceptList', () => {
     expect(within(neighbor).queryByRole('figure')).not.toBeInTheDocument()
   })
 
+  it.each([2, 4] as const)('h%i 화면에서 요약 자리에 배열을 등록하면 배열 순서대로 한 줄 요약 바로 아래·본문 앞에 붙인다', (headingLevel) => {
+    const SummaryDiagram = () => <figure aria-label="요약 아래 도식" />
+    const SummaryTable = () => <figure aria-label="요약 아래 표" />
+
+    render(
+      <ConceptList
+        concepts={concepts}
+        diagrams={{ 'x.y': FakeDiagram }}
+        headingLevel={headingLevel}
+        summaryFigures={{ 'x.y': [SummaryDiagram, SummaryTable] }}
+      />,
+    )
+
+    const [first, neighbor] = screen.getAllByRole('article')
+    const summaryDiagram = within(first).getByRole('figure', { name: '요약 아래 도식' })
+    const table = within(first).getByRole('figure', { name: '요약 아래 표' })
+    const diagram = within(first).getByRole('figure', { name: '가짜 도식' })
+    const [head, , , body] = Array.from(first.children)
+    expect(Array.from(first.children)).toEqual([head, summaryDiagram, table, body, diagram])
+    expect(head.lastElementChild).toBe(screen.getByText('첫 요약'))
+    expect(body.firstElementChild).toBe(screen.getByText('첫 문단'))
+    expect(within(neighbor).queryByRole('figure')).not.toBeInTheDocument()
+  })
+
   it('glossary를 주면 한 개념 안에서 같은 약어의 버튼이 하나만 생긴다', () => {
     const withTerms: Concept[] = [
       { id: 'v.a', name: 'NAT 인스턴스', summary: 'EC2로 직접 운영한다', paragraphs: ['뒤의 EC2가 느려진다', 'NACL과 달리 **EC2**다'] },

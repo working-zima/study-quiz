@@ -15,8 +15,8 @@ interface ConceptListProps {
   diagrams?: Record<string, ComponentType | ComponentType[]>
   // 단계 목록의 번호 항목마다 끼우는 단계 그림(ADR-050).
   stepFigures?: Record<string, ComponentType<{ step: number }>>
-  // 한 줄 요약 바로 아래, 본문보다 앞에 끼우는 표.
-  summaryFigures?: Record<string, ComponentType>
+  // 한 줄 요약 바로 아래, 본문보다 앞에 끼우는 표나 개관 도식. 배열이면 순서대로 끼운다.
+  summaryFigures?: Record<string, ComponentType | ComponentType[]>
   // 주제의 약어 사전(ADR-037). 개념마다 약어가 처음 나오는 한 곳에만 툴팁을 단다.
   glossary?: GlossaryTerm[]
 }
@@ -80,7 +80,9 @@ export function ConceptList({
           <Heading className="text-base font-medium text-neutral-100">{concept.name}</Heading>
           <p className="text-sm text-neutral-400"><EmphasizedText glossary={glossaryAt(0)} text={concept.summary} /></p>
         </div>
-        {SummaryFigure && <SummaryFigure />}
+        {Array.isArray(SummaryFigure)
+          ? SummaryFigure.map((Component, index) => <Component key={index} />)
+          : SummaryFigure && <SummaryFigure />}
         <div className="space-y-3">
           {groupParagraphs(concept.paragraphs).map((block) => (
             block.kind === 'paragraph' ? (
