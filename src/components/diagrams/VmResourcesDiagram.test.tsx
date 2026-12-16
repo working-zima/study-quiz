@@ -18,7 +18,7 @@ const connections = {
   'link-nic': ['vm-1', 'nic'], 'link-ip': ['nic', 'public-ip'], 'link-nsg': ['nic', 'nsg'],
 }
 const expected = [
-  { id: 'required', label: '꼭 있는 것', nodes: ['vm-1', 'os-disk', 'nic'], notes: ['nic-note'] },
+  { id: 'required', label: '꼭 있는 것', nodes: ['vm-1', 'os-disk', 'nic'], notes: [] },
   { id: 'optional', label: '필요할 때 붙이는 것', nodes: ['vm-1', 'data-disk', 'public-ip', 'nsg'], notes: ['ip-note', 'data-note', 'nsg-note'] },
 ]
 const diagram = () => screen.getByRole('img')
@@ -83,9 +83,14 @@ function expectLinks() {
 }
 function expectGeometry(width: number, height: number) {
   const rectangles = Array.from(diagram().querySelectorAll('rect'), box)
-  expect(rectangles).toHaveLength(7)
+  expect(rectangles).toHaveLength(8)
   expect(boxesOutsideViewBox(rectangles, [0, 0, width, height])).toEqual([])
   const group = box(diagram().querySelector('[data-group="vnet"]')!)
+  const subnet = box(diagram().querySelector('[data-group="subnet"]')!)
+  expect(boxesOutsideViewBox([subnet], [group.x, group.y, group.width, group.height])).toEqual([])
+  const privateIp = textBox(diagram().querySelector('[data-note="private-ip-note"]')!)
+  expect(boxesOutsideViewBox([nodeBox('vm-1'), nodeBox('nic'), privateIp], [subnet.x, subnet.y, subnet.width, subnet.height])).toEqual([])
+  expect(diagram().querySelector('[data-group-label="subnet"]')).toHaveTextContent('서브넷')
   for (const [id, label] of Object.entries(labels)) {
     const b = nodeBox(id)
     const node = diagram().querySelector(`[data-node="${id}"]`)!
@@ -163,7 +168,7 @@ describe('VmResourcesDiagram', () => {
     expect(screen.getByRole('figure')).toHaveAttribute('aria-label', text.label)
     expect(diagram()).toHaveAttribute('aria-label', text.svgLabel)
     expect(text.nodes).toEqual(labels)
-    expect(text.groups).toEqual({ vnet: '가상 네트워크' })
+    expect(text.groups).toEqual({ vnet: '가상 네트워크', subnet: '서브넷' })
     expect(screen.getByText(text.legend!)).toBeInTheDocument()
     expect(vmResourcesScenarios.map(({ id }) => id)).toEqual(text.scenarios.map(({ id }) => id))
     for (const scenario of expected) {

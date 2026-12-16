@@ -5,9 +5,9 @@ import { DiagramFrame, type DiagramScenario } from './DiagramFrame'
 
 const text = visualsByTopicId['azure-compute'].diagrams['vm-resources']
 
-// VM과 네트워크 인터페이스만 가상 네트워크 안에 둔다. 서브넷은 범례에서 생략을 밝힌다.
 const groups = [
-  { id: 'vnet', x: 8, y: 96, width: 264, height: 194 },
+  { id: 'vnet', x: 8, y: 84, width: 264, height: 206 },
+  { id: 'subnet', x: 44, y: 106, width: 192, height: 166 },
 ]
 const nodes = [
   { id: 'vm-1', x: 80, y: 128, width: 120 },
@@ -27,19 +27,19 @@ const paths: Record<string, string> = {
   'link-nsg': 'M220 224 H250 V336 H212 V360',
 }
 const notes = [
-  { id: 'nic-note', x: 140, y: 272, scenario: 'required' },
-  { id: 'ip-note', x: 68, y: 406, scenario: 'optional' },
-  { id: 'data-note', x: 212, y: 62, scenario: 'optional' },
-  { id: 'nsg-note', x: 212, y: 406, scenario: 'optional' },
+  { id: 'ip-note', x: 68, y: 406 },
+  { id: 'data-note', x: 212, y: 62 },
+  { id: 'nsg-note', x: 212, y: 406 },
 ]
 
 // 가로형에서는 디스크를 왼쪽, 선택적 네트워크 자원을 오른쪽에 놓는다.
 const wideGroups = [
-  { id: 'vnet', x: 144, y: 68, width: 152, height: 208 },
+  { id: 'vnet', x: 144, y: 56, width: 152, height: 220 },
+  { id: 'subnet', x: 151, y: 78, width: 138, height: 172 },
 ]
 const wideNodes = [
   { id: 'vm-1', x: 160, y: 100, width: 120 },
-  { id: 'nic', x: 152, y: 180, width: 136 },
+  { id: 'nic', x: 157, y: 180, width: 126 },
   { id: 'os-disk', x: 8, y: 100, width: 120 },
   { id: 'data-disk', x: 8, y: 196, width: 120 },
   { id: 'public-ip', x: 312, y: 100, width: 120 },
@@ -49,11 +49,10 @@ const widePaths: Record<string, string> = {
   'link-os': 'M160 116 H128',
   'link-data': 'M160 124 H136 V212 H128',
   'link-nic': 'M220 132 V180',
-  'link-ip': 'M288 188 H304 V116 H312',
-  'link-nsg': 'M288 204 H304 V212 H312',
+  'link-ip': 'M283 188 H304 V116 H312',
+  'link-nsg': 'M283 204 H304 V212 H312',
 }
 const wideNotes = [
-  { id: 'nic-note', x: 220, y: 250 },
   { id: 'ip-note', x: 372, y: 146 },
   { id: 'data-note', x: 68, y: 242 },
   { id: 'nsg-note', x: 372, y: 242 },
@@ -73,8 +72,7 @@ export function VmResourcesDiagram() {
   const layoutGroups = wide ? wideGroups : groups
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
-  const layoutNotes = wide ? wideNotes.map((note) => ({ ...notes.find(({ id }) => id === note.id)!, ...note })) : notes
-  const shownNotes = layoutNotes.filter((note) => note.scenario === active?.id)
+  const layoutNotes = wide ? wideNotes : notes
 
   return (
     <DiagramFrame
@@ -114,7 +112,7 @@ export function VmResourcesDiagram() {
               )}
             </g>
           ))}
-          {shownNotes.map((note) => (
+          {active?.id === 'optional' && layoutNotes.map((note) => (
             <text key={note.id} data-note={note.id} x={note.x} y={note.y} textAnchor="middle" className="fill-muted" fontSize="9">
               {text.notes![note.id]}
             </text>
