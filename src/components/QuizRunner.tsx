@@ -3,6 +3,7 @@ import { useSubject } from '../hooks/useSubject'
 import { choiceLabels, isCorrect } from '../lib/grading'
 import type { Question, Topic } from '../types/content'
 import { ConceptList } from './ConceptList'
+import { NotebookSuperscripts } from './NotebookSuperscripts'
 
 interface QuizRunnerProps {
   title: string
@@ -14,7 +15,7 @@ interface QuizRunnerProps {
   topics?: Topic[]
 }
 
-const choiceBaseClass = 'w-full rounded-md border border-neutral-800 bg-[#141414] px-4 py-3 text-neutral-300'
+const choiceBaseClass = 'quiz-choice w-full rounded-md border border-neutral-800 bg-[#141414] px-4 py-3 text-neutral-300'
 const choiceCorrectClass = 'border-green-500/60 bg-green-500/5'
 const choiceIncorrectClass = 'border-red-500/60 bg-red-500/5'
 const ghostLinkClass = 'inline-flex min-h-[44px] items-center rounded-md px-4 py-2 text-neutral-400 transition-colors hover:text-neutral-100'
@@ -70,6 +71,7 @@ export function QuizRunner({ title, questions, answer, review, setInReview, rend
   // 문항의 근거 개념 하나가 아니라 그 문항이 속한 주제 전체를 펼친다 (ADR-016).
   const topic = topics.find((candidate) => candidate.id === question.topicId)
   const conceptOpen = openConceptIndex === questionIndex
+  const notebook = subject.id === 'network' && topic?.id === 'ip-addressing'
   const inReview = question.id in review
   // 형식은 문항이 정한다. 갈리는 것은 버튼 묶음의 배치와 글자 정렬뿐이고, 채점과 문구는 grading.ts에서 온다.
   // 예/아니요는 둘을 가로로 나란히 두고, 짧은 낱말이라 가운데 정렬한다.
@@ -174,9 +176,11 @@ export function QuizRunner({ title, questions, answer, review, setInReview, rend
             개념 보기
           </button>
           {conceptOpen && (
-            <div className="space-y-5" id={conceptPanelId}>
-              <h3 className="text-lg font-medium text-title">{topic.title}</h3>
-              <ConceptList concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={4} />
+            <div className={`space-y-5${notebook ? ' notebook' : ''}`} id={conceptPanelId}>
+              <h3 className="notebook-title text-lg font-medium text-title">{topic.title}</h3>
+              <NotebookSuperscripts enabled={notebook}>
+                <ConceptList concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={4} />
+              </NotebookSuperscripts>
             </div>
           )}
         </div>

@@ -629,13 +629,56 @@ describe('App routes', () => {
 
   it('/network/drill/ip와 /network/drill/ports에서 10문제 연습을 렌더링한다', () => {
     const { unmount } = renderAt('/network/drill/ip')
-    expect(screen.getByRole('heading', { level: 1, name: 'IP 계산' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'IP 계산' }).closest('.notebook')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: '답' })).not.toHaveAttribute('placeholder')
     expect(screen.getByText('1 / 10')).toBeInTheDocument()
     unmount()
 
     renderAt('/network/drill/ports')
-    expect(screen.getByRole('heading', { level: 1, name: '포트 번호' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '포트 번호' }).closest('.notebook')).toBeNull()
     expect(screen.getByText('1 / 10')).toBeInTheDocument()
+  })
+
+  it('IP 주소 지정 노트는 개념 읽기와 확인 문제에서 같은 도식과 본문을 펼친다', async () => {
+    const user = userEvent.setup()
+    const diagramName = /같은 네트워크에 있는 두 IPv4 주소/
+    const { unmount } = renderAt('/network/topic/ip-addressing')
+    const diagram = screen.getByRole('figure', { name: diagramName })
+    expect(diagram.closest('.notebook')).toBeInTheDocument()
+    const bookmarks = screen.getByRole('navigation', { name: '노트 책갈피' })
+    expect(bookmarks.closest('header')).not.toBeNull()
+    expect(screen.getByRole('region', { name: '책 본문' })).not.toContainElement(bookmarks)
+    expect(within(bookmarks).getByRole('link', { name: 'IP 계산 연습하기' })).toHaveAttribute('href', '/network/drill/ip')
+    expect(within(bookmarks).getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute('href', '/network/topic/ip-addressing/quiz')
+    const previousSection = within(bookmarks).getByRole('link', { name: '이전 섹션' })
+    const nextSection = within(bookmarks).getByRole('link', { name: '다음 섹션' })
+    expect(previousSection).toHaveAttribute('href', '/network/topic/icmp')
+    expect(nextSection).toHaveAttribute('href', '/network/topic/ip-address-types')
+    expect(previousSection.nextElementSibling).toBe(nextSection)
+    unmount()
+
+    renderAt('/network/topic/ip-addressing/quiz')
+    await act(async () => { await user.click(screen.getByRole('button', { name: '개념 보기' })) })
+    expect(screen.getByRole('heading', { level: 3, name: 'IP 주소와 서브넷 마스크' }).closest('.notebook')).toContainElement(
+      screen.getByRole('figure', { name: diagramName }),
+    )
+    expect(screen.getByRole('heading', { name: '확인 문제' }).closest('.notebook')).toBeNull()
+  })
+
+  it('확인 문제에서 뒤로 가면 노트의 확인 문제 책갈피로 초점이 돌아온다', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter initialEntries={['/network/topic/ip-addressing']}>
+        <AppRoutes />
+        <Back />
+      </MemoryRouter>,
+    )
+
+    await act(async () => { await user.click(screen.getByRole('link', { name: '확인 문제 풀기' })) })
+    expect(screen.getByRole('heading', { name: '확인 문제' })).toBeInTheDocument()
+    await act(async () => { await user.click(screen.getByRole('button', { name: '브라우저 뒤로' })) })
+
+    expect(screen.getByRole('link', { name: '확인 문제 풀기' })).toHaveFocus()
   })
 
   it('모르는 연습 종류는 반복 연습 시작 화면으로 보낸다', () => {

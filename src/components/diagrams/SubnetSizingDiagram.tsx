@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { visualsByTopicId } from '../../data/network'
 import { useWideDiagram } from '../../hooks/useWideDiagram'
+import { SuperscriptText } from '../NotebookSuperscripts'
 import { DiagramFrame, type DiagramScenario } from './DiagramFrame'
 
 const text = visualsByTopicId['ip-addressing'].diagrams['subnet-sizing']
@@ -101,7 +102,7 @@ export function SubnetSizingDiagram() {
 
           {layoutNotes.filter((note) => !note.scenario || note.scenario === active?.id).map((note) => (
             <text key={note.id} data-note={note.id} x={note.x} y={note.y} textAnchor={note.anchor} className="fill-muted" fontSize="9" opacity={note.owner ? opacityOf(note.owner) : 1}>
-              {text.notes![note.id]}
+              <SuperscriptText svg text={text.notes![note.id]} />
             </text>
           ))}
         </svg>

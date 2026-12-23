@@ -12,6 +12,7 @@ interface ConceptListProps {
   // 개념 읽기 화면은 주제 제목이 h1이라 개념이 h2다. 확인 문제의 펼치기는 제목·문제문·
   // 주제 제목이 h1·h2·h3를 쓰고 있어 개념이 h4가 된다.
   headingLevel: 2 | 4
+  book?: boolean
   diagrams?: Record<string, ComponentType | ComponentType[]>
   // 단계 목록의 번호 항목마다 끼우는 단계 그림(ADR-050).
   stepFigures?: Record<string, ComponentType<{ step: number }>>
@@ -27,6 +28,7 @@ interface ConceptListProps {
 export function ConceptList({
   concepts,
   headingLevel,
+  book = false,
   diagrams = diagramsByConceptId,
   stepFigures = stepFiguresByConceptId,
   summaryFigures = summaryFiguresByConceptId,
@@ -34,6 +36,12 @@ export function ConceptList({
 }: ConceptListProps) {
   const Heading = headingLevel === 2 ? 'h2' : 'h4'
   const ChildHeading = headingLevel === 2 ? 'h3' : 'h5'
+
+  function renderDiagram(Diagram: ComponentType, index?: number) {
+    return book ? (
+      <div className="notebook-book-figure" key={index}><Diagram /></div>
+    ) : <Diagram key={index} />
+  }
 
   function renderConcept(concept: Concept, Heading: 'h2' | 'h3' | 'h4' | 'h5') {
     const Diagram = diagrams[concept.id]
@@ -72,6 +80,7 @@ export function ConceptList({
       <article
         aria-label={headingLevel === 2 ? concept.name : undefined}
         className="space-y-3 scroll-mt-24 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-400"
+        data-concept-id={concept.id}
         id={concept.id}
         key={concept.id}
         tabIndex={headingLevel === 2 ? -1 : undefined}
@@ -112,15 +121,13 @@ export function ConceptList({
             )
           ))}
         </div>
-        {Array.isArray(Diagram)
-          ? Diagram.map((Component, index) => <Component key={index} />)
-          : Diagram && <Diagram />}
+        {Array.isArray(Diagram) ? Diagram.map(renderDiagram) : Diagram && renderDiagram(Diagram)}
       </article>
     )
   }
 
   return (
-    <div className="space-y-8">
+    <div className="concept-list space-y-8">
       {groupConcepts(concepts).map(({ concept, children }) => (
         <Fragment key={concept.id}>
           {renderConcept(concept, Heading)}
