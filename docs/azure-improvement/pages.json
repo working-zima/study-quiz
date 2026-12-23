@@ -1,0 +1,22 @@
+[
+  {"id":"azure-cloud-computing","state":"unimproved","note":"소유와 지출 시점, 종량제·예약·스팟의 선택 조건, 서버리스의 과금 조건을 확인한다. PricingModelsTable이 있다."},
+  {"id":"azure-cloud-models","state":"unimproved","note":"퍼블릭·프라이빗·하이브리드의 경계와 멀티클라우드의 쓰임을 구분한다. CloudModelsTable이 있다."},
+  {"id":"azure-cloud-benefits","state":"unimproved","note":"가용성·안정성과 확장성·탄력성의 구분을 검토한다. 기존 확장 도식에서 수요와 용량의 관계를 확인한다."},
+  {"id":"azure-sla-lifecycle","state":"unimproved","note":"SLA·서비스 크레딧·복합 SLA와 미리 보기·GA·수명 주기의 읽기 흐름을 점검한다. 현재 시험 범위와 서비스별 조건을 확인한다."},
+  {"id":"azure-service-types","state":"unimproved","note":"관리 책임 경계와 IaaS·PaaS·SaaS의 선택 조건을 연결한다. SharedResponsibilityDiagram과 ServiceTypesTable이 있다."},
+  {"id":"azure-regions-zones","state":"unimproved","note":"데이터 센터·영역·지역·지역 쌍의 관계를 검토한다. 모든 지역에서 같은 기능이 제공된다고 일반화하지 않는다."},
+  {"id":"azure-resource-hierarchy","state":"unimproved","note":"리소스→그룹→구독→관리 그룹의 포함 관계와 권한·정책 적용 범위를 확인한다."},
+  {"id":"azure-compute","state":"unimproved","note":"VM·확장 집합·가용성 집합과 앱 실행 방식의 선택을 구분한다. HostingOptionsTable이 있다."},
+  {"id":"azure-virtual-networking","state":"unimproved","note":"VNet 안의 구조, 네트워크 연결 방식, 서비스 접근 경로를 구분한다. 기존 연결선과 엔드포인트 사례를 확인한다."},
+  {"id":"azure-network-protection","state":"unimproved","note":"NSG·Azure Firewall·DDoS Protection이 어느 위치에서 무엇을 방어하는지와 규칙 평가 흐름을 점검한다."},
+  {"id":"azure-storage","state":"unimproved","note":"서비스·계정 유형·액세스 계층·중복성의 선택 기준을 분리한다. RedundancyOptionsTable과 StorageAccountTypesTable이 있다."},
+  {"id":"azure-data-movement","state":"partial","note":"기존 데이터 이동 도구 비교표에 data-move-options-table 바로 가기와 라우트 테스트까지 있다. 초기 도구 선택과 파일 복사·동기화·마이그레이션 구분을 확인한다."},
+  {"id":"azure-identity","state":"partial","note":"기존 로그인 방식 비교표에 sign-in-methods-table 바로 가기와 라우트 테스트까지 있다. ID·인증·권한, SSO·MFA·암호 없는 인증·조건부 액세스의 관계를 확인한다."},
+  {"id":"azure-security-model","state":"partial","note":"기존 RBAC 역할·보안 도구 표에 rbac-roles-table과 security-tools-table 바로 가기 및 라우트 테스트까지 있다. 권한 범위·보안 원칙·제품 역할의 구분을 확인한다."},
+  {"id":"azure-cost-factors","state":"reference","note":"714aed61 · 비용 요인과 계산기의 개요표, VM 2 비용 관계, 비용 절감 옵션 바로 가기."},
+  {"id":"azure-cost-management","state":"reference","note":"932653ca · 비용 관리 도구 선택표, 비용 분석 분류 경로, 비용 도구 바로 가기."},
+  {"id":"azure-governance","state":"reference","note":"4508fdc6 · 도구 선택표, Purview 정보 흐름과 계보, RBAC·정책·잠금 바로 가기."},
+  {"id":"azure-management-tools","state":"reference","note":"79081872 · 관리 상황별 선택표, 요청 경로, CLI·PowerShell 명령 비교 바로 가기."},
+  {"id":"azure-infrastructure-as-code","state":"reference","note":"3095bbdd · 용어별 역할 표, ARM 요청 흐름, 배포 방식 비교 바로 가기."},
+  {"id":"azure-monitoring","state":"reference","note":"d24e4dd4 · 도구 선택표, 첫 도식의 전체 경로, Azure Monitor 소개 직후 비교표와 바로 가기."}
+]

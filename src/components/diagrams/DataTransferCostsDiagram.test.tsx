@@ -20,7 +20,7 @@ const groupLabels: Record<string, string> = {
 }
 const noteLabels = {
   "in-note": "들어오는 전송 요금 없음",
-  "out-note": "청구 영역에 따라 요금",
+  "out-note": "무료량 초과분에 요금",
   "between-note": "나가는 쪽에 요금"
 }
 type NoteId = keyof typeof noteLabels
@@ -101,7 +101,7 @@ const expectedScenarios = [
     "notes": [
       "out-note"
     ],
-    "caption": "VM 1에서 Azure 밖의 서버로 내려받는 나가는 전송이다. 요금이 붙고, 그 가격은 청구 영역에 따라 정해진다.",
+    "caption": "VM 1에서 Azure 밖으로 내려받는 인터넷 송신이다. 매달 무료로 보낼 수 있는 양이 있고, 그 양을 넘으면 청구 영역에 따라 요금이 붙는다.",
     "sources": [
       anchorConceptId
     ]

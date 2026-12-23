@@ -61,7 +61,7 @@ export function SingleSignOnDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  const visiblePaths = active ? active.paths : []
+  const visiblePaths = active?.paths ?? Object.keys(layoutPaths)
   const shownNotes = active ? layoutNotes.filter(({ scenario }) => scenario === active.id) : []
 
   return (

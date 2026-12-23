@@ -41,7 +41,7 @@ const allNodes = Object.keys(labels)
 const allPaths = ["copy-in","ship-in","ship-out","copy-out"]
 const pathEnds: Record<string, [string, string]> = {"copy-in":["local-data","box"],"ship-in":["box","azure-storage"],"ship-out":["azure-storage","box"],"copy-out":["box","local-data"]}
 const question = "네트워크가 아니라 장치로 어떻게 옮길까?"
-const idleCaption = "회사 F의 온-프레미스 데이터와 Data Box 디바이스, 스토리지 계정이다. 버튼을 고르면 데이터가 장치를 거쳐 어느 쪽으로 가는지 볼 수 있다."
+const idleCaption = "회사 F의 데이터는 전용 장치를 거쳐 Azure로 들어오거나 Azure에서 나온다. 가져오기와 내보내기는 각각 따로 주문한다."
 const legend = "화살표는 데이터가 가는 방향이다. 장치와 스토리지 계정 사이는 네트워크가 아니라 지역 배송 업체가 장치를 실어 나르는 구간이다."
 const figureName = "Azure Data Box로 온-프레미스 데이터를 Azure로 가져오는 방향과 Azure에서 내보내는 방향을 보인 모습"
 const svgName = "온-프레미스 데이터와 스토리지 계정 사이에 Data Box 디바이스가 있다"
@@ -276,13 +276,13 @@ describe('DataBoxDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 모든 노드와 가져오기·내보내기 경로가 보인다', () => {
     const { container } = render(<DataBoxDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -304,7 +304,7 @@ describe('DataBoxDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

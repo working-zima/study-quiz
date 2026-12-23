@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DrillAnswer } from '../types/drill'
-import { DRILL_KINDS, DRILL_SET_SIZE, gradeDrillInput, parseDrillKind } from './drill'
+import { DRILL_KINDS, DRILL_SET_SIZE, drillKindForTopic, gradeDrillInput, parseDrillKind } from './drill'
 
 describe('DRILL_SET_SIZE', () => {
   it('한 세트는 10문제다', () => {
@@ -16,6 +16,15 @@ describe('parseDrillKind', () => {
     expect(parseDrillKind('xyz')).toBeNull()
     expect(parseDrillKind('IP')).toBeNull()
     expect(parseDrillKind(undefined)).toBeNull()
+  })
+})
+
+describe('drillKindForTopic', () => {
+  it('반복 연습이 다루는 주제만 그 연습 종류를 돌려준다', () => {
+    expect(drillKindForTopic('ip-addressing')).toBe('ip')
+    expect(drillKindForTopic('ports')).toBe('ports')
+    expect(drillKindForTopic('ip-address-types')).toBeNull()
+    expect(drillKindForTopic(undefined)).toBeNull()
   })
 })
 

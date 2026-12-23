@@ -19,10 +19,10 @@ const labels = {
   'access-prod': '액세스 규칙',
 }
 const groupLabels = {
-  'account': 'Azure 계정',
   'sub-dev': '구독: 개발',
   'sub-prod': '구독: 운영',
 }
+const accountNote = '같은 Azure 계정으로 관리'
 const noteLabels = {
   'dev-billing-note': '따로 청구',
   'prod-billing-note': '따로 청구',
@@ -55,16 +55,16 @@ const noteSubscription: Record<NoteId, string> = {
 const allNodes = Object.keys(labels)
 const subscriptions = ['sub-dev', 'sub-prod']
 const question = '구독을 둘로 나누면, 무엇이 따로 갈릴까?'
-const idleCaption = '회사 A는 Azure 계정 하나에 구독 「개발」과 구독 「운영」을 두고, 구독마다 리소스 그룹을 만들어 리소스를 넣었다. 버튼을 고르면 구독을 나눌 때 무엇이 구독마다 따로 갈리는지 볼 수 있다.'
-const legend = '큰 박스는 Azure 계정이고, 그 안의 두 박스는 구독이다. 구독마다 리소스 그룹을 하나씩 그린 것은 예다. 시나리오를 고르면 그 경계 때문에 구독마다 따로 정해지는 것만 선명하게 남는다.'
-const figureName = 'Azure 계정 하나에 둔 두 구독에서 청구서와 액세스 규칙이 구독마다 따로 갈리는 것을 보는 도식'
-const svgName = 'Azure 계정 안에 구독 「개발」과 구독 「운영」이 있고, 구독마다 리소스 그룹·청구서·액세스 규칙이 있다'
+const idleCaption = '회사 A는 같은 Azure 계정으로 개발 구독과 운영 구독을 쓰고, 구독마다 리소스 그룹을 만들었다. 기존 종량제 청구 계정을 쓰는 예다.'
+const legend = '각 박스는 구독이다. 리소스 그룹은 구독 안에 만들며, 청구서와 액세스 규칙은 구독별로 구분할 수 있는 항목의 예다.'
+const figureName = '개발 구독과 운영 구독의 청구 및 액세스 제어 경계를 보여 주는 도식'
+const svgName = '같은 Azure 계정으로 사용하는 개발 구독과 운영 구독의 박스가 각각 리소스 그룹과 청구서·액세스 규칙의 예를 보여 준다'
 const expectedScenarios = [
   {
     id: 'billing', label: '청구 경계',
     nodes: ['bill-dev', 'bill-prod'],
     notes: ['dev-billing-note', 'prod-billing-note'],
-    caption: '청구서는 구독마다 따로 나온다. 구독 「개발」에서 쓴 비용과 구독 「운영」에서 쓴 비용이 서로 다른 청구서로 청구되므로, 비용을 나눠 받으려면 구독을 나눈다. 같은 구독 안에서 리소스 그룹을 나눠서는 청구서가 나뉘지 않는다.',
+    caption: '회사 A의 기존 종량제 청구 계정에서는 개발 구독과 운영 구독의 비용이 별도 청구서에 나온다. 같은 구독 안에서 리소스 그룹을 나누면 그룹별 비용을 볼 수 있고 청구서는 하나로 유지된다.',
     sources: ['azure-resource-hierarchy.subscription-boundaries'],
   },
   {
@@ -192,7 +192,7 @@ async function expectScenario(
 // 모든 rect가 viewBox 안에 있고, 라벨은 상자 안에, 그룹 라벨은 1.15배로 잡아도 자기 박스 오른쪽 끝 안에 들어간다.
 function expectFits(viewBox: [number, number, number, number]) {
   const boxes = Array.from(diagram().querySelectorAll('rect'), readBox)
-  expect(boxes).toHaveLength(9)
+  expect(boxes).toHaveLength(allNodes.length + subscriptions.length)
   expect(boxesOutsideViewBox(boxes, viewBox)).toEqual([])
 
   for (const [id, label] of Object.entries(labels)) {
@@ -217,16 +217,11 @@ function expectFits(viewBox: [number, number, number, number]) {
   }
 }
 
-// 구독 박스 둘은 Azure 계정 박스 안에 있고 서로 겹치지 않는다. 구독 박스의 라벨 자리는 계정 박스의 라벨 자리보다 아래에 있다.
+// 서로 다른 구독 박스의 경계와 리소스 그룹의 소속을 확인한다.
 // 노드는 구독 박스 하나에만 들고, 자기 구독의 라벨 자리보다 아래에 있다. 노드는 모두 회색이다.
 function expectMembershipAndColors() {
-  const account = groupBox('account')
-  for (const subscription of subscriptions) {
-    const box = groupBox(subscription)
-    expect(boxesOutsideViewBox([box], [account.x, account.y, account.width, account.height]), subscription).toEqual([])
-    expect(groupLabelArea(subscription).y, subscription).toBeGreaterThan(groupLabelArea('account').y + 9)
-    expect(overlaps(groupLabelArea(subscription), groupLabelArea('account')), subscription).toBe(false)
-  }
+  expect(diagram().querySelector('[data-group="account"]')).toBeNull()
+  expect(within(diagram()).getByText(accountNote)).toBeInTheDocument()
   expect(overlaps(groupBox('sub-dev'), groupBox('sub-prod'))).toBe(false)
   for (const id of allNodes) {
     const holding = subscriptionsHolding(id)
@@ -298,7 +293,7 @@ describe('SubscriptionBoundaryDiagram', () => {
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('그룹 셋과 노드 여섯이 280×180 viewBox 안에 있고 모바일 너비 보정을 유지한다', () => {
+  it('구독 둘과 노드 여섯이 280×180 viewBox 안에 있고 모바일 너비 보정을 유지한다', () => {
     render(<SubscriptionBoundaryDiagram />)
 
     expect(diagram()).toHaveAttribute('viewBox', '0 0 280 180')
@@ -311,7 +306,7 @@ describe('SubscriptionBoundaryDiagram', () => {
     render(<SubscriptionBoundaryDiagram />)
     await selectScenario(label)
 
-    expect(diagram().querySelectorAll('[data-group]')).toHaveLength(3)
+    expect(diagram().querySelectorAll('[data-group]')).toHaveLength(2)
     for (const text of diagram().querySelectorAll('[data-group], [data-group-label]')) expect(text.closest('[opacity]')).toBeNull()
     for (const text of diagram().querySelectorAll('[data-group-label], [data-note]')) {
       expect(text).toHaveAttribute('font-size', '9')
@@ -321,7 +316,7 @@ describe('SubscriptionBoundaryDiagram', () => {
     }
   })
 
-  it('구독 둘은 Azure 계정 안에서 겹치지 않고, 노드는 구독 하나에만 들며 모두 회색이다', () => {
+  it('구독 둘은 서로 겹치지 않고, 노드는 구독 하나에만 들며 모두 회색이다', () => {
     render(<SubscriptionBoundaryDiagram />)
     expectMembershipAndColors()
   })
@@ -352,7 +347,7 @@ describe('SubscriptionBoundaryDiagram', () => {
     expect(ids).toEqual(text.scenarios.map(({ id }) => id).sort())
     expect(text.nodes).toEqual(labels)
     expect(text.groups).toEqual(groupLabels)
-    expect(text.notes).toEqual(noteLabels)
+    expect(text.notes).toEqual({ 'same-account': accountNote, ...noteLabels })
     expect(text.question).toBe(question)
     expect(text.idleCaption).toBe(idleCaption)
     expect(text.legend).toBe(legend)
@@ -463,7 +458,7 @@ describe('SubscriptionBoundaryDiagram', () => {
       render(<SubscriptionBoundaryDiagram />)
       await selectScenario(label)
 
-      expect(diagram().querySelectorAll('[data-group]')).toHaveLength(3)
+      expect(diagram().querySelectorAll('[data-group]')).toHaveLength(2)
       for (const text of diagram().querySelectorAll('[data-group], [data-group-label]')) expect(text.closest('[opacity]')).toBeNull()
       for (const text of diagram().querySelectorAll('[data-group-label], [data-note]')) {
         expect(text).toHaveAttribute('font-size', '9')
@@ -478,7 +473,7 @@ describe('SubscriptionBoundaryDiagram', () => {
       await expectScenario(scenario, wideNotes, 440, container)
     })
 
-    it('구독 둘은 Azure 계정 안에서 겹치지 않고, 노드는 구독 하나에만 들며 모두 회색이다', () => {
+    it('구독 둘은 서로 겹치지 않고, 노드는 구독 하나에만 들며 모두 회색이다', () => {
       render(<SubscriptionBoundaryDiagram />)
       expectMembershipAndColors()
     })

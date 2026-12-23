@@ -43,7 +43,7 @@ const allNodes = Object.keys(labels)
 const allPaths = ["assign","assign-new","grant","grant-new"]
 const pathEnds: Record<string, [string, string]> = {"assign":["member","role"],"assign-new":["new-member","role"],"grant":["role","resource"],"grant-new":["role","new-resource"]}
 const question = "사람이 늘어나도 권한을 어떻게 한 번에 줄까?"
-const idleCaption = "회사 A의 엔지니어 그룹과 기여자 역할, 역할을 건 범위를 보인 그림이다. 사람과 리소스 사이에 역할이 있다. 버튼을 고르면 사람이나 리소스가 늘 때 권한이 어떻게 이어지는지 볼 수 있다."
+const idleCaption = "회사 A의 엔지니어는 그룹에 할당된 기여자 역할로 지정된 범위의 리소스를 관리한다. 새 엔지니어가 그룹에 들어오거나 범위 안에 새 리소스가 생기면 기존 할당이 적용된다."
 const legend = "두 박스는 엔지니어 그룹과 역할을 건 범위다. 화살표는 사람이 역할을 받고, 그 역할이 리소스에 미치는 방향이다."
 const figureName = "엔지니어 그룹에 역할을 할당하면 새 사람과 새 리소스에 권한이 어떻게 미치는지 보인 모습"
 const svgName = "엔지니어 그룹 안에 엔지니어 A와 새 엔지니어가, 역할을 건 범위 안에 리소스 A와 새 리소스가 있고 그 사이에 기여자 역할이 있다"
@@ -293,13 +293,13 @@ describe('RbacAssignmentDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 노드와 기본 경로가 보이고 사례별 곁말은 보이지 않는다', () => {
     const { container } = render(<RbacAssignmentDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['assign', 'grant'])
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -321,7 +321,7 @@ describe('RbacAssignmentDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['assign', 'grant'])
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })
@@ -406,9 +406,9 @@ describe('RbacAssignmentDiagram', () => {
 
     expect(figure.closest('article')).toHaveAttribute('id', concept.id)
     expect(figure.previousElementSibling?.textContent).toBe(concept.paragraphs.join('').replace(/\*\*|`/gu, ''))
-    expect(figures).toHaveLength(2)
-    expect(figures[0]).toBe(figure)
-    expect(figure.closest('article')!.lastElementChild).toBe(figures[1])
+    expect(figures).toHaveLength(3)
+    expect(figures[1]).toBe(figure)
+    expect(figure.closest('article')!.lastElementChild).toBe(figures[2])
     expect(within(figure).queryByRole('heading')).toBeNull()
   })
 

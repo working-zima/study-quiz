@@ -27,8 +27,8 @@ const hostingOptions = {
   ],
   rows: [
     { header: '가상 머신', cells: ['운영 체제와 그 위의 소프트웨어, 패치와 구성까지', '운영 체제를 직접 통제해야 하는 일, 직접 만든 소프트웨어 실행'] },
-    { header: '컨테이너', cells: ['컨테이너에 담을 앱. 컨테이너의 운영 체제는 맡지 않는다', '빨리 만들고 늘리고 멈추는 일, 앱을 부분마다 따로 관리하는 마이크로 서비스'] },
-    { header: 'Azure Functions', cells: ['함수의 코드. 서버와 운영 체제는 맡지 않는다', '이벤트에 따라 실행되어 몇 초 안에 끝나는 일'] },
+    { header: '컨테이너', cells: ['앱과 컨테이너 이미지. 호스트 관리 책임은 서비스에 따라 달라진다', '빨리 만들고 늘리고 멈추는 일, 앱을 부분마다 따로 관리하는 마이크로 서비스'] },
+    { header: 'Azure Functions', cells: ['함수의 코드. 서버와 운영 체제는 맡지 않는다', '웹 요청, 타이머, 메시지에 반응해 함수 실행'] },
     { header: 'Azure App Service', cells: ['앱을 만들고 유지하는 일. 서버와 운영 체제는 맡지 않는다', '늘 웹 요청을 받는 웹앱과 REST API, 백그라운드 작업'] },
   ],
 }
@@ -44,6 +44,22 @@ function comparisonTable() {
 describe('앱을 실행할 네 곳 비교표', () => {
   it('주제의 시각 요소가 로더에 있고 약어 툴팁은 없다', () => {
     expect(visualsByTopicId[topicId].glossary).toEqual([])
+  })
+
+  it.each([2, 4] as const)('공유 본문 h%i에서 첫 요약 다음에 상황별 선택표가 나온다', (headingLevel) => {
+    const concept = concepts[0]
+    render(<ConceptList concepts={[concept]} headingLevel={headingLevel} />)
+
+    const review = screen.getByRole('figure', { name: '컴퓨팅과 앱 호스팅 빠른 선택' })
+    expect(review.closest('article')).toHaveAttribute('id', concept.id)
+    expect(review.previousElementSibling).toHaveTextContent(concept.summary)
+    expect(review.nextElementSibling?.firstElementChild).toHaveTextContent(/^가상 머신은 VM/)
+    expect(within(review).getAllByRole('rowheader').map((label) => label.textContent)).toEqual([
+      '확장 집합', '가용성 집합', 'Azure Virtual Desktop', '컨테이너', 'Azure Functions', 'Azure App Service',
+    ])
+    expect(within(review).getByRole('row', { name: /^확장 집합/u })).toHaveTextContent('자동 크기 조정을 설정하면')
+    expect(within(review).getByRole('row', { name: /^확장 집합/u })).toHaveTextContent(/Uniform은 같은 구성.*Flexible은 다른 VM 유형도/u)
+    expect(within(review).getByRole('row', { name: /^가용성 집합/u })).toHaveTextContent('장애·업데이트 도메인에 나눠 배치한다')
   })
 
   it('표의 이름·열·열 폭·근거가 지정한 값이다', () => {

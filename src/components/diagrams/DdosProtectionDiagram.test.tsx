@@ -9,6 +9,7 @@ import { ConceptList } from '../ConceptList'
 import { DdosProtectionDiagram, ddosProtectionScenarios } from './DdosProtectionDiagram'
 
 const conceptId = 'azure-network-protection.ddos-protection'
+const overviewPaths = ['users-in', 'attack-in', 'pass']
 const labels = {"users":"정상 사용자","attack":"공격 트래픽","ddos":"DDoS Protection","public-ip":"공용 IP 주소","vm-1":"VM 1"}
 const endpoints = {"users-in":["users","ddos"],"pass":["ddos","public-ip"],"attack-in":["attack","ddos"]} as const
 const expected = [{"id":"normal","label":"평소","nodes":["users","ddos","public-ip","vm-1"],"paths":["users-in","pass"],"notes":{"watch-note":"트래픽을 지켜봄"}},{"id":"attack","label":"공격이 올 때","nodes":["users","attack","ddos","public-ip","vm-1"],"paths":["users-in","attack-in","pass"],"notes":{"filter-note":"걸러 냄","pass-note":"정상 트래픽은 계속 통과"}}]
@@ -107,7 +108,7 @@ function expectGeometry(width: number, height: number) {
 }
 
 function layoutTests(width: number, height: number) {
-  it('전체에서는 노드가 모두 선명하고 시나리오 경로와 곁말이 없다', () => {
+  it('전체에서는 정상·공격 트래픽이 갈리는 경로가 보인다', () => {
     render(<DdosProtectionDiagram />)
     expect(diagram()).toHaveAttribute('viewBox', `0 0 ${width} ${height}`)
     expect(ids('[data-node]', 'data-node')).toEqual(Object.keys(labels).sort())
@@ -117,7 +118,7 @@ function layoutTests(width: number, height: number) {
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(wording().idleCaption)).toBeInTheDocument()
     expectGeometry(width, height)
-    expectPaths([])
+    expectPaths(overviewPaths)
   })
   it.each(expected)('$label: 선명한 노드·경로·곁말·캡션이 설계와 같다', async (scenario) => {
     const { container } = render(<DdosProtectionDiagram />)
@@ -131,10 +132,10 @@ function layoutTests(width: number, height: number) {
     expectGeometry(width, height)
     expectPaths(scenario.paths)
   })
-  it('요점: 공용 IP 주소와 VM 1은 가상 네트워크 안에 있고 나머지는 밖이다', () => {
+  it('요점: VM 1은 가상 네트워크 안에 있고 연결된 공용 IP 주소는 경계 밖에 그린다', () => {
     render(<DdosProtectionDiagram />)
-    for (const node of ['public-ip', 'vm-1']) expect(inside(nodeBox(node), groupBox('vnet')), node).toBe(true)
-    for (const node of ['users', 'attack', 'ddos']) expect(overlaps(nodeBox(node), groupBox('vnet')), node).toBe(false)
+    expect(inside(nodeBox('vm-1'), groupBox('vnet'))).toBe(true)
+    for (const node of ['public-ip', 'users', 'attack', 'ddos']) expect(overlaps(nodeBox(node), groupBox('vnet')), node).toBe(false)
   })
   it('요점: 공용 IP 주소와 VM 1을 잇는 선은 늘 보이고 화살표가 없다', async () => {
     render(<DdosProtectionDiagram />)
@@ -142,6 +143,7 @@ function layoutTests(width: number, height: number) {
       await select(name)
       const link = diagram().querySelector('[data-link="link-ip"]')!
       expect(link.getAttribute('marker-end')).toBeNull()
+      expect(link).toHaveAttribute('stroke-dasharray')
       const vertices = points(link.getAttribute('d')!)
       expect(onEdge(vertices[0], nodeBox('public-ip'))).toBe(true)
       expect(onEdge(vertices[vertices.length - 1], nodeBox('vm-1'))).toBe(true)
@@ -164,11 +166,11 @@ function layoutTests(width: number, height: number) {
     expect(diagram().querySelector('[data-node="attack"]')).toHaveAttribute('opacity', '0.25')
     expect(diagram().querySelector('[data-path="attack-in"]')).toBeNull()
   })
-  it('시나리오를 바꾼 뒤 전체로 돌아오면 경로·곁말이 사라지고 노드가 모두 선명하다', async () => {
+  it('시나리오를 바꾼 뒤 전체로 돌아오면 정상·공격 경로가 다시 보인다', async () => {
     render(<DdosProtectionDiagram />)
     for (const scenario of expected) await select(scenario.label)
     await select('전체')
-    expectPaths([])
+    expectPaths(overviewPaths)
     expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
   })

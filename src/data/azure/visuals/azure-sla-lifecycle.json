@@ -4,8 +4,8 @@
       "label": "앱이 기대는 서비스의 SLA를 곱해 복합 SLA를 어림하는 도식",
       "svgLabel": "회사 A의 앱에서 서비스 A와 서비스 B로 화살표가 하나씩 이어진 모습",
       "question": "서비스 두 개에 함께 기대는 앱은, 가동률이 어떻게 될까?",
-      "idleCaption": "회사 A의 앱이 서비스 A와 서비스 B에 기대는 모습이다. 버튼을 고르면 앱이 기대는 서비스가 하나일 때와 둘일 때 앱 전체의 가동률이 어떻게 되는지 볼 수 있다. 서비스 이름과 백분율은 예로 든 것이다.",
-      "legend": "화살표는 앱이 그 서비스에 기댄다는 뜻으로, 그 서비스가 멈추면 앱도 멈춘다. 서비스에 붙은 글은 그 서비스의 SLA이고, 앱에 붙은 글은 앱 전체의 가동률을 어림한 값이다. 흐린 상자와 화살표는 그 경우에 쓰지 않는 서비스다.",
+      "idleCaption": "회사 A의 앱에 필요한 서비스가 하나일 때와 둘일 때를 비교한다. 두 서비스의 장애는 서로 독립이라고 가정하고, 각 SLA 백분율을 가동률로 놓아 계산한다.",
+      "legend": "화살표로 연결된 서비스가 멈추면 앱도 멈춘다. 서비스에 붙은 백분율은 예시 SLA이며, 앱에 붙은 값은 계산 결과다. 흐린 서비스는 그 경우에 쓰지 않는다.",
       "nodes": {
         "app": "회사 A의 앱",
         "service-a": "서비스 A",
@@ -21,7 +21,7 @@
         {
           "id": "single",
           "label": "서비스 하나",
-          "caption": "회사 A의 앱이 서비스 A 하나에만 기대면, 서비스 A가 멈출 때만 앱이 멈춘다. 곱할 값이 하나뿐이므로 앱의 가동률은 서비스 A의 SLA 99.9%와 같다.",
+          "caption": "이 예에서 앱은 서비스 A 하나에만 기대므로, A의 SLA를 가동률로 놓으면 계산에 쓰는 값은 99.9%다.",
           "sources": [
             "azure-sla-lifecycle.composite-sla"
           ]
@@ -29,7 +29,7 @@
         {
           "id": "composite",
           "label": "서비스 둘",
-          "caption": "회사 A의 앱이 서비스 A와 서비스 B에 함께 기대면, 둘 중 어느 하나만 멈춰도 앱이 멈춘다. 그래서 두 값을 곱해 약 99.85%로 어림하고, 이 값은 99.9%와 99.95% 어느 쪽보다도 낮다. 이 값은 어림값이지 Microsoft가 앱 전체를 두고 약속하는 SLA가 아니다.",
+          "caption": "회사 A의 앱은 서비스 A와 B가 모두 동작해야 쓸 수 있다. 두 서비스의 장애가 서로 독립이라고 가정해 SLA 값을 곱하면 약 99.85%다. 운영 목표를 정할 때는 서비스별 SLA 조건과 두 서비스에 함께 영향을 주는 장애를 검토한다.",
           "sources": [
             "azure-sla-lifecycle.composite-sla"
           ]
@@ -40,11 +40,11 @@
       ]
     },
     "service-lifecycle": {
-      "label": "새 Azure 기능이 비공개 미리 보기와 공개 미리 보기를 거쳐 일반 공급에 이르는 차례를 보이는 도식",
+      "label": "비공개 미리 보기에서 일반 공급에 이르는 Azure 인프라 출시 흐름의 예",
       "svgLabel": "비공개 미리 보기에서 공개 미리 보기로, 공개 미리 보기에서 일반 공급(GA)으로 화살표가 이어진 모습",
-      "question": "새 Azure 기능은 어떤 단계를 거쳐 운영에 쓸 수 있게 될까?",
-      "idleCaption": "새 기능이 비공개 미리 보기와 공개 미리 보기를 거쳐 일반 공급(GA)에 이르는 차례를 화살표로 이은 모습이다. 버튼으로 단계를 고르면 그 단계에서 누가 쓸 수 있고 SLA가 있는지 볼 수 있다.",
-      "legend": "화살표는 단계가 넘어가는 차례다. 고른 단계에 붙은 글은 그 단계에서 누가 쓸 수 있는지와 SLA가 있는지를 말한다. 흐린 상자는 고르지 않은 단계다.",
+      "question": "새 Azure 기능을 언제 운영에 쓸 수 있을까?",
+      "idleCaption": "Azure 인프라의 출시 흐름 예시다. 초대 평가에서 공개 평가로 넓어지고, 일반 공급(GA)이 되면 운영에 쓸 수 있다. 단계와 지원 범위는 제품 안내에서 확인한다.",
+      "legend": "화살표는 단계가 넘어가는 차례다. 곁말은 선택한 단계에서의 사용 조건과 SLA를 보여 준다. 흐린 상자는 고르지 않은 단계다.",
       "nodes": {
         "private-preview": "비공개 미리 보기",
         "public-preview": "공개 미리 보기",
@@ -53,10 +53,10 @@
       "notes": {
         "private-who": "초대받은 일부 고객",
         "private-sla": "보통 SLA 없음",
-        "public-who": "구독이 있는 모든 고객",
+        "public-who": "조건에 맞는 구독 고객",
         "public-sla": "보통 SLA 없음",
-        "ga-who": "모든 고객",
-        "ga-sla": "SLA 보장"
+        "ga-who": "운영 환경에 사용",
+        "ga-sla": "서비스별 SLA 확인"
       },
       "scenarios": [
         {
@@ -70,7 +70,7 @@
         {
           "id": "public",
           "label": "공개 미리 보기",
-          "caption": "공개 미리 보기는 Azure 구독이 있는 모든 고객이 초대 없이 써 볼 수 있다. 그래도 보통 SLA가 없고, Microsoft는 따로 밝힌 경우가 아니면 운영 환경에 쓰기를 권하지 않는다.",
+          "caption": "공개 미리 보기는 조건에 맞는 Azure 구독 고객이 초대 없이 써 볼 수 있다. 지역 등에 따라 이용 범위가 다르고, 보통 SLA가 없다. 운영 환경에서의 사용은 제품에서 따로 허용하는지 확인한다.",
           "sources": [
             "azure-sla-lifecycle.preview"
           ]
@@ -78,7 +78,7 @@
         {
           "id": "ga",
           "label": "일반 공급(GA)",
-          "caption": "일반 공급은 기능을 정식으로 내놓은 단계다. 모든 고객이 쓸 수 있고 SLA와 운영 지원 약속이 보장되어, Microsoft가 운영 환경에 쓰기를 권한다.",
+          "caption": "일반 공급은 기능을 정식으로 내놓아 Microsoft가 운영 환경에 쓰도록 지원하는 단계다. 적용되는 SLA와 운영 지원은 서비스와 기능에 해당하는 조건을 확인한다.",
           "sources": [
             "azure-sla-lifecycle.general-availability"
           ]
@@ -90,6 +90,40 @@
       ]
     }
   },
-  "tables": {},
+  "tables": {
+    "sla-lifecycle-review": {
+      "label": "SLA와 수명 주기 핵심 판단",
+      "columns": ["키워드", "무엇을 확인할까?"],
+      "columnWidths": ["35%", "65%"],
+      "rows": [
+        { "header": "서비스 수준 계약(SLA)", "cells": ["가동 시간과 연결에 대한 약속. 상품과 배포 방식에 맞는 계약 조건을 본다."] },
+        { "header": "서비스 크레딧", "cells": ["SLA 미달 시 서비스 요금 일부의 보상. 중단을 기록하고 기한 안에 청구한다."] },
+        { "header": "복합 SLA", "cells": ["필수 서비스의 장애가 서로 독립이라고 가정해 SLA를 곱하는 계산 예시. 실제 운영은 서비스별 조건과 공통 장애를 따로 검토한다."] },
+        { "header": "미리 보기와 GA", "cells": ["출시 전 평가는 미리 보기, 운영 지원을 받으려면 일반 공급(GA)."] },
+        { "header": "최신 수명 주기 정책", "cells": ["지원과 통지 기준. 조치가 필요한 변경은 보통 최소 30일, 후속 없는 유료 정식 서비스의 지원 종료는 최소 12개월."] }
+      ],
+      "sources": [
+        "azure-sla-lifecycle.sla",
+        "azure-sla-lifecycle.service-credit",
+        "azure-sla-lifecycle.composite-sla",
+        "azure-sla-lifecycle.preview",
+        "azure-sla-lifecycle.general-availability",
+        "azure-sla-lifecycle.lifecycle-policy"
+      ],
+      "shortcut": { "id": "azure-sla-lifecycle-review", "label": "SLA 복습" }
+    },
+    "release-stage-comparison": {
+      "label": "미리 보기·GA 비교",
+      "columns": ["출시 단계", "누가 쓰고 어디에 쓸까?"],
+      "columnWidths": ["35%", "65%"],
+      "rows": [
+        { "header": "비공개 미리 보기", "cells": ["초대받은 고객이 내부 평가에 쓴다. 운영 환경에는 쓸 수 없고 보통 SLA가 없다."] },
+        { "header": "공개 미리 보기", "cells": ["조건에 맞는 구독 고객이 초대 없이 평가한다. 보통 SLA가 없고, 운영에 쓰려면 별도 안내를 확인한다."] },
+        { "header": "일반 공급(GA)", "cells": ["정식 출시되어 운영에 쓸 수 있다. 서비스·기능·배포 조건에 맞는 SLA와 지원 범위를 확인한다."] }
+      ],
+      "sources": ["azure-sla-lifecycle.preview", "azure-sla-lifecycle.general-availability"],
+      "shortcut": { "id": "azure-release-stage-comparison", "label": "미리 보기·GA 비교" }
+    }
+  },
   "glossary": []
 }

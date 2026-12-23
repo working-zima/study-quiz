@@ -51,8 +51,8 @@ const wideNotes: NotePlaces = {
 
 const allNodes = Object.keys(labels)
 const question = '서비스 두 개에 함께 기대는 앱은, 가동률이 어떻게 될까?'
-const idleCaption = '회사 A의 앱이 서비스 A와 서비스 B에 기대는 모습이다. 버튼을 고르면 앱이 기대는 서비스가 하나일 때와 둘일 때 앱 전체의 가동률이 어떻게 되는지 볼 수 있다. 서비스 이름과 백분율은 예로 든 것이다.'
-const legend = '화살표는 앱이 그 서비스에 기댄다는 뜻으로, 그 서비스가 멈추면 앱도 멈춘다. 서비스에 붙은 글은 그 서비스의 SLA이고, 앱에 붙은 글은 앱 전체의 가동률을 어림한 값이다. 흐린 상자와 화살표는 그 경우에 쓰지 않는 서비스다.'
+const idleCaption = '회사 A의 앱에 필요한 서비스가 하나일 때와 둘일 때를 비교한다. 두 서비스의 장애는 서로 독립이라고 가정하고, 각 SLA 백분율을 가동률로 놓아 계산한다.'
+const legend = '화살표로 연결된 서비스가 멈추면 앱도 멈춘다. 서비스에 붙은 백분율은 예시 SLA이며, 앱에 붙은 값은 계산 결과다. 흐린 서비스는 그 경우에 쓰지 않는다.'
 const figureName = '앱이 기대는 서비스의 SLA를 곱해 복합 SLA를 어림하는 도식'
 const svgName = '회사 A의 앱에서 서비스 A와 서비스 B로 화살표가 하나씩 이어진 모습'
 const expectedScenarios = [
@@ -60,14 +60,14 @@ const expectedScenarios = [
     id: 'single', label: '서비스 하나',
     nodes: ['app', 'service-a'],
     notes: ['a-value', 'app-single'],
-    caption: '회사 A의 앱이 서비스 A 하나에만 기대면, 서비스 A가 멈출 때만 앱이 멈춘다. 곱할 값이 하나뿐이므로 앱의 가동률은 서비스 A의 SLA 99.9%와 같다.',
+    caption: '이 예에서 앱은 서비스 A 하나에만 기대므로, A의 SLA를 가동률로 놓으면 계산에 쓰는 값은 99.9%다.',
     sources: [anchorConceptId],
   },
   {
     id: 'composite', label: '서비스 둘',
     nodes: ['app', 'service-a', 'service-b'],
     notes: ['a-value', 'b-value', 'app-composite'],
-    caption: '회사 A의 앱이 서비스 A와 서비스 B에 함께 기대면, 둘 중 어느 하나만 멈춰도 앱이 멈춘다. 그래서 두 값을 곱해 약 99.85%로 어림하고, 이 값은 99.9%와 99.95% 어느 쪽보다도 낮다. 이 값은 어림값이지 Microsoft가 앱 전체를 두고 약속하는 SLA가 아니다.',
+    caption: '회사 A의 앱은 서비스 A와 B가 모두 동작해야 쓸 수 있다. 두 서비스의 장애가 서로 독립이라고 가정해 SLA 값을 곱하면 약 99.85%다. 운영 목표를 정할 때는 서비스별 SLA 조건과 두 서비스에 함께 영향을 주는 장애를 검토한다.',
     sources: [anchorConceptId],
   },
 ]

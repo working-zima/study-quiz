@@ -21,10 +21,10 @@ const stageOrder = ['private-preview', 'public-preview', 'ga'] as const
 const noteLabels = {
   'private-who': '초대받은 일부 고객',
   'private-sla': '보통 SLA 없음',
-  'public-who': '구독이 있는 모든 고객',
+  'public-who': '조건에 맞는 구독 고객',
   'public-sla': '보통 SLA 없음',
-  'ga-who': '모든 고객',
-  'ga-sla': 'SLA 보장',
+  'ga-who': '운영 환경에 사용',
+  'ga-sla': '서비스별 SLA 확인',
 }
 type NoteId = keyof typeof noteLabels
 type NotePlaces = Record<NoteId, { x: number, y: number, anchor: 'start' | 'middle' | 'end' }>
@@ -62,10 +62,10 @@ const wideNotes: NotePlaces = {
 }
 
 const allNodes = Object.keys(labels)
-const question = '새 Azure 기능은 어떤 단계를 거쳐 운영에 쓸 수 있게 될까?'
-const idleCaption = '새 기능이 비공개 미리 보기와 공개 미리 보기를 거쳐 일반 공급(GA)에 이르는 차례를 화살표로 이은 모습이다. 버튼으로 단계를 고르면 그 단계에서 누가 쓸 수 있고 SLA가 있는지 볼 수 있다.'
-const legend = '화살표는 단계가 넘어가는 차례다. 고른 단계에 붙은 글은 그 단계에서 누가 쓸 수 있는지와 SLA가 있는지를 말한다. 흐린 상자는 고르지 않은 단계다.'
-const figureName = '새 Azure 기능이 비공개 미리 보기와 공개 미리 보기를 거쳐 일반 공급에 이르는 차례를 보이는 도식'
+const question = '새 Azure 기능을 언제 운영에 쓸 수 있을까?'
+const idleCaption = 'Azure 인프라의 출시 흐름 예시다. 초대 평가에서 공개 평가로 넓어지고, 일반 공급(GA)이 되면 운영에 쓸 수 있다. 단계와 지원 범위는 제품 안내에서 확인한다.'
+const legend = '화살표는 단계가 넘어가는 차례다. 곁말은 선택한 단계에서의 사용 조건과 SLA를 보여 준다. 흐린 상자는 고르지 않은 단계다.'
+const figureName = '비공개 미리 보기에서 일반 공급에 이르는 Azure 인프라 출시 흐름의 예'
 const svgName = '비공개 미리 보기에서 공개 미리 보기로, 공개 미리 보기에서 일반 공급(GA)으로 화살표가 이어진 모습'
 const expectedScenarios = [
   {
@@ -79,14 +79,14 @@ const expectedScenarios = [
     id: 'public', label: '공개 미리 보기',
     nodes: ['public-preview'],
     notes: ['public-who', 'public-sla'],
-    caption: '공개 미리 보기는 Azure 구독이 있는 모든 고객이 초대 없이 써 볼 수 있다. 그래도 보통 SLA가 없고, Microsoft는 따로 밝힌 경우가 아니면 운영 환경에 쓰기를 권하지 않는다.',
+    caption: '공개 미리 보기는 조건에 맞는 Azure 구독 고객이 초대 없이 써 볼 수 있다. 지역 등에 따라 이용 범위가 다르고, 보통 SLA가 없다. 운영 환경에서의 사용은 제품에서 따로 허용하는지 확인한다.',
     sources: [previewConceptId],
   },
   {
     id: 'ga', label: '일반 공급(GA)',
     nodes: ['ga'],
     notes: ['ga-who', 'ga-sla'],
-    caption: '일반 공급은 기능을 정식으로 내놓은 단계다. 모든 고객이 쓸 수 있고 SLA와 운영 지원 약속이 보장되어, Microsoft가 운영 환경에 쓰기를 권한다.',
+    caption: '일반 공급은 기능을 정식으로 내놓아 Microsoft가 운영 환경에 쓰도록 지원하는 단계다. 적용되는 SLA와 운영 지원은 서비스와 기능에 해당하는 조건을 확인한다.',
     sources: [anchorConceptId],
   },
 ]
@@ -263,7 +263,7 @@ function expectFits(viewBox: [number, number, number, number]) {
   expect(diagram().querySelector('[class*="green"], [class*="red"], [class*="amber"], [class*="orange"], [class*="diagram-"]')).toBeNull()
 }
 
-// 요점: 단계마다 그 단계 하나만 선명하다. 두 미리 보기에서만 SLA가 없다는 곁말이 보이고, 일반 공급에서는 SLA가 보장된다는 곁말이 보인다.
+// 선택한 단계만 선명하다. 미리 보기와 일반 공급의 SLA 판단 단서가 다르다.
 async function expectPoint() {
   for (const scenario of expectedScenarios) {
     await selectScenario(scenario.label)
@@ -271,11 +271,11 @@ async function expectPoint() {
     expect(bright).toEqual([stageOrder[expectedScenarios.indexOf(scenario)]])
     const texts = Array.from(diagram().querySelectorAll('[data-note]'), (note) => note.textContent)
     if (scenario.id === 'ga') {
-      expect(texts).toContain('SLA 보장')
+      expect(texts).toContain(noteLabels['ga-sla'])
       expect(texts.some((text) => text!.includes('없음'))).toBe(false)
     } else {
       expect(texts).toContain('보통 SLA 없음')
-      expect(texts).not.toContain('SLA 보장')
+      expect(texts).not.toContain(noteLabels['ga-sla'])
     }
   }
 }
@@ -411,7 +411,7 @@ describe('ServiceLifecycleDiagram', () => {
     const concept = topics.find(({ id }) => id === topicId)!.concepts.find(({ id }) => id === anchorConceptId)!
     const body = concept.paragraphs.join(' ')
 
-    for (const value of ['비공개 미리 보기', '공개 미리 보기', '일반 공급', '초대받은 일부 고객', '구독이 있는 모든 고객', '모든 고객', '보통 SLA가 없다', 'SLA가 보장된다']) {
+    for (const value of ['비공개 미리 보기', '공개 미리 보기', '일반 공급', '초대받은 일부 고객', '조건에 맞는 Azure 구독 고객', '운영 환경', '보통 SLA가 없다', '약관에서 정한 범위와 조건']) {
       expect(body, value).toContain(value)
     }
   })
@@ -423,8 +423,9 @@ describe('ServiceLifecycleDiagram', () => {
 
     expect(figure.closest('article')).toHaveAttribute('id', concept.id)
     expect(figure.previousElementSibling?.textContent).toBe(concept.paragraphs.map(stripListMarker).join('').replace(/\*\*|`/gu, ''))
-    expect(figure.closest('article')!.lastElementChild).toBe(figure)
-    expect(screen.getAllByRole('figure')).toEqual([figure])
+    const comparison = screen.getByRole('figure', { name: '미리 보기·GA 비교' })
+    expect(figure.nextElementSibling).toBe(comparison)
+    expect(screen.getAllByRole('figure')).toEqual([figure, comparison])
     expect(within(figure).queryByRole('heading')).toBeNull()
   })
 

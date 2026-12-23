@@ -4,7 +4,7 @@
       "label": "가상 네트워크와 서브넷의 통신 범위",
       "svgLabel": "가상 네트워크 A의 웹·데이터베이스 서브넷과 별도의 가상 네트워크 B",
       "question": "서로 다른 가상 네트워크의 VM끼리도 바로 통신할 수 있을까?",
-      "idleCaption": "회사 A가 VM을 나눠 둔 예다. 같은 가상 네트워크 안의 VM과 다른 가상 네트워크의 VM을 각각 골라, 통신할 수 있는 범위를 비교해 보자.",
+      "idleCaption": "회사 A의 VM 1은 같은 가상 네트워크의 다른 서브넷에 있는 VM 2에 기본으로 요청을 보낼 수 있다. 별도로 연결하지 않은 가상 네트워크 B의 VM 3과는 통신할 수 없다.",
       "legend": "상자 안의 위치가 소속을 나타낸다. 선명한 VM이 비교 대상이고, 화살표는 요청이 갈 수 있는 길이다. 두 가상 네트워크는 따로 연결하지 않은 상태다.",
       "nodes": {
         "vm-1": "VM 1",
@@ -95,7 +95,7 @@
       "label": "스토리지 계정에 닿는 두 엔드포인트",
       "svgLabel": "인터넷의 사용자와 퍼블릭 엔드포인트, 가상 네트워크 안의 VM 1과 프라이빗 엔드포인트, 그리고 스토리지 계정",
       "question": "VM이 스토리지 계정에 닿을 때, 인터넷을 거치지 않으려면?",
-      "idleCaption": "회사 B의 스토리지 계정에 닿는 두 길이다. 엔드포인트를 골라 누가 어떤 길로 닿는지 비교해 보자.",
+      "idleCaption": "회사 B의 스토리지 계정이 공용 접근을 허용하면 인터넷 사용자는 공용 IP 주소로 접속할 수 있다. VM 1은 서브넷의 개인 IP 주소를 쓰는 프라이빗 엔드포인트와 Private Link를 거쳐 같은 계정에 닿는다.",
       "legend": "상자 안의 위치가 소속을 나타낸다. 선명한 상자가 그 길에 쓰이는 것이고, 화살표는 트래픽이 다니는 길이다.",
       "nodes": {
         "vm-1": "VM 1",
@@ -108,14 +108,14 @@
         "vnet": "가상 네트워크"
       },
       "notes": {
-        "public-note": "공용 IP 주소 — 어디서나 닿음",
+        "public-note": "공용 IP 주소",
         "private-note": "가상 네트워크의 개인 IP 주소"
       },
       "scenarios": [
         {
           "id": "public",
           "label": "퍼블릭 엔드포인트",
-          "caption": "인터넷의 사용자는 퍼블릭 엔드포인트로 스토리지 계정에 닿는다. 퍼블릭 엔드포인트는 공용 IP 주소를 써서 세계 어디서나 닿을 수 있다.",
+          "caption": "스토리지 계정이 공용 접근을 허용하면 인터넷 사용자가 공용 IP 주소를 쓰는 퍼블릭 엔드포인트로 접속할 수 있다. 스토리지 방화벽으로 접근할 네트워크를 제한할 수 있다.",
           "sources": [
             "azure-virtual-networking.endpoints"
           ]
@@ -184,8 +184,8 @@
       "label": "ExpressRoute와 사이트 간 VPN이 온-프레미스 네트워크에서 Azure 가상 네트워크로 가는 두 길",
       "svgLabel": "온-프레미스 네트워크, 연결 공급자, 공용 인터넷, Microsoft 클라우드 안의 Azure 가상 네트워크와 Microsoft 365",
       "question": "ExpressRoute 연결은 사이트 간 VPN과 어느 길로 다르게 다닐까?",
-      "idleCaption": "회사 D의 온-프레미스 네트워크에서 Azure 가상 네트워크로 가는 두 길이다. 연결을 골라 트래픽이 어디를 지나는지 보자.",
-      "legend": "상자 안의 위치가 소속을 나타낸다. 선명한 상자가 그 연결에 쓰이는 것이고, 화살표는 트래픽이 다니는 길이다. 두 연결 모두 온-프레미스 네트워크에서 시작해 Azure 가상 네트워크에 닿는다.",
+      "idleCaption": "회사 D의 본사에서 Azure 가상 네트워크로 가는 두 길이다. ExpressRoute는 연결 공급자의 지점 간 이더넷을 쓰는 예다.",
+      "legend": "상자 안의 위치가 소속을 나타낸다. 선명한 상자가 그 연결에 쓰이는 것이고, 화살표는 트래픽이 다니는 길이다. 두 연결 모두 온-프레미스 네트워크에서 시작해 Azure 가상 네트워크에 닿는다. Microsoft 365로 가는 화살표는 Microsoft의 승인을 받고 Microsoft 피어링을 구성한 경우를 나타낸다.",
       "nodes": {
         "onprem": "온-프레미스 네트워크",
         "provider": "연결 공급자",
@@ -204,7 +204,7 @@
         {
           "id": "expressroute",
           "label": "ExpressRoute",
-          "caption": "ExpressRoute는 연결 공급자를 거친 프라이빗 연결로 Azure 가상 네트워크에 닿고, 같은 회로로 Microsoft 365에도 닿을 수 있다. 회로로 다니는 트래픽은 공용 인터넷을 지나지 않는다.",
+          "caption": "ExpressRoute는 연결 공급자를 거쳐 Azure 가상 네트워크에 닿는다. Microsoft의 승인을 받고 Microsoft 피어링을 설정하면 지원되는 Microsoft 365 트래픽도 같은 회로로 보낼 수 있다. 회로의 트래픽은 공용 인터넷을 지나지 않는다.",
           "sources": [
             "azure-virtual-networking.expressroute"
           ]
@@ -225,6 +225,45 @@
       ]
     }
   },
-  "tables": {},
+  "tables": {
+    "virtual-networking-review": {
+      "label": "가상 네트워크 빠른 선택",
+      "columns": ["키워드", "역할과 선택 기준"],
+      "columnWidths": ["38%", "62%"],
+      "rows": [
+        { "header": "VNet / 서브넷", "cells": ["서브넷은 VNet의 주소 구역이며 구역 간 기본 경로가 있다."] },
+        { "header": "피어링", "cells": ["주소 범위가 겹치지 않는 두 VNet을 Microsoft 백본으로 직접 잇는다. 이을 쌍마다 설정한다."] },
+        { "header": "VPN 게이트웨이", "cells": ["암호화 터널의 Azure 쪽 끝이다. 본사와 개인 PC는 인터넷, VNet 간 연결은 Microsoft 백본을 쓴다."] },
+        { "header": "ExpressRoute", "cells": ["연결 공급자의 사설 회로로 본사를 Microsoft 클라우드에 잇는다. 공용 인터넷을 우회한다."] },
+        { "header": "퍼블릭 엔드포인트", "cells": ["인터넷에서 서비스로 닿는 공용 IP 접속 지점이다. 서비스가 공용 접근을 허용해야 한다."] },
+        { "header": "프라이빗 엔드포인트", "cells": ["서브넷의 개인 IP 접속 지점이다. Private Link를 거쳐 Azure 서비스에 닿는다."] },
+        { "header": "Azure DNS", "cells": ["도메인 레코드를 맡아 이름 질의에 답한다. 도메인은 등록 기관에서 산다."] }
+      ],
+      "sources": [
+        "azure-virtual-networking.virtual-network",
+        "azure-virtual-networking.subnets",
+        "azure-virtual-networking.peering",
+        "azure-virtual-networking.vpn-gateway",
+        "azure-virtual-networking.expressroute",
+        "azure-virtual-networking.endpoints",
+        "azure-virtual-networking.azure-dns"
+      ]
+    },
+    "vpn-connection-types": {
+      "label": "VPN이 잇는 대상과 경로",
+      "columns": ["연결 유형", "연결 상대와 터널"],
+      "columnWidths": ["37%", "63%"],
+      "shortcut": { "id": "vpn-connection-types-table", "label": "VPN 연결 유형 상세 비교" },
+      "rows": [
+        { "header": "사이트 간 (S2S)", "cells": ["본사 네트워크의 VPN 장비와 Azure VPN 게이트웨이를 인터넷 위의 암호화 터널로 잇는다."] },
+        { "header": "지점 및 사이트 간 (P2S)", "cells": ["직원의 컴퓨터 한 대가 인터넷 위의 암호화 터널을 열어 Azure VPN 게이트웨이에 접속한다."] },
+        { "header": "VNet 간", "cells": ["두 VNet의 VPN 게이트웨이를 Microsoft 백본 위의 암호화 터널로 잇는다."] }
+      ],
+      "sources": [
+        "azure-virtual-networking.vpn-gateway",
+        "azure-virtual-networking.vpn-connection-types"
+      ]
+    }
+  },
   "glossary": []
 }

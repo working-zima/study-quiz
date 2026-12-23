@@ -43,7 +43,7 @@ const wideNotes: NotePlaces = {
 const allNodes = Object.keys(labels)
 const allPaths = ['cost-1', 'cost-2', 'cost-3']
 const question = '읽는 빈도에 따라 어느 계층에 둘까?'
-const idleCaption = 'Blob을 둘 수 있는 네 계층이다. 버튼을 고르면 비용이 달라지는 방향, 최소 보관 기간, 계정 기본값으로 고를 수 있는 계층을 차례로 볼 수 있다.'
+const idleCaption = '블록 Blob의 기본적인 선택지다. 핫·쿨·콜드는 즉시 읽을 수 있고, 보관 계층은 온라인 계층으로 옮긴 뒤 읽을 수 있다.'
 const legend = '큰 박스 둘은 Blob을 바로 읽을 수 있는 온라인 계층과, 먼저 옮겨야 읽을 수 있는 오프라인 계층이다. 화살표는 데이터가 옮겨 가는 길이 아니라 비용이 달라지는 방향이다. 흐리게 그린 노드는 그 버튼의 설명에 들지 않는 계층이다.'
 const figureName = 'Blob 액세스 계층 넷의 비용 방향과 최소 보관 기간, 계정 기본값으로 고를 수 있는 계층'
 const svgName = '온라인 계층 안에 핫 계층·쿨 계층·콜드 계층이 있고, 오프라인 계층 안에 보관 계층이 있다'
@@ -60,14 +60,14 @@ const expectedScenarios = [
     nodes: ['cool', 'cold', 'archive'],
     paths: [] as string[],
     notes: ['cool-note', 'cold-note', 'archive-note'],
-    caption: '쿨 계층은 30일, 콜드 계층은 90일, 보관 계층은 180일이 최소 보관 기간이다. 이보다 일찍 지우거나 덮어쓰거나 옮기면 남은 날만큼 조기 삭제 요금이 붙는다. 핫 계층에는 최소 보관 기간이 없다.',
+    caption: '표준 범용 v2에서는 쿨 30일, 콜드 90일, 보관 180일이 최소 보관 기간이다. 일찍 지우거나 덮어쓰거나 옮기면 남은 기간에 대한 요금이 붙는다. 핫 계층에는 최소 보관 기간이 없다.',
   },
   {
     id: 'account-default', label: '계정 기본값',
     nodes: ['hot', 'cool', 'cold'],
     paths: [] as string[],
     notes: ['default-note'],
-    caption: '스토리지 계정의 기본 액세스 계층은 핫·쿨·콜드 가운데서 고른다. 보관 계층은 기본값이 될 수 없으므로, 데이터를 보관 계층에 두려면 Blob마다 올릴 때나 올린 뒤에 정한다.',
+    caption: '계정 기본값은 핫·쿨·콜드에서 고른다. 지원되는 표준 범용 v2 계정에서는 스마트 계층도 기본값으로 쓸 수 있다. 보관 계층은 Blob마다 직접 지정한다.',
   },
 ]
 

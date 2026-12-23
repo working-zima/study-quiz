@@ -13,7 +13,7 @@ const labels = {
   "signals": "신호",
   "decision": "결정",
   "allow": "허용",
-  "mfa": "둘째 인증 요구",
+  "mfa": "MFA 요구",
   "block": "차단"
 }
 const groupLabels: Record<string, string> = {}
@@ -45,10 +45,10 @@ const allNodes = Object.keys(labels)
 const allPaths: string[] = ["to-decision","to-allow","to-mfa","to-block"]
 const pathEnds: Record<string, [string, string]> = {"to-decision":["signals","decision"],"to-allow":["decision","allow"],"to-mfa":["decision","mfa"],"to-block":["decision","block"]}
 const question = "같은 사람인데 왜 어떤 때는 더 물을까?"
-const idleCaption = "로그인 중에 신호를 모아 결정하고, 그 결정을 허용이나 둘째 인증 요구, 차단으로 적용한다. 버튼을 고르면 회사 A의 정책에서 위치에 따라 결과가 어떻게 갈리는지 볼 수 있다."
+const idleCaption = "첫 인증을 마치면 조건부 액세스가 신호를 평가해 정책을 적용한다. 회사 A의 정책은 위치에 따라 허용하거나, 다단계 인증(MFA)을 요구하거나, 차단한다."
 const legend = "신호 위의 글은 모으는 신호의 종류이고, 장면마다 달라지는 글은 이번 로그인의 위치다. 화살표는 결정이 어느 적용으로 이어지는지를 보인다."
-const figureName = "로그인 신호를 모아 결정하고 허용, 둘째 인증 요구, 차단 가운데 하나로 적용하는 흐름을 보인 모습"
-const svgName = "신호에서 결정으로 이어지고, 결정에서 허용, 둘째 인증 요구, 차단으로 갈라진다"
+const figureName = "로그인 신호를 평가해 허용, MFA 요구 또는 차단을 결정하는 흐름"
+const svgName = "신호에서 결정으로 이어지고, 결정에서 허용, MFA 요구, 차단으로 갈라진다"
 const expectedScenarios: { id: string, label: string, nodes: string[], paths: string[], notes: string[], sources: string[], caption: string }[] = [
   {
     "id": "usual",
@@ -321,14 +321,13 @@ describe('ConditionalAccessDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로가 없으며 늘 보이는 물음 둘과 선택 안내가 나온다', () => {
+  it('처음에는 신호에서 결정과 가능한 결과로 가는 전체 경로가 보인다', () => {
     const { container } = render(<ConditionalAccessDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    // 신호에서 결정으로 가는 경로는 늘 보인다.
-    expect(shownIds('[data-path]', 'data-path')).toEqual(['to-decision'])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(shownIds('[data-note]', 'data-note').sort()).toEqual([...alwaysNotes].sort())
     for (const id of alwaysNotes) expect(diagram().querySelector(`[data-note="${id}"]`)).toHaveAttribute('opacity', '1')
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
@@ -351,7 +350,7 @@ describe('ConditionalAccessDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note').sort()).toEqual([...alwaysNotes].sort())
-    expect(shownIds('[data-path]', 'data-path')).toEqual(['to-decision'])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(allPaths)
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

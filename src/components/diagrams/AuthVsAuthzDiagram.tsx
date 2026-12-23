@@ -62,7 +62,7 @@ export function AuthVsAuthzDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  const visiblePaths = active ? active.paths : []
+  const visiblePaths = active?.paths ?? Object.keys(layoutPaths)
   const isDimmed = (nodeId: string) => active !== null && !active.nodes.includes(nodeId)
   const shownNotes = layoutNotes.filter((note) => note.owner !== undefined || (active !== null && note.scenario === active.id))
 

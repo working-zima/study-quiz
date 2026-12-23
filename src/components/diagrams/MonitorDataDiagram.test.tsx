@@ -32,7 +32,7 @@ const scenarios = [
     id: 'collect', label: '모은다',
     nodes: ['web-app', 'vm-1', 'onprem', 'metrics', 'logs'],
     paths: ['vm-to-metrics', 'app-to-logs', 'onprem-to-logs'], note: 'collect-note',
-    caption: 'Azure Monitor는 Azure의 리소스와 앱에서 데이터를 모은다. 회사 데이터 센터의 서버는 Azure Arc로 연결해 Azure 리소스와 나란히 지켜보며, 성능 데이터와 일어난 일의 기록을 모을 수 있다.',
+    caption: '회사 데이터 센터의 서버도 Azure Arc로 연결한 뒤 수집을 설정하면 Azure Monitor에서 함께 살펴볼 수 있다. 예를 들어 Azure Monitor Agent와 서버에 연결한 데이터 수집 규칙으로 운영 체제의 성능 수치와 이벤트를 모은다.',
   },
   {
     id: 'metrics', label: '메트릭', nodes: ['vm-1', 'metrics', 'alerts'],
@@ -145,6 +145,17 @@ describe('MonitorDataDiagram', () => {
     expectLayout([0, 0, 280, 336])
   })
 
+  it('세로형 수집 장면에서 사내 서버의 세로 경로가 그룹 라벨 오른쪽을 지난다', async () => {
+    render(<MonitorDataDiagram />)
+    await select('모은다')
+
+    const label = diagram().querySelector('[data-group-label="g-monitor"]')!
+    const path = diagram().querySelector('[data-path="onprem-to-logs"]')!
+    const [, x] = path.getAttribute('d')!.match(/^M(\d+) \d+ V\d+$/)!
+    const labelRight = Number(label.getAttribute('x')) + estimateTextWidth(label.textContent!, 9)
+    expect(Number(x) - Number(path.getAttribute('stroke-width')) / 2).toBeGreaterThan(labelRight)
+  })
+
   it('모으기 장면에서는 두 쓰임이 흐리고 온-프레미스 서버는 그 장면에서만 선명하다', async () => {
     render(<MonitorDataDiagram />)
     await select('모은다')
@@ -176,12 +187,16 @@ describe('MonitorDataDiagram', () => {
     for (const fact of ['웹 앱 1', 'VM 1', '회사 데이터 센터의 서버', 'CPU 사용률', '오류 기록', 'Azure Arc', '메트릭', '로그', '쿼리', '경고']) expect(body, fact).toContain(fact)
   })
 
-  it.each([2, 4] as const)('공유 본문 h%i에서 Azure Monitor 본문 바로 뒤에 붙는다', (headingLevel) => {
+  // 도식 뒤에는 Application Insights 끝에서 옮겨 온 Azure Monitor 기능 비교표가 개념의 맨 끝으로 붙는다(도식을 표보다 앞에).
+  it.each([2, 4] as const)('공유 본문 h%i에서 Azure Monitor 본문 바로 뒤에 붙고, 그 뒤에 기능 비교표가 온다', (headingLevel) => {
     const concept = topics.find(({ id }) => id === topicId)!.concepts.find(({ id }) => id === conceptId)!
     render(<ConceptList concepts={[concept]} headingLevel={headingLevel} />)
     const figure = screen.getByRole('figure', { name: figureName })
-    expect(figure.closest('article')).toHaveAttribute('id', conceptId)
-    expect(figure.closest('article')!.lastElementChild).toBe(figure)
+    const article = figure.closest('article')!
+    expect(article).toHaveAttribute('id', conceptId)
+    expect(figure.previousElementSibling).toContainElement(screen.getByText(concept.paragraphs[concept.paragraphs.length - 1]))
+    expect(figure.nextElementSibling).toBe(screen.getByRole('figure', { name: 'Azure Monitor의 네 기능 견주기' }))
+    expect(article.lastElementChild).toBe(figure.nextElementSibling)
     expect(within(figure).queryByRole('heading')).toBeNull()
   })
 

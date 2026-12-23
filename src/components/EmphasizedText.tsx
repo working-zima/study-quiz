@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 import type { TextSegment } from '../lib/glossary'
 import type { GlossaryTerm as GlossaryEntry } from '../types/visuals'
 import { GlossaryTerm } from './GlossaryTerm'
+import { SuperscriptText } from './NotebookSuperscripts'
 
 interface EmphasizedTextProps {
   text: string
@@ -15,7 +16,7 @@ function renderEmphasis(text: string) {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
         <strong className="font-semibold text-neutral-100" key={index}>
-          {part.slice(2, -2)}
+          <SuperscriptText text={part.slice(2, -2)} />
         </strong>
       )
     }
@@ -26,7 +27,7 @@ function renderEmphasis(text: string) {
         </code>
       )
     }
-    return part
+    return <SuperscriptText key={index} text={part} />
   })
 }
 

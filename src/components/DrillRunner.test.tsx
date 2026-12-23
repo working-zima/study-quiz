@@ -43,18 +43,20 @@ describe('DrillRunner', () => {
     expect(screen.getByRole('button', { name: '제출' })).toBeInTheDocument()
   })
 
-  it('답의 꼴에 맞는 모바일 키보드와 자리표시자를 쓴다', async () => {
+  // 노트의 답 칸은 「답:」 뒤의 밑줄이다. 답의 꼴은 문제문이 말하므로 밑줄 위에 안내 글을 쓰지 않는다.
+  it('답의 꼴에 맞는 모바일 키보드를 쓰고, 노트의 밑줄 칸에는 자리표시자를 두지 않는다', async () => {
     const user = userEvent.setup()
     const { input } = renderRunner()
 
+    expect(input().closest('.notebook')).toBeInTheDocument()
     expect(input()).toHaveAttribute('inputmode', 'decimal')
-    expect(input()).toHaveAttribute('placeholder', '점으로 나눈 숫자 네 개')
+    expect(input()).not.toHaveAttribute('placeholder')
     await user.type(input(), '192.0.2.64{Enter}{Enter}')
     expect(input()).toHaveAttribute('inputmode', 'numeric')
-    expect(input()).toHaveAttribute('placeholder', '숫자')
+    expect(input()).not.toHaveAttribute('placeholder')
     await user.type(input(), '22{Enter}{Enter}')
     expect(input()).toHaveAttribute('inputmode', 'text')
-    expect(input()).toHaveAttribute('placeholder', '서비스 이름')
+    expect(input()).not.toHaveAttribute('placeholder')
   })
 
   it('맞히면 정오·정답·해설을 보이고, 같은 자리의 버튼이 다음 문제가 된다', async () => {

@@ -68,7 +68,7 @@ const allNodes = Object.keys(labels)
 const companyIds = ['company-a', 'company-b', 'company-c', 'company-d']
 const hardwareIds = ['provider-hardware', 'dedicated-hardware']
 const question = '클라우드의 하드웨어는 누가 갖추고, 누가 함께 쓸까?'
-const idleCaption = '두 데이터 센터에 하드웨어가 하나씩 있다. 버튼을 고르면 각 하드웨어를 누가 갖추고 관리하는지, 어느 회사가 그 하드웨어를 쓰는지 볼 수 있다.'
+const idleCaption = '회사 A·B·C는 공급자 장비를 함께 쓰고, 회사 D는 한 조직 전용 장비를 쓴다.'
 const legend = '큰 박스는 데이터 센터이고, 그 안의 하드웨어는 서버와 저장 장치 같은 실제 장비다. 화살표는 회사가 그 하드웨어를 쓴다는 뜻이다.'
 const figureName = '퍼블릭 클라우드와 프라이빗 클라우드에서 하드웨어를 갖추는 쪽과 쓰는 쪽 도식'
 const svgName = '클라우드 공급자의 데이터 센터에 있는 하드웨어와 그것을 쓰는 회사 A·B·C, 한 조직 전용 데이터 센터에 있는 하드웨어와 그것을 쓰는 회사 D'
@@ -381,13 +381,13 @@ describe('PublicPrivateCloudDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드 여섯 개가 모두 선명하고 경로·곁말 없이 선택 안내가 나온다', () => {
+  it('처음에는 노드 여섯 개와 사용 화살표 네 개가 보이고 기본 설명이 나온다', () => {
     const { container } = render(<PublicPrivateCloudDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(diagram().querySelectorAll('[data-path]')).toHaveLength(0)
+    expect(shownIds('[data-path]', 'data-path')).toEqual(Object.keys(tallPaths))
     expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -408,7 +408,8 @@ describe('PublicPrivateCloudDiagram', () => {
     await selectScenario('전체')
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
-    expect(diagram().querySelectorAll('[data-path], [data-note]')).toHaveLength(0)
+    expect(shownIds('[data-path]', 'data-path')).toEqual(Object.keys(tallPaths))
+    expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

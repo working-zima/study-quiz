@@ -1,0 +1,1517 @@
+@font-face {
+  font-family: 'Study Quiz Misaeng';
+  src: url('/fonts/SDMiSaeng.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Notebook Fallback';
+  src: local('Malgun Gothic'), local('Apple SD Gothic Neo'), local('Noto Sans CJK KR');
+  size-adjust: 79%;
+}
+
+/* 미생체에 없는 글자 셋(U+2212 빼기, U+2075·U+2076 위첨자 5·6)만 손글씨 계열 로컬 글꼴로 채운다. 내려받는 글꼴은 없다. */
+@font-face {
+  font-family: 'Notebook Symbol Fallback';
+  src: local('Comic Sans MS'), local('ComicSansMS'), local('Chalkboard SE'), local('ChalkboardSE-Regular'), local('Chalkboard');
+  size-adjust: 76%;
+  unicode-range: U+2212, U+2075-2076;
+}
+
+:root {
+  --book-paper: #f1e6d0;
+  /* 재생 신문지 같은 중간 크기 얼룩. 결은 보일 만큼만 남기고 종이는 밝게 둔다. */
+  --notebook-newsprint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.19' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .39 0 0 0 0 .35 0 0 0 .135 -.027'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.notebook-page,
+.notebook {
+  --notebook-paper: #fcf8f0;
+  /* 사진의 빛은 왼쪽 위에서 온다. 종이 음영은 가로로만 줘서 세로로 긴 노트에서도 높이와 상관없이 같게 보인다. */
+  --notebook-paper-light: linear-gradient(to right, rgba(255, 253, 247, .55), rgba(255, 253, 247, 0) 38%,
+    rgba(96, 66, 36, 0) 62%, rgba(96, 66, 36, .045));
+  --notebook-ink: #352f27;
+  --notebook-muted: #655d4e;
+  --notebook-rule: #e2dacc;
+  --notebook-edge: #d4cbbc;
+  --notebook-error: #a34442;
+  --notebook-action: #3f6c9e;
+  --notebook-action-wash: #e1eaf3;
+  --notebook-emphasis: #2f7f7a;
+  --notebook-inset: clamp(14px, 4vw, 32px);
+  --notebook-step: 2rem;
+  /* 아주 옅은 중성 종이결. 로컬 SVG 노이즈 한 장을 반복한다. */
+  --notebook-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .38 0 0 0 0 .35 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --notebook-tape: #f6f1e6;
+  /* 색인 테이프 오른쪽 끝의 가는 색 띠. 바탕색 위·종이결 아래에 겹쳐 상태별 바탕색은 그대로 남는다. */
+  --notebook-tape-end: linear-gradient(to right, transparent calc(100% - 5px), rgba(150, 118, 78, .16) calc(100% - 5px));
+}
+
+.notebook-page {
+  --desk-photo-position: 95% 100%;
+  --desk-photo-width: max(100vw, calc(100dvh * 1672 / 941));
+  --desk-photo-height: max(100dvh, calc(100vw * 941 / 1672));
+  isolation: isolate;
+  background: #8a6a4c;
+  color: var(--notebook-ink);
+  color-scheme: light;
+}
+
+/* 책상 사진은 뷰포트에 고정한 층에 깐다. background-attachment: fixed는 모바일에서 무시돼 페이지 길이만큼 커지기 때문이다.
+   사진을 못 읽으면 위의 월넛색이 남는다. 옅은 월넛색을 겹쳐 색을 차분하게 맞춘다.
+   좁은 화면은 cover로 채우고 오른쪽 아래(책상)에 초점을 둔다. */
+.notebook-page::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(rgba(110, 78, 50, .12), rgba(110, 78, 50, .12)),
+    url('/images/notebook-desk-top-no-books.jpg') var(--desk-photo-position) / cover no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+/* 데스크톱의 일반 화면비(4:3~2:1)에서는 원본 가로 폭을 다 보여 식물과 전등이 잘리지 않게 한다. 세로가 조금 늘어난다. */
+@media (min-aspect-ratio: 4/3) and (max-aspect-ratio: 2/1) {
+  .notebook-page {
+    --desk-photo-position: center;
+    --desk-photo-width: 100vw;
+    --desk-photo-height: 100dvh;
+  }
+
+  .notebook-page::before {
+    background-size: 100% 100%;
+  }
+}
+
+/* 읽기 화면만: 사진을 늘이지 않고 최소 cover 크기로 가운데에 둔다(더 확대하지 않는다). 종이 속 정적 PNG와 같은 크기·위치를 쓴다.
+   데스크톱의 전등 빛(--desk-lamp)은 종이 레이어에만 쓴다. 구체성(0,2,1)으로 위의 100% 100% 늘이기를 이긴다. */
+.notebook-page:has(.notebook-reading) {
+  --desk-photo-position: center;
+  --desk-photo-width: max(100vw, calc(100dvh * 1672 / 941));
+  --desk-photo-height: max(100dvh, calc(100vw * 941 / 1672));
+  --desk-lamp: radial-gradient(ellipse 38% 82% at 92.5% 19.1%, rgba(255, 190, 110, .72),
+    rgba(255, 190, 110, .48) 32%, rgba(255, 190, 110, .2) 64%, transparent);
+  /* 읽기 화면의 노트 폭과 main 좌우 여백. 헤더 안쪽 띠도 같은 값을 써서 책갈피가 종이 폭에 맞는다. */
+  --reading-pad: clamp(12px, 4vw, 32px);
+  /* 원본 사진 x330: 읽기 노트 윗변 아래에서 식물·전등이 끝나는 좌우 안전 경계. cover로 투영한 위치까지 책 폭을 줄인다. */
+  --desk-plant-clearance: max(0px, calc((100vw - var(--desk-photo-width)) / 2 + var(--desk-photo-width) * 330 / 1672));
+  --book-width: min(70vw, clamp(60rem, 60vw, 72rem), calc(100vw - 2 * var(--desk-plant-clearance)));
+}
+
+/* 두 쪽 보기에서는 책갈피의 44px 클릭 영역을 책 윗변 위에 둔다. */
+.notebook-page:has(.notebook-reading) {
+  --book-top: 97px;
+  --book-height: clamp(29rem, calc(100svh - 7.25rem), 42rem);
+  position: relative;
+}
+
+.notebook-page:has(.notebook-reading) > header {
+  position: absolute;
+  top: calc(var(--book-top) - 44px);
+  right: 0;
+  left: 0;
+}
+
+.notebook-page:has(.notebook-reading) > header > div {
+  padding: 0 var(--reading-pad);
+}
+
+.notebook-page:has(.notebook-reading) > header > div > div {
+  max-width: var(--book-width);
+  align-items: flex-start;
+}
+
+.notebook-page:has(.notebook-reading) > header > div > div:has(.notebook-bookmark-slot) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: .5rem;
+}
+
+.notebook-page:has(.notebook-reading) > header > div > div > nav {
+  grid-area: 1 / 3;
+  justify-self: end;
+}
+
+.notebook-bookmark-slot { grid-area: 1 / 2; }
+
+/* 두 쪽 사이의 책등을 비워 두고, 책갈피를 각 쪽의 바깥쪽에 붙인다. */
+.notebook-bookmarks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: .75rem;
+}
+
+.notebook-bookmarks > div {
+  display: flex;
+  min-width: 0;
+  gap: .25rem;
+}
+
+.notebook-section-bookmarks { justify-content: flex-end; }
+
+.notebook-bookmark-practice { --bookmark-tint: #cbdfe9; }
+.notebook-bookmarks #read-quiz-link { --bookmark-tint: #f1d0b0; }
+
+.notebook-page:has(.notebook-reading) > header :is(a, button) {
+  position: relative;
+  isolation: isolate;
+  padding: 8px .75rem 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--notebook-ink);
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+
+.notebook-page:has(.notebook-reading) > header :is(a, button)::before {
+  position: absolute;
+  z-index: -1;
+  inset: 8px 0 -8px;
+  border-radius: 1px 2px 0 0;
+  background: linear-gradient(var(--notebook-bookmark-light-direction, to bottom), rgba(255, 255, 255, .24), transparent 42%,
+    transparent 65%, rgba(74, 48, 24, .20) 82%, rgba(74, 48, 24, .20)),
+    var(--notebook-grain), var(--bookmark-tint, #ffe58d);
+  box-shadow: 0 -1px 2px rgba(38, 22, 8, .12);
+  content: '';
+  pointer-events: none;
+}
+
+.notebook-page:has(.notebook-reading) > header #subject-search-link { --bookmark-tint: #cae9a7; }
+.notebook-page:has(.notebook-reading) > header #subject-review-link { --bookmark-tint: #ffccd9; }
+
+.notebook-page:has(.notebook-reading) > header :is(a, button):focus-visible {
+  outline: 2px solid #fcf8f0;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1399.98px) {
+  .notebook-page:has(.notebook-reading) {
+    --book-height: clamp(28.5rem, calc(100svh - 7.25rem), 42rem);
+    --book-top-limit: 113px;
+    --book-top: clamp(2rem, calc(100svh - var(--book-height) - 56px), var(--book-top-limit));
+    --notebook-stack-depth: 8px;
+    --notebook-roll-edge: -4px;
+    --notebook-bookmark-gap: 8px;
+    --notebook-bookmark-light-direction: to top;
+  }
+
+  .notebook-page:has(.notebook-reading) > header {
+    /* 앞장 안쪽 1px 테두리 아래로 보이는 뒷장 단면의 중간부터 책갈피를 내민다. */
+    top: calc(var(--book-top) + var(--book-height) - 1px + var(--notebook-stack-depth) / 2);
+  }
+
+  .notebook-bookmark-slot { min-width: 0; }
+
+  .notebook-page:has(.notebook-reading) > header > div > div:has(.notebook-bookmark-slot) {
+    display: flex;
+    justify-content: center;
+    gap: var(--notebook-bookmark-gap);
+  }
+
+  .notebook-page:has(.notebook-reading) > header :is(nav, .notebook-bookmarks > div) {
+    display: flex;
+    gap: var(--notebook-bookmark-gap);
+  }
+
+  .notebook-page:has(.notebook-reading) > header :is(a, button) { padding-block: 0 8px; }
+
+  .notebook-page:has(.notebook-reading) > header :is(a, button)::before {
+    inset-block: 0 8px;
+    border-radius: 0 0 2px 1px;
+    box-shadow: 0 1px 2px rgba(38, 22, 8, .12);
+  }
+}
+
+/* 책상 사진은 원본 그대로 그린다. 전등 빛(--desk-lamp)은 종이 레이어에만 얹는다. */
+.notebook-page:has(.notebook-reading)::before {
+  z-index: -2;
+  background: url('/images/notebook-desk-top-no-books.jpg') var(--desk-photo-position) / var(--desk-photo-width) var(--desk-photo-height) no-repeat;
+}
+
+/* 모바일: 390×844에서 원본 x120~358, y425~941이 보이게 한다. 원본 x=239를 화면 가운데에, 아래를 맞춘다. 전등 빛은 없다. */
+@media (max-width: 899px) {
+  .notebook-page:has(.notebook-reading) {
+    --desk-photo-scale: max(calc(100vw * 1.636 / 390), calc(100dvh * 1.636 / 844));
+    --desk-photo-width: calc(var(--desk-photo-scale) * 1672);
+    --desk-photo-height: calc(var(--desk-photo-scale) * 941);
+    --desk-photo-position: calc(50vw - var(--desk-photo-width) * 239 / 1672) 100%;
+    --desk-lamp: none;
+    --reading-pad: 28px;
+    --book-width: 100%;
+    --book-top-limit: 103px;
+    --notebook-bookmark-gap: max(clamp(1px, calc((100vw - 290px) / 30), 4px), calc((100vw - 380px) / 30));
+  }
+
+  .notebook-page:has(.notebook-reading) > header > div {
+    padding-inline: calc(var(--reading-pad) + 1px);
+  }
+
+  .notebook-page:has(.notebook-reading) > header :is(a, button) {
+    min-width: 27px;
+    justify-content: center;
+    padding-inline: max(clamp(1.5px, calc((100vw - 251px) / 46), 5px), calc((100vw - 400px) / 20));
+    font-size: clamp(10px, 3.125vw, .75rem);
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* 클릭 영역 안에서 색인 종이의 양끝을 들여 간격을 더한다. */
+  .notebook-page:has(.notebook-reading) > header :is(a, button)::before { inset-inline: 1px; }
+}
+
+@media (min-width: 900px) {
+  /* 책갈피를 책 모서리에서 조금 안쪽으로 들여 왼쪽 식물 잎 끝을 가리지 않게 한다. 띠 폭(border-box)은 그대로다. */
+  .notebook-page:has(.notebook-reading) > header > div > div { padding-inline: clamp(12px, 2.1vw, 40px); }
+}
+
+/* 900~1399px: 가운데 놓인 낱장과 책갈피 띠는 최대 36rem까지 펼친다. */
+@media (min-width: 900px) and (max-width: 1399.98px) {
+  .notebook-page:has(.notebook-reading) {
+    --book-width: min(36rem, calc(100vw - 2 * var(--desk-plant-clearance)));
+  }
+
+  .notebook-page:has(.notebook-reading) > header :is(a, button) {
+    padding-inline: 6px;
+    font-size: .75rem;
+  }
+}
+
+/* 헤더 띠는 투명하게 두어 책상이 비치고, 링크·버튼마다 작은 색인 종이를 붙여 글자를 읽히게 한다. */
+.notebook-page > header,
+.notebook-page > header.border-border {
+  z-index: 2;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 읽기 화면의 책갈피는 표지(z -1) 위, 펼친 종이(z 1) 아래에 놓인다. */
+.notebook-page:has(.notebook-reading) > :is(header, header.border-border) {
+  z-index: 0;
+}
+
+.notebook-page > header :is(a, button) {
+  padding: .125rem .5rem;
+  border: 1px solid #d9ccb6;
+  border-radius: 1px 3px 2px 1px;
+  background: var(--notebook-grain), var(--notebook-tape-end), #f8f3e9;
+  box-shadow: 1px 1px 2px rgba(38, 22, 8, .22);
+  color: var(--notebook-ink);
+}
+
+.notebook-page > main {
+  padding: clamp(16px, 4vw, 32px) clamp(12px, 4vw, 32px);
+}
+
+.notebook-page main > div > section {
+  margin-inline: auto;
+}
+
+.notebook,
+.notebook-page main > div > section:not(.notebook) {
+  padding: var(--notebook-inset);
+  /* 빛을 받는 위·왼쪽 가장자리는 밝고, 오른쪽·아래는 따뜻하게 어둡다. */
+  border: 1px solid;
+  border-color: #ddd1bc #c8b79a #c3b195 #d9ccb6;
+  border-radius: 2px;
+  background: var(--notebook-newsprint), var(--notebook-paper-light), var(--notebook-paper);
+  box-shadow: 1px 1px 1px rgba(38, 22, 8, .28), 3px 5px 8px -5px rgba(38, 22, 8, .26);
+}
+
+/* 책상에 놓인 노트: 아래 한 장이 오른쪽 아래로 가늘게 비어져 나온다. 그 장은 위 장에 가려 조금 어둡고 가장자리가 따뜻하다.
+   그림자는 빛 반대쪽(오른쪽 아래)에만 — 바로 밑의 짙은 접지 그림자와 짧고 옅은 주변 그림자. */
+.notebook {
+  box-shadow: 1px 1px 1px rgba(45, 28, 12, .22), 2px 3px 0 -1px #e9e0cf, 2px 3px 0 0 #c3b294,
+    3px 4px 1px rgba(38, 22, 8, .3), 4px 6px 9px -5px rgba(38, 22, 8, .26);
+}
+
+.notebook-page :is(.text-title, .text-neutral-100, .text-neutral-300) {
+  color: var(--notebook-ink);
+}
+
+.notebook-page :is(.text-muted, .text-neutral-400, .text-neutral-500) {
+  color: var(--notebook-muted);
+}
+
+.notebook-page :is(.border-border, .border-neutral-800) {
+  border-color: var(--notebook-edge);
+}
+
+/* 색인 테이프: 얇고 무광인 종이 띠. 모서리는 거의 각지고 조금씩 다르게 어긋난다.
+   일반 테이프는 :where()로 구체성을 .notebook-page 하나(0,1,0)로 묶어, 퀴즈 정답·오답·도식 탭 같은 의미 색이
+   hover·disabled에서도 이긴다. */
+.notebook-page :where(:is(.notebook, main > div > section) :is(button, a.bg-neutral-100):not(.notebook-action)),
+.notebook-page .notebook-action {
+  min-height: 44px;
+  border: 1px solid #d3c6ae;
+  border-radius: 1px 3px 1px 2px / 2px 1px 3px 1px;
+  background: var(--notebook-grain), var(--notebook-tape-end), var(--notebook-tape);
+  box-shadow: 0 1px 1px rgba(38, 22, 8, .14);
+  color: var(--notebook-ink);
+  transition: background-color .12s, border-color .12s, box-shadow .12s, transform .12s;
+}
+
+.notebook-page :where(:is(.notebook, main > div > section) :is(button, a.bg-neutral-100):not(.notebook-action)):nth-of-type(even),
+.notebook-page .notebook-action:nth-of-type(even) {
+  border-radius: 3px 1px 2px 1px / 1px 3px 1px 2px;
+}
+
+.notebook-page :where(:is(.notebook, main > div > section) :is(button, a.bg-neutral-100):not(:disabled):hover),
+.notebook-page .notebook-action:hover {
+  border-color: #a99878;
+  background: var(--notebook-grain), var(--notebook-tape-end), #efe6d4;
+  box-shadow: 0 1px 2px rgba(38, 22, 8, .2);
+}
+
+.notebook-page :where(:is(.notebook, main > div > section) :is(button, a.bg-neutral-100):focus-visible),
+.notebook-page .notebook-action:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: 2px;
+}
+
+.notebook-page :where(:is(.notebook, main > div > section) :is(button, a.bg-neutral-100):not(:disabled):active),
+.notebook-page .notebook-action:active {
+  background: var(--notebook-grain), var(--notebook-tape-end), #e6dbc5;
+  box-shadow: inset 0 1px 1px rgba(38, 22, 8, .16);
+  transform: translateY(1px);
+}
+
+.notebook-page :where(:is(.notebook, main > div > section) button:disabled) {
+  border-style: dashed;
+  border-color: var(--notebook-edge);
+  background: var(--notebook-grain), var(--notebook-tape-end), #f1ece2;
+  box-shadow: none;
+  color: var(--notebook-muted);
+  opacity: .7;
+  cursor: not-allowed;
+}
+
+/* 주요 동작은 차분한 파란 테이프. */
+.notebook-page :is(a, button).bg-neutral-100:not(.notebook-action) {
+  border-color: #9fb3c9;
+  background: var(--notebook-grain), var(--notebook-tape-end), var(--notebook-action-wash);
+  color: #2a4a6e;
+}
+
+.notebook-page :is(a, button).bg-neutral-100:not(.notebook-action):not(:disabled):hover {
+  border-color: var(--notebook-action);
+  background: var(--notebook-grain), var(--notebook-tape-end), #d2dfec;
+}
+
+.notebook-page .quiz-choice {
+  border-color: var(--notebook-edge);
+  background: var(--notebook-grain), var(--notebook-tape-end), #faf6ed;
+}
+
+.notebook-page .quiz-choice[aria-describedby],
+.notebook-page .quiz-choice[aria-describedby]:hover {
+  border-style: solid;
+  border-color: #48704e;
+  opacity: 1;
+  background: var(--notebook-grain), var(--notebook-tape-end), #e9f1e5;
+}
+
+.notebook-page .quiz-choice.border-red-500\/60,
+.notebook-page .quiz-choice.border-red-500\/60:hover {
+  border-style: solid;
+  border-color: var(--notebook-error);
+  opacity: 1;
+  background: var(--notebook-grain), var(--notebook-tape-end), #f8e8e4;
+}
+
+/* 노트 화면 글자 전체(개념·도식·반복 연습·퀴즈·답 입력)의 형광펜 선택. */
+.notebook-page ::selection {
+  background: rgba(250, 220, 80, .55);
+  color: currentColor;
+}
+
+/* 이웃한 개념 문단 사이에 빈 괘선 한 줄(--notebook-step)을 둔다. 앞 문단의 padding까지 괘선 배경이 이어진다. */
+.notebook-page .notebook .concept-list .space-y-3 > p:has(+ p) {
+  padding-bottom: var(--notebook-step);
+}
+
+.notebook-page .notebook .concept-list .space-y-3 > p + p {
+  margin-top: 0;
+}
+
+/* 도식 없이 요약 바로 뒤에 문단으로 시작하는 본문이 오면, 그 사이에도 빈 괘선 한 줄만 둔다. */
+.notebook-page .notebook .concept-list article > div.space-y-1:has(+ div.space-y-3 > p:first-child) > p:last-child {
+  padding-bottom: var(--notebook-step);
+}
+
+.notebook-page .notebook .concept-list article > div.space-y-1 + div.space-y-3:has(> p:first-child) {
+  margin-top: 0;
+}
+
+.notebook {
+  color: var(--notebook-ink);
+  color-scheme: light;
+  font: 400 1.75rem/var(--notebook-step) 'Study Quiz Misaeng', 'Notebook Symbol Fallback', 'Notebook Fallback', sans-serif;
+  font-synthesis: none;
+}
+
+/* 도식·표 사이에서 새 문단의 첫 줄부터 괘선을 다시 맞춘다. */
+.notebook :is(.notebook-writing, .concept-list :is(p, li):not(figure *, li li)) {
+  background: linear-gradient(to bottom, var(--notebook-rule) 1px, transparent 1px)
+    0 calc(var(--notebook-step) - .4375rem) / 100% var(--notebook-step);
+}
+
+.notebook :is(.notebook-writing, .concept-list :is(p, ul, ol):not(figure *)) {
+  color: inherit;
+  font: inherit;
+}
+
+.notebook .notebook-title {
+  color: inherit;
+  font: inherit;
+  font-size: clamp(2.25rem, 5vw, 2.75rem);
+  line-height: 1.1;
+}
+
+.notebook .concept-list :is(h2, h3, h4, h5) {
+  color: inherit;
+  font: inherit;
+  font-size: 2rem;
+}
+
+.notebook .concept-list :is(code, strong):not(figure *),
+.notebook .notebook-writing :is(code, .font-mono) {
+  color: inherit;
+  font: inherit;
+}
+
+.notebook :is(.concept-list, .notebook-writing) code:not(figure *) {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.notebook .concept-list strong:not(figure *) {
+  --notebook-ink-line: var(--notebook-emphasis);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 잉크 선. clip-path 없이 배경만 쓴다 — 왼쪽은 지름 4px의 둥근 머리, 오른쪽은 지름 약 1.2px의 둥근 가는 끝이다.
+   몸통은 왼쪽 끝에 중심을 둔 타원(가로 반지름이 몸통 폭의 105%)이라 끊기지 않고 오른쪽으로 갈수록 가늘어져 끝에서 1.2px쯤이 된다.
+   강조는 clone이라 감긴 줄마다 선을 따로 긋는다. */
+.notebook .concept-list strong:not(figure *),
+.notebook .notebook-action > span::after,
+.notebook .diagram-frame button[aria-pressed=true] > span::after {
+  background-image: radial-gradient(circle, var(--notebook-ink-line) 1.75px, transparent 2.05px),
+    radial-gradient(circle, var(--notebook-ink-line) .6px, transparent .9px),
+    radial-gradient(ellipse 105% 1.9px at 0 50%, var(--notebook-ink-line) 94%, transparent);
+  background-position: left bottom, right bottom, left 2px bottom;
+  background-repeat: no-repeat;
+  background-size: 4px 4px, 4px 4px, calc(100% - 4px) 4px;
+}
+
+/* 노트 안의 그림·표·단계 그림은 모두 흰 종이 한 장에 인쇄해 붙인다. */
+.notebook figure {
+  --diagram-edge: #a49a88;
+  --diagram-sheet: #fff;
+}
+
+.notebook :is(.diagram-frame, .table-frame),
+.notebook .concept-list li figure {
+  position: relative;
+  border-color: var(--notebook-edge);
+  border-radius: 0;
+  background: var(--diagram-sheet);
+  box-shadow: 1px 1px 1px rgba(60, 40, 20, .14), 2px 3px 7px -3px rgba(60, 40, 20, .2);
+  color: var(--notebook-ink);
+}
+
+/* 도식 종이를 노트에 붙인 둥근 스티커. 지름은 종이 폭의 12.5%(반지름 --diagram-sticker-radius의 두 배)이고 px 상·하한은 두지 않는다.
+   참고 사진 속 쪽지의 비율(16.7%)은 너무 커 보여 줄였다. 색은 참고 사진의 종이 스티커에서 뽑은 차분한 넷 — 모래색 #cabb9e,
+   흐린 올리브 #a89e7a, 장밋빛 베이지 #c0a498, 따뜻한 회색 #a69c92 — 중 개념 글이 --diagram-sticker-color로 하나를 정하고,
+   정하지 않은 도식은 #c0a498이다. 불투명한 바탕색 위에 종이결을 얹는다.
+   손으로 붙인 듯 원의 중심이 윗변에서 조금씩 어긋나, 언뜻 가운데로 보여도 가로·세로 어느 쪽으로든 정확히 가운데인 스티커는 없다.
+   개념 글의 data-concept-id가 --diagram-sticker-x(종이 폭에 대한 가로 위치)와 --diagram-sticker-y(지름에 대한 세로 이동)를 정하면
+   도식 종이를 거쳐 스티커가 물려받는다. top: -0.5px은 padding 가장자리 위
+   1px 윗 테두리의 한가운데라, 세로 이동이 -50%라면 원의 중심이 테두리 중심에 온다. 세로 이동은 -46%~-54%라 어느 도식에서나
+   윗변에 걸치고, 정하지 않은 도식은 (49%, -48%)에 붙는다. */
+.notebook :is(.diagram-frame, .table-frame)::before {
+  position: absolute;
+  top: -0.5px;
+  left: var(--diagram-sticker-x, var(--diagram-sticker-auto-x, 49%));
+  width: calc(2 * var(--diagram-sticker-radius));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* Paper Texture로 만든 4×2 이미지에서 개념마다 다른 접힘 한 칸을 보여 준다. */
+  background: var(--diagram-sticker-color, var(--diagram-sticker-auto-color, #c0a498)) url('/images/notebook-sticker-paper.png')
+    var(--diagram-sticker-texture-position, var(--diagram-sticker-auto-texture, left top)) / 400% 200% no-repeat;
+  background-blend-mode: multiply;
+  box-shadow: inset 0 1px 0 #fff4dc40, 0 1px 1px rgba(60, 40, 20, .12);
+  transform: translate(-50%, var(--diagram-sticker-y, var(--diagram-sticker-auto-y, -48%)));
+  content: '';
+  pointer-events: none;
+}
+
+.notebook [data-concept-id='ip-addressing.network-host'] {
+  --diagram-sticker-x: 48.1%;
+  --diagram-sticker-y: -54%;
+  --diagram-sticker-color: #cabb9e;
+  --diagram-sticker-texture-position: left top;
+}
+
+.notebook [data-concept-id='ip-addressing.network-broadcast-address'] {
+  --diagram-sticker-x: 51.9%;
+  --diagram-sticker-y: -46.5%;
+  --diagram-sticker-color: #a89e7a;
+  --diagram-sticker-texture-position: 66.666667% bottom;
+}
+
+.notebook [data-concept-id='ip-addressing.address-classes'] {
+  --diagram-sticker-x: 49.2%;
+  --diagram-sticker-y: -52.5%;
+  --diagram-sticker-color: #c0a498;
+  --diagram-sticker-texture-position: 33.333333% top;
+}
+
+.notebook [data-concept-id='ip-addressing.cidr'] {
+  --diagram-sticker-x: 52.5%;
+  --diagram-sticker-y: -47.5%;
+  --diagram-sticker-color: #a69c92;
+  --diagram-sticker-texture-position: right bottom;
+}
+
+.notebook [data-concept-id='ip-addressing.subnet-mask'] {
+  --diagram-sticker-x: 48.7%;
+  --diagram-sticker-y: -46%;
+  --diagram-sticker-color: #c0a498;
+  --diagram-sticker-texture-position: 66.666667% top;
+}
+
+.notebook [data-concept-id='ip-addressing.network-address-calc'] {
+  --diagram-sticker-x: 50.8%;
+  --diagram-sticker-y: -53.5%;
+  --diagram-sticker-color: #cabb9e;
+  --diagram-sticker-texture-position: left bottom;
+}
+
+.notebook [data-concept-id='ip-addressing.subnetting'] {
+  --diagram-sticker-x: 47.5%;
+  --diagram-sticker-y: -48%;
+  --diagram-sticker-color: #a69c92;
+  --diagram-sticker-texture-position: right top;
+}
+
+.notebook [data-concept-id='ip-addressing.subnet-sizing'] {
+  --diagram-sticker-x: 51.3%;
+  --diagram-sticker-y: -52%;
+  --diagram-sticker-color: #a89e7a;
+  --diagram-sticker-texture-position: 33.333333% bottom;
+}
+
+/* 스티커가 앞 문단과 도식 제목·버튼·라벨을 덮지 않게 반지름(폭의 6.25%)을 종이의 위 안쪽 여백(1rem)과
+   도식 앞 간격(개념 글 space-y-3의 .75rem)에 더한다. 지름·여백이 같은 변수를 써서 함께 움직인다. 변수는 글자 그대로 치환되므로
+   %는 쓰인 속성마다 따로 풀린다 — 지름은 종이의 padding box, 여백은 담는 블록의 폭을 따르는데, 노트의 ConceptList에서는
+   둘이 테두리만큼만 다르다. 앞 간격은 space-y-3(구체성 0,3,0)을 이겨야 해서 article >로 한 단계 높인다. */
+.notebook :is(.diagram-frame, .table-frame) {
+  --diagram-sticker-radius: 6.25%;
+  padding-top: calc(1rem + var(--diagram-sticker-radius));
+}
+
+.notebook .concept-list article > :is(.diagram-frame, .table-frame) { margin-top: calc(.75rem + var(--diagram-sticker-radius)); }
+
+.notebook :is(.diagram-frame, .table-frame) > p:first-child {
+  color: var(--notebook-ink);
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+.notebook .diagram-frame button {
+  border-color: var(--diagram-edge);
+  color: var(--notebook-ink);
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.notebook .diagram-frame button:not(:disabled):not([aria-pressed=true]):hover {
+  border-color: var(--notebook-muted);
+  background: var(--notebook-grain), var(--notebook-tape-end), #efe6d4;
+}
+
+.notebook .diagram-frame button[aria-pressed=true] {
+  border-color: var(--notebook-action);
+  background: var(--notebook-grain), var(--notebook-tape-end), var(--notebook-action-wash);
+}
+
+.notebook .diagram-frame button > span {
+  position: relative;
+}
+
+.notebook .diagram-frame button[aria-pressed=true] > span::after {
+  --notebook-ink-line: var(--notebook-action);
+  position: absolute;
+  inset: auto 0 -.3em;
+  height: 4px;
+  content: '';
+}
+
+.notebook .diagram-frame button:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: 2px;
+}
+
+.notebook figure svg[role=img] {
+  background-image: radial-gradient(circle, #ded6c6 .55px, transparent .75px);
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+.notebook figure svg .stroke-disabled { stroke: var(--diagram-edge); }
+.notebook figure svg g.fill-none.stroke-disabled { stroke-dasharray: 3 2; }
+.notebook figure svg .stroke-title { stroke: var(--notebook-ink); }
+.notebook figure svg .stroke-muted { stroke: var(--notebook-muted); }
+.notebook figure svg .stroke-border { stroke: var(--notebook-rule); }
+.notebook figure svg .fill-panel { fill: var(--notebook-paper); }
+.notebook figure svg .fill-title { fill: var(--notebook-ink); }
+.notebook figure svg .fill-muted { fill: var(--notebook-muted); }
+.notebook figure svg .fill-disabled { fill: var(--diagram-edge); }
+/* 도식 전용 두 색(ADR-036)은 종이 위에서 읽히는 차분한 파랑·청록으로 짙게 바꾼다. */
+.notebook figure svg .stroke-diagram-managed { stroke: #4c78ab; }
+.notebook figure svg .stroke-diagram-resource { stroke: #2a8178; }
+
+.notebook .diagram-frame:has(button:not(:first-child)[aria-pressed=true]) [data-node][opacity='1'] rect {
+  stroke: var(--notebook-action);
+  fill: var(--notebook-action-wash);
+}
+
+.notebook .diagram-frame svg [opacity='0.25'] { opacity: .65; }
+
+.notebook .diagram-frame > figcaption {
+  color: var(--notebook-ink);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+.notebook .diagram-frame > p.text-disabled {
+  color: var(--notebook-muted);
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.notebook .concept-list .border-l {
+  border-color: var(--notebook-rule);
+}
+
+/* 하위 개념을 묶는 세로선을 바깥 여백에 펜으로 그은 것처럼 표시한다. */
+.notebook .concept-list .border-l {
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='96'%3E%3Cpath fill='%23352f27' fill-opacity='.77' d='M.75 0C.67 13 .25 18 .61 32S.93 53 .44 64S.61 85 .75 96H2.2C1.94 83 1.67 74 1.97 64S2.55 47 2.1 32S2.32 12 2.2 0Z'/%3E%3C/svg%3E")
+    0 0 0 3 / 0 0 0 3px / 0 0 0 .625rem repeat;
+}
+
+.notebook .notebook-count {
+  color: var(--notebook-muted);
+  font-size: 1.5rem;
+}
+
+.notebook .notebook-answer {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.notebook .notebook-answer label { flex: none; white-space: nowrap; }
+
+.notebook .notebook-answer input {
+  --notebook-answer-rule: var(--notebook-muted);
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 .125rem;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--notebook-answer-rule), var(--notebook-answer-rule))
+    left calc(50% + .5625rem) / 100% 1px no-repeat;
+  color: inherit;
+  font: inherit;
+}
+
+.notebook .notebook-writing[data-incorrect=true] {
+  color: var(--notebook-error);
+}
+
+.notebook .notebook-answer input[data-incorrect=true] {
+  --notebook-answer-rule: var(--notebook-error);
+  color: var(--notebook-error);
+}
+
+.notebook .notebook-feedback {
+  border-color: var(--notebook-rule);
+}
+
+.notebook .notebook-action {
+  min-width: 44px;
+  justify-content: center;
+  padding-inline: .5rem;
+  color: inherit;
+  font: inherit;
+}
+
+.notebook .notebook-action > span {
+  position: relative;
+}
+
+.notebook .notebook-action > span::after {
+  --notebook-ink-line: var(--notebook-action);
+  position: absolute;
+  inset: auto 0 .25rem;
+  height: 4px;
+  content: '';
+}
+
+.notebook :is(.notebook-action, .notebook-answer input):focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: 3px;
+}
+
+.notebook-reading .text-importance-high { color: #8a5400; }
+
+/* 책은 --book-top에서 시작한다. 아래 여백에는 종이보다 조금 더 나온 표지와 접지 그림자가 보인다. */
+.notebook-page > main:has(.notebook-reading) {
+  padding: var(--book-top) var(--reading-pad) 1.25rem;
+}
+
+@media (max-width: 1399.98px) {
+  .notebook-page > main:has(.notebook-reading) {
+    padding-bottom: calc(44px + var(--notebook-stack-depth) / 2 + .75rem);
+  }
+}
+
+.notebook-page > main:has(.notebook-reading) > div {
+  position: relative;
+  max-width: var(--book-width);
+}
+
+.notebook.notebook-reading {
+  --notebook-rule: #c1b195;
+  --notebook-step: 1.625rem;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .375rem;
+  height: var(--book-height);
+  max-width: 100%;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1.5rem;
+}
+
+.notebook-reading > .notebook-book-paper:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+/* 표지와 윗말림을 종이 테두리에 맞춘다. */
+.notebook-book-frame {
+  position: absolute;
+  inset: 1px;
+  pointer-events: none;
+}
+
+.notebook-book-base {
+  position: absolute;
+  z-index: -1;
+  inset: -5px -6px;
+  margin: 0;
+  filter: drop-shadow(2px 5px 5px rgba(36, 20, 8, .45)) drop-shadow(3px 10px 13px rgba(36, 15, 9, .24));
+  pointer-events: none;
+}
+
+.notebook-book-cover {
+  position: absolute;
+  z-index: -1;
+  inset: 6px 0;
+  border: 1px solid #23251f;
+  border-radius: 8px;
+  background: var(--notebook-grain), #3b3d34;
+  box-shadow: inset 0 0 0 1px rgba(230, 226, 191, .18);
+}
+
+.notebook-book-cover-back,
+.notebook-book-spine {
+  display: none;
+}
+
+.notebook-book-base::before,
+.notebook-book-base::after {
+  position: absolute;
+  content: '';
+}
+
+.notebook-book-base::before {
+  inset: 8px 3px;
+  border-radius: 5px;
+  background: #a99b7b;
+}
+
+/* 내지 묶음은 펼친 종이의 위아래보다 안쪽에 두고, 옆 단면에만 여러 겹의 선을 그린다. */
+.notebook-book-base::after {
+  inset: 7px 4.5px;
+  border-radius: 4px 5px 5px 4px;
+  background:
+    repeating-linear-gradient(to right, #c6b697 0 1px, #e8dbbd 1px 2px) left / 7px 100% no-repeat,
+    repeating-linear-gradient(to left, #bead8e 0 1px, #e0d2b4 1px 3px) right / 8px 100% no-repeat,
+    #e7dabc;
+}
+
+.notebook-book-paper {
+  z-index: 1;
+  background: var(--book-paper);
+  clip-path: inset(0 round 4px 7px 7px 4px);
+}
+
+.notebook-book-roll { display: none; }
+
+@media (max-width: 1399.98px) {
+  .notebook-book-base {
+    --book-under-page: linear-gradient(to bottom, #624c2f14, #624c2f45), var(--book-paper);
+    inset: 0 0 calc(-1 * var(--notebook-stack-depth));
+  }
+
+  .notebook-book-base::before {
+    inset: auto 0 0;
+    height: 14px;
+    border-radius: 0 0 5px 5px;
+    background: var(--book-under-page);
+  }
+
+  .notebook-book-base::after {
+    inset: auto 1px 1px;
+    height: 14px;
+    border-radius: 0 0 4px 4px;
+    background: repeating-linear-gradient(to bottom, transparent 0 2px, #7e624a26 2px 3px),
+      var(--notebook-newsprint), var(--book-under-page);
+  }
+
+  .notebook-book-roll {
+    position: absolute;
+    z-index: 3;
+    display: block;
+    inset: -4px var(--notebook-roll-edge) auto;
+    height: 18px;
+    margin: 0;
+    border-radius: 3px / 50%;
+    background: var(--notebook-newsprint),
+      linear-gradient(to bottom, #60482b0b, transparent 34%, #60482b09 60%, #60482b2b), var(--book-paper);
+    box-shadow: 0 2px 3px #3f2a2255, 0 7px 11px #4c352b33;
+    pointer-events: none;
+  }
+}
+
+.notebook-book-paper::before,
+.notebook-book-paper::after {
+  inset: 0;
+  content: '';
+}
+
+/* 햇빛 정적 PNG(원본 전체 화면, 절반 해상도)를 종이 안쪽으로 자른 고정 레이어에 사진과 같은 크기·위치로 그린다. */
+.notebook-book-paper::before {
+  position: fixed;
+  background-image: var(--desk-lamp, none), url('/images/notebook-desk-sunlight.png');
+  background-repeat: no-repeat;
+  background-position: var(--desk-photo-position);
+  background-size: var(--desk-photo-width) var(--desk-photo-height);
+  filter: contrast(1.08) saturate(1.1);
+}
+
+.notebook-book-paper::after {
+  position: absolute;
+  background-image: var(--notebook-newsprint),
+    linear-gradient(to right, rgba(73, 49, 28, .18), rgba(73, 49, 28, .05) 10px, transparent 28px);
+}
+
+.notebook-reading > :is(header, .notebook-book-viewport, .notebook-book-footer) {
+  z-index: 2;
+}
+
+/* 제목·중요도는 책갈피가 꽂힌 종이 윗변 아래에서 시작한다. */
+.notebook-reading > header {
+  padding: 52px var(--notebook-inset) 0;
+}
+
+.notebook-reading .notebook-title {
+  font-size: clamp(1.75rem, 4.3vw, 2.375rem);
+}
+
+.notebook-reading .concept-list :is(h2, h3) {
+  font-size: 1.75rem;
+}
+
+.notebook-reading .concept-list :is(p, li):not(figure *, li li) {
+  background-position-y: calc(var(--notebook-step) - .375rem);
+}
+
+.notebook-reading > .notebook-book-viewport {
+  --book-gutter: clamp(.75rem, 2.6vw, 2rem);
+  container: notebook-pages / size;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  position: relative;
+}
+
+/* 쓰기 영역 전체(빈 자리·빈 맞은쪽 포함)에 이어진 괘선. 데스크톱은 두 쪽 사이 홈(2 × 여백)을 비운다.
+   글이 흐르는 층(.notebook-book-flow)이 뒤에 오므로 괘선 위에 그려지고, 불투명한 도식 종이는 괘선을 가린다. */
+.notebook-reading > .notebook-book-viewport::before {
+  position: absolute;
+  inset: 0 var(--book-gutter);
+  background: linear-gradient(to bottom, var(--notebook-rule) 1px, transparent 1px)
+    0 calc(var(--notebook-step) - .375rem) / 100% var(--notebook-step);
+  opacity: .8;
+  content: '';
+  pointer-events: none;
+}
+
+/* 읽기 화면은 위의 연속 괘선만 쓴다. 문단마다 긋던 괘선은 겹치지 않게 지운다. */
+.notebook-reading .notebook-book-flow :is(.notebook-writing, .concept-list :is(p, li):not(figure *)) {
+  background: none;
+}
+
+.notebook-reading > .notebook-book-viewport:not([hidden]) {
+  margin-top: 0;
+}
+
+/* 한 판의 너비는 쪽 너비와 양쪽 여백이 차지한다. 다단이 긴 문단을 다음 쪽으로 이어 준다. */
+/* 펼침(--notebook-spread, NotebookBook이 단다)마다 한 판 너비씩 왼쪽으로 옮긴다. 상대 위치라 바로 옮겨지고, transform과 달리
+   안쪽 position: fixed(약어 풀이 쪽지)를 붙잡지 않는다. */
+.notebook-book-flow {
+  position: relative;
+  left: calc(var(--notebook-spread, 0) * -100cqw);
+  height: 100%;
+  margin-inline: var(--book-gutter);
+  column-count: 1;
+  column-gap: calc(2 * var(--book-gutter));
+  column-fill: auto;
+}
+
+.notebook-book-flow :is(figure, article > div:first-child) {
+  break-inside: avoid;
+}
+
+/* 그림, 버튼, 해설과 범례를 도식 종이 한 장에 인쇄한다. */
+.notebook-book-figure {
+  display: inline-block;
+  width: 100%;
+  padding-top: calc(6.25% + .25rem);
+  overflow: clip;
+  vertical-align: top;
+}
+
+.notebook-reading .notebook-book-figure > .diagram-frame {
+  margin-inline: 0;
+  zoom: var(--notebook-figure-zoom, 1);
+}
+
+.notebook-reading .notebook-book-figure .diagram-frame > figcaption { min-height: 0; }
+
+.notebook-book-figure .diagram-frame > div:has(> svg[role=img]) {
+  width: 100%;
+  margin-inline: auto;
+}
+
+.notebook-book-figure .diagram-frame svg[role=img] { max-height: 48cqh; }
+
+@container notebook-pages (max-height: 480px) {
+  .notebook-book-figure > .diagram-frame {
+    padding-block: calc(.625rem + var(--diagram-sticker-radius)) .625rem;
+  }
+
+  .notebook-book-figure .diagram-frame > :not([hidden]) ~ :not([hidden]) { margin-top: .375rem; }
+  .notebook-book-figure .diagram-frame > [role=group] { gap: .25rem; }
+  .notebook-book-figure .diagram-frame button { padding-inline: .375rem; }
+}
+
+.notebook-book-flow :is(p, li) {
+  orphans: 2;
+  widows: 2;
+}
+
+.notebook-book-flow .concept-list > article > :first-child {
+  break-after: avoid;
+}
+
+/* 괘선 맞춤: 읽기 책 안에서는 Tailwind 세로 간격(space-y-1·2·3·4, mt-2)을 0으로, 개념 사이(space-y-8)를 괘선 한 칸으로 둔다.
+   그래서 글 덩어리가 늘 괘선 칸(--notebook-step)의 배수에서 시작한다. 문단 사이·요약 뒤의 빈 줄은 위의 padding 규칙이 한 칸씩 준다.
+   요약 바로 아래의 도식 종이(.diagram-frame)는 스티커 자리 여백을 그대로 둔다. */
+.notebook-reading .notebook-book-flow .concept-list :is(.space-y-1, .space-y-2, .space-y-3, .space-y-4):not(figure, figure *) > :not(.diagram-frame),
+.notebook-reading .notebook-book-flow .concept-list :is(p, ul).mt-2:not(figure *) {
+  margin-top: 0;
+}
+
+.notebook-reading .notebook-book-flow :is(.concept-list, .concept-list .space-y-8:not(figure *)) > * + * {
+  margin-top: var(--notebook-step);
+}
+
+.notebook-reading .notebook-book-flow .concept-list :is(h2, h3, h4, h5, p, li):not(figure *) {
+  line-height: var(--notebook-step);
+}
+
+/* 도식 아래 남는 자리: NotebookBook이 잰 높이를 괘선 칸 배수로 올림한 나머지(--notebook-figure-rest). */
+.notebook-reading .notebook-book-figure {
+  margin-bottom: var(--notebook-figure-rest, 0px);
+}
+
+.notebook-book-last {
+  display: block;
+  width: 1px;
+  height: 1px;
+}
+
+/* 쪽 넘김 단추는 노트 양옆에 놓는다. */
+.notebook-page .notebook-book-controls {
+  --notebook-turn-face-inset: 50%;
+  position: absolute;
+  inset: 1px;
+  z-index: 3;
+  display: block;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+.notebook-page .notebook-book-controls button {
+  --turn-button-fill: rgba(250, 245, 233, .12);
+  --turn-button-pressed-fill: rgba(250, 245, 233, .18);
+  position: absolute;
+  top: 50%;
+  width: 44px;
+  /* 종이(책 높이에서 투명 테두리 2px을 뺀 값)의 80%. */
+  height: calc((var(--book-height) - 2px) * .8);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  transform: translateY(-50%);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.notebook-page .notebook-book-controls .notebook-turn-button-face {
+  position: absolute;
+  inset: 0 4px;
+  border-radius: inherit;
+  background: var(--turn-button-fill);
+  pointer-events: none;
+}
+
+.notebook-page .notebook-book-controls button:first-of-type { left: -23px; }
+.notebook-page .notebook-book-controls button:last-of-type { right: -23px; }
+
+/* 노트 위로 겹치는 클릭 영역에는 버튼의 색을 칠하지 않는다. */
+.notebook-page .notebook-book-controls button:first-of-type .notebook-turn-button-face {
+  clip-path: inset(0 var(--notebook-turn-face-inset) 0 0);
+}
+
+.notebook-page .notebook-book-controls button:last-of-type .notebook-turn-button-face {
+  clip-path: inset(0 0 0 var(--notebook-turn-face-inset));
+}
+
+@media (min-width: 1400px) {
+  .notebook-page .notebook-book-controls { --notebook-turn-face-inset: calc(50% + 5px); }
+}
+
+.notebook-page .notebook-book-controls button:not(:disabled, [aria-disabled=true]):active > .notebook-turn-button-face {
+  background: var(--turn-button-pressed-fill);
+}
+
+.notebook-page .notebook-book-controls button:focus-visible {
+  outline: 2px solid #fcf8f0;
+  outline-offset: 3px;
+}
+
+.notebook-page .notebook-book-controls button:is(:disabled, [aria-disabled=true]) {
+  --turn-button-fill: rgba(250, 245, 233, .045);
+  cursor: default;
+}
+
+/* 바닥: 왼쪽·오른쪽 쪽 번호는 바깥 아래 모서리에 둔다. 글꼴 출처는 보조 기술에만 읽힌다(sr-only). */
+.notebook-reading > .notebook-book-footer:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: .5rem;
+  margin: 0;
+  padding: 0 .625rem .3125rem;
+  translate: 0 -.375rem;
+  color: #6d6455;
+  font: .75rem/1.3 ui-sans-serif, system-ui, sans-serif;
+}
+
+.notebook-book-footer > .notebook-book-page-left { grid-row: 1; grid-column: 1; justify-self: start; }
+.notebook-book-footer > .notebook-book-page-right { grid-row: 1; grid-column: 2; justify-self: end; }
+
+@media (min-width: 900px) {
+  .notebook.notebook-reading {
+    width: var(--book-width);
+  }
+}
+
+/* 두 쪽 펼침(1400px 이상)에서만 가운데 홈 자리의 줄을 지운다. */
+@media (min-width: 1400px) {
+  .notebook-reading > .notebook-book-viewport::before {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(50% - var(--book-gutter)), transparent calc(50% - var(--book-gutter)),
+      transparent calc(50% + var(--book-gutter)), #000 calc(50% + var(--book-gutter)));
+    mask-image: linear-gradient(to right, #000 calc(50% - var(--book-gutter)), transparent calc(50% - var(--book-gutter)),
+      transparent calc(50% + var(--book-gutter)), #000 calc(50% + var(--book-gutter)));
+  }
+}
+
+/* 모바일 본문은 main 여백(--reading-pad)과 테두리 1px을 빼고 화면 가장자리에서 54px 안쪽에 둔다. */
+@media (max-width: 899px) {
+  .notebook-reading > .notebook-book-viewport {
+    --book-gutter: calc(54px - var(--reading-pad) - 1px);
+  }
+
+  .notebook-page .notebook-book-controls button {
+    --turn-button-fill: rgba(250, 245, 233, .16);
+    --turn-button-pressed-fill: rgba(250, 245, 233, .22);
+  }
+
+  .notebook-page .notebook-book-controls .notebook-turn-button-face {
+    box-shadow: 0 1px 5px rgba(30, 18, 8, .07), inset 0 0 0 1px rgba(120, 96, 66, .08);
+  }
+
+  .notebook-book-cover { display: none; }
+
+  .notebook-book-footer > .notebook-book-page-left { grid-column: 2; justify-self: end; }
+
+  .notebook-book-paper::before { opacity: .96; }
+}
+
+/* 320px 안팎: 제목과 중요도 별이 한 줄에 들어가게 조금 줄인다. */
+@media (max-width: 379px) {
+  .notebook-reading > header { padding-inline: 10px; }
+  .notebook-reading .notebook-title { font-size: 1.625rem; }
+}
+
+.notebook-book-viewport:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: -2px;
+}
+
+@media (min-width: 900px) {
+  .notebook-page:has(.notebook-reading) {
+    --book-height: clamp(33rem, calc(100svh - 11rem), 46rem);
+  }
+}
+
+/* 펼친 내지 묶음의 위아래는 같은 깊이로 휘고 가운데 책등에 모인다. */
+@media (min-width: 1400px) {
+  .notebook-page:has(.notebook-reading) {
+    --book-spread-outline: polygon(0 8px, 8px 4px, 20% 0, 40% 2px, 50% 8px, 60% 2px, 80% 0,
+      calc(100% - 8px) 4px, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) calc(100% - 4px),
+      80% 100%, 60% calc(100% - 2px), 50% calc(100% - 8px), 40% calc(100% - 2px), 20% 100%,
+      8px calc(100% - 4px), 0 calc(100% - 8px));
+  }
+
+  @supports (clip-path: shape(from 0 0, line to 1px 1px)) {
+    .notebook-page:has(.notebook-reading) {
+      --book-spread-outline: shape(from 0 8px,
+        curve to 8px 4px with 0 5px / 4px 4px,
+        curve to 50% 8px with 18% -2px / 44% -2px,
+        curve to calc(100% - 8px) 4px with 56% -2px / 82% -2px,
+        curve to 100% 8px with calc(100% - 4px) 4px / 100% 5px,
+        line to 100% calc(100% - 8px),
+        curve to calc(100% - 8px) calc(100% - 4px) with 100% calc(100% - 5px) / calc(100% - 4px) calc(100% - 4px),
+        curve to 50% calc(100% - 8px) with 82% calc(100% + 2px) / 56% calc(100% + 2px),
+        curve to 8px calc(100% - 4px) with 44% calc(100% + 2px) / 18% calc(100% + 2px),
+        curve to 0 calc(100% - 8px) with 4px calc(100% - 4px) / 0 calc(100% - 5px),
+        close);
+    }
+  }
+
+  .notebook-book-paper,
+  .notebook-book-base::before,
+  .notebook-book-base::after {
+    clip-path: var(--book-spread-outline);
+  }
+
+  .notebook-book-cover {
+    right: calc(50% + 6px);
+    border-radius: 8px 3px 3px 8px;
+  }
+
+  .notebook-book-cover-back {
+    display: block;
+    right: 0;
+    left: calc(50% + 6px);
+    border-radius: 3px 8px 8px 3px;
+  }
+
+  /* 두 표지 사이의 접히는 홈 아래로 폭이 좁은 책등이 이어진다. */
+  .notebook-book-spine {
+    display: block;
+    position: absolute;
+    z-index: -2;
+    inset: 0 calc(50% - 19px);
+    border: 1px solid #292920;
+    border-radius: 45% / 8px;
+    background: var(--notebook-grain),
+      linear-gradient(to right, #20221c 10%, #45483c 32%, #555448 50%, #3f4238 72%, #20221c 90%);
+    box-shadow: inset 0 1px rgba(230, 226, 191, .2);
+  }
+
+  .notebook-book-paper::after {
+    background-image: var(--notebook-newsprint),
+      linear-gradient(to right, transparent calc(50% - 34px), #59381d1c calc(50% - 7px),
+        #4c2d154d 50%, #fff6db5c calc(50% + 2px), transparent calc(50% + 30px));
+  }
+
+  .notebook-book-flow {
+    column-count: 2;
+  }
+}
+
+@media (max-width: 639px) {
+  .notebook-reading .diagram-frame > p:first-child { font-size: 1.5rem; }
+  .notebook-reading .diagram-frame button { font-size: 1.25rem; }
+  .notebook-reading .diagram-frame > figcaption { font-size: 1.375rem; }
+}
+
+@media (min-width: 768px) {
+  .notebook .diagram-frame > figcaption { min-height: 3.75rem; }
+}
+
+@media (max-width: 639px) {
+  .notebook .concept-list figure {
+    margin-inline: calc(-1 * var(--notebook-inset));
+    padding-inline: .75rem;
+  }
+
+  .notebook .concept-list .border-l figure {
+    margin-inline-start: calc(-1 * var(--notebook-inset) - 17px);
+  }
+
+  /* 320px에서도 도식 종이의 좌우 가장자리가 노트 안에 보이게 한다. */
+  .notebook .concept-list figure.diagram-frame {
+    margin-inline: 0;
+    border-inline-width: 1px;
+    border-radius: 0;
+  }
+}
+
+/* ── 모든 화면 ──────────────────────────────────────────────────────────────────────────────
+   카페 노트는 IP 주소 지정 화면에서 시작해 앱 전체에 퍼졌다. 아래는 그때 처음 노트에 들어온 화면들
+   (과목·주제 목록, 검색, 복습, 랜덤·반복 연습 시작, 키워드 퀴즈, 확인 문제)과 다른 주제의 그림·표를 종이 위에 맞춘다. */
+
+/* 스티커 자리: 개념 글마다 따로 정하지 않은 도식·표는 개념 순서로 자리·색·접힘을 돌려 쓴다.
+   주기(가로 5, 세로 3, 색 4, 접힘 7)가 서로 달라 이웃한 스티커가 같은 모양으로 붙지 않는다. 개념 글이 정한 값이 늘 이긴다. */
+.notebook :where(.concept-list article:nth-of-type(5n+1)) { --diagram-sticker-auto-x: 48.4%; }
+.notebook :where(.concept-list article:nth-of-type(5n+2)) { --diagram-sticker-auto-x: 51.6%; }
+.notebook :where(.concept-list article:nth-of-type(5n+3)) { --diagram-sticker-auto-x: 49.3%; }
+.notebook :where(.concept-list article:nth-of-type(5n+4)) { --diagram-sticker-auto-x: 52.2%; }
+.notebook :where(.concept-list article:nth-of-type(5n)) { --diagram-sticker-auto-x: 47.8%; }
+.notebook :where(.concept-list article:nth-of-type(3n+1)) { --diagram-sticker-auto-y: -53%; }
+.notebook :where(.concept-list article:nth-of-type(3n+2)) { --diagram-sticker-auto-y: -47%; }
+.notebook :where(.concept-list article:nth-of-type(3n)) { --diagram-sticker-auto-y: -51.5%; }
+.notebook :where(.concept-list article:nth-of-type(4n+1)) { --diagram-sticker-auto-color: #cabb9e; }
+.notebook :where(.concept-list article:nth-of-type(4n+2)) { --diagram-sticker-auto-color: #a89e7a; }
+.notebook :where(.concept-list article:nth-of-type(4n+3)) { --diagram-sticker-auto-color: #c0a498; }
+.notebook :where(.concept-list article:nth-of-type(4n)) { --diagram-sticker-auto-color: #a69c92; }
+.notebook :where(.concept-list article:nth-of-type(7n+1)) { --diagram-sticker-auto-texture: left top; }
+.notebook :where(.concept-list article:nth-of-type(7n+2)) { --diagram-sticker-auto-texture: 66.666667% bottom; }
+.notebook :where(.concept-list article:nth-of-type(7n+3)) { --diagram-sticker-auto-texture: 33.333333% top; }
+.notebook :where(.concept-list article:nth-of-type(7n+4)) { --diagram-sticker-auto-texture: right bottom; }
+.notebook :where(.concept-list article:nth-of-type(7n+5)) { --diagram-sticker-auto-texture: 66.666667% top; }
+.notebook :where(.concept-list article:nth-of-type(7n+6)) { --diagram-sticker-auto-texture: left bottom; }
+.notebook :where(.concept-list article:nth-of-type(7n)) { --diagram-sticker-auto-texture: right top; }
+
+/* 한 개념 뒤에 종이가 둘 이상이면 뒤의 종이는 다른 스티커로 붙인다. */
+.notebook :where(.concept-list article > :is(.diagram-frame, .table-frame, .notebook-book-figure)
+  ~ :is(.diagram-frame, .table-frame, .notebook-book-figure)) {
+  --diagram-sticker-auto-x: 50.9%;
+  --diagram-sticker-auto-y: -46.5%;
+  --diagram-sticker-auto-color: #a69c92;
+  --diagram-sticker-auto-texture: 33.333333% bottom;
+}
+
+/* 표 종이: 칸 구분선은 도식 종이의 선과 같은 색, 글은 손글씨로 쓴다. 글자 크기는 미생체가 작게 보이는 만큼 키운다. */
+.notebook .table-frame > p:first-child { font-size: 1.5rem; line-height: 1.2; }
+
+.notebook .table-frame table {
+  font-size: 1.3125rem;
+  line-height: 1.25;
+}
+
+.notebook .table-frame :is(th, td) {
+  color: var(--notebook-ink);
+  font-weight: 400;
+}
+
+.notebook .table-frame thead th { color: var(--notebook-muted); }
+.notebook .table-frame tbody th { color: var(--notebook-ink); }
+.notebook .table-frame tr { border-color: var(--diagram-edge); }
+.notebook .table-frame td.font-medium { text-decoration: underline 1px var(--notebook-muted); text-underline-offset: 3px; }
+
+/* 단계 그림(ADR-050)은 단계마다 끼우는 작은 인쇄물이라 스티커 없이 붙인다. */
+.notebook .concept-list li figure {
+  border-width: 1px;
+  border-radius: 0;
+}
+
+/* 미생체는 같은 크기에서 글자가 작게 보여 SVG 글자를 키운다. 묶음 라벨처럼 <g>에 색을 단 글자도 같다. */
+.notebook figure svg :is(text.fill-title, .fill-title text) { font-size: 17px; }
+.notebook figure svg :is(text.fill-muted, .fill-muted text) { font-size: 15px; }
+
+/* 읽기 책 안의 표는 한 장으로 줄이지 않고 줄 단위로 다음 쪽에 잇는다(NotebookBook). 잇는 쪽마다 종이 테두리를 다시 그린다. */
+.notebook-book-figure:has(> .table-frame) {
+  display: block;
+  overflow: visible;
+}
+
+.notebook-reading .notebook-book-flow .table-frame {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.notebook-reading .notebook-book-flow .table-frame tr { break-inside: avoid; }
+
+/* 주제 머리의 표 바로 가기: 쪽 위에 연필로 적어 둔 메모처럼 둔다. */
+.notebook-reading > header nav a {
+  padding-inline: 1rem .5rem;
+  color: var(--notebook-muted);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  text-decoration: underline 1px var(--notebook-edge);
+  text-underline-offset: 5px;
+}
+
+.notebook-reading > header nav a:hover { color: var(--notebook-ink); }
+
+/* 두 쪽 펼침에서 긴 주제 제목은 책등을 넘지 않고 왼쪽 쪽 안에서 줄을 바꾼다. */
+@media (min-width: 1400px) {
+  .notebook-reading .notebook-title {
+    max-width: calc(50% - clamp(.75rem, 2.6vw, 2rem));
+  }
+}
+
+/* 약어 풀이(ADR-037)는 노트 위에 잠깐 얹는 작은 쪽지다. */
+.notebook-page [role=tooltip] {
+  border-color: #d3c6ae;
+  border-radius: 1px 3px 2px 1px;
+  background: var(--notebook-grain), #fffaf0;
+  box-shadow: 1px 2px 4px rgba(38, 22, 8, .22);
+  color: var(--notebook-ink);
+  font: 400 .875rem/1.5rem ui-sans-serif, system-ui, sans-serif;
+}
+
+.notebook-page [role=tooltip] .text-body { color: var(--notebook-ink); }
+
+/* 목록 화면의 카드(주제·과목·검색 결과)와 고르기 단추는 퀴즈 보기처럼 종이 띠로 붙인다.
+   구체성을 :where()로 낮춰 확인 문제 보기의 정답·오답 규칙(.quiz-choice)이 늘 이기게 하고, Tailwind 색은 파일 순서로 이긴다. */
+.notebook-page :where(main :is(.bg-panel, .bg-\[\#141414\], .bg-\[\#1f1f1f\]):not(figure, [role=tooltip]), main :is(a, li).border-neutral-800) {
+  border-color: var(--notebook-edge);
+  background: var(--notebook-grain), var(--notebook-tape-end), #faf6ed;
+}
+
+.notebook-page :where(main :is(a, button).border-neutral-800, main a.bg-panel):not(:disabled):hover {
+  border-color: #a99878;
+  background: var(--notebook-grain), var(--notebook-tape-end), #f3ecdd;
+}
+
+/* 고른 단추(키워드 퀴즈 모드·플래시카드 판정)는 주요 동작과 같은 파란 띠로 표시한다. */
+.notebook-page :where(main) .bg-\[\#1f1f1f\],
+.notebook-page :where(main) .bg-\[\#1f1f1f\]:hover {
+  border-color: var(--notebook-action);
+  background: var(--notebook-grain), var(--notebook-tape-end), var(--notebook-action-wash);
+  color: #2a4a6e;
+}
+
+/* 글 입력 칸(검색·암호)과 단원 고르기는 흰 종이 칸이다. */
+.notebook-page :where(main :is(input, select):not(.notebook-answer input)) {
+  border-color: var(--notebook-edge);
+  background: #fffdf8;
+  color: var(--notebook-ink);
+}
+
+.notebook-page :where(main :is(input, select):not(.notebook-answer input)):focus {
+  border-color: var(--notebook-muted);
+}
+
+.notebook-page :where(main input)::placeholder { color: #8b8271; }
+
+.notebook-page :is(.text-body) { color: var(--notebook-ink); }
+.notebook-page .divide-neutral-800 > * + * { border-color: var(--notebook-edge); }
+.notebook-page .border-disabled { border-color: var(--notebook-edge); }
+
+/* 주제 목록의 진행 막대: 연한 괘선 위에 잉크로 칠한다. */
+.notebook-page .bg-neutral-800 { background: var(--notebook-rule); }
+.notebook-page .bg-neutral-300 { background: var(--notebook-muted); }
+
+/* 중요도 별은 종이 위에서도 구분되게 짙은 호박색 둘로 둔다. */
+.notebook-page .text-importance-high { color: #8a5400; }
+.notebook-page .text-importance-medium { color: #9a6a2c; }
+
+/* 정답·오답 표시(ADR-036)는 확인 문제의 종이 띠와 같은 초록·빨강을 쓴다. */
+.notebook-page :where(main :is(button, li)).border-green-500\/60,
+.notebook-page :where(main :is(button, li)).border-green-500\/60:hover {
+  border-color: #48704e;
+  background: var(--notebook-grain), var(--notebook-tape-end), #e9f1e5;
+}
+
+.notebook-page :where(main :is(button, li)).border-red-500\/60,
+.notebook-page :where(main :is(button, li)).border-red-500\/60:hover {
+  border-color: var(--notebook-error);
+  background: var(--notebook-grain), var(--notebook-tape-end), #f8e8e4;
+}
+
+/* 약어 단추(ADR-037)는 본문 글자의 일부다. 종이 띠 단추 모양을 입히지 않고 점선 밑줄만 남긴다. */
+.notebook-page :where(.concept-list) button.decoration-dotted {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-decoration-color: var(--notebook-muted);
+  transform: none;
+}
+
+/* 펼치기 단추(개념 보기·본문에서 찾은 결과)는 글 양옆에 띠 여백을 둔다. 원래는 여백 없는 글자 단추였다. */
+.notebook-page :where(main) button[aria-expanded] {
+  padding-inline: .625rem .875rem;
+}
+
+/* 돌아가기·나가기 단추는 「모든 과목」 링크처럼 글자만 둔다. -ml-4가 글자를 제목 선에 맞추도록 짜여 있어 띠를 입히면 종이 밖으로 비어져 나온다. */
+.notebook-page :where(main) button.-ml-4 {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* 세로로 긴 도식(NotebookBook이 data-flow를 단다): 한 쪽에 맞추면 그림 글자가 읽기 어려울 만큼 작아지는 도식이다.
+   그림은 물음·단추와 함께 한 쪽에 크게 두고(높이는 NotebookBook이 잰 --notebook-figure-drawing-max),
+   해설·범례는 같은 종이에 이어 다음 쪽으로 넘긴다. 이어진 쪽에도 종이 테두리를 다시 그린다.
+   단추가 많아 그 쪽에 그림을 읽을 만큼 그릴 수 없으면(data-flow=page) 그림만 다음 쪽 한 면에 둔다. */
+/* 쪽 맨 위에서 시작해야 물음·단추와 그림이 NotebookBook이 잰 대로 한 쪽에 든다. 쪽 가운데서 시작하면 그림만 밀려나 종이에 빈자리가 남는다. */
+.notebook-book-figure[data-flow] {
+  display: block;
+  overflow: visible;
+  break-before: column;
+}
+
+.notebook-reading .notebook-book-figure[data-flow] > .diagram-frame {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.notebook-book-figure[data-flow=true] .diagram-frame > :is(p:first-child, [role=group]) { break-after: avoid; }
+.notebook-book-figure[data-flow] .diagram-frame > :not(figcaption, p) { break-inside: avoid; }
+.notebook-book-figure[data-flow] .diagram-frame svg[role=img] { max-height: var(--notebook-figure-drawing-max, 100cqh); }

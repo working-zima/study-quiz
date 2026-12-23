@@ -7,7 +7,7 @@ const text = visualsByTopicId['azure-network-protection'].diagrams['ddos-protect
 
 // 트래픽은 위에서 내려와 DDoS Protection을 지난다. 공격 트래픽의 화살표는 DDoS Protection에서 끝나고, 공용 IP 주소로 바로 가는 경로는 없다.
 const groups = [
-  { id: 'vnet', x: 32, y: 148, width: 216, height: 64 },
+  { id: 'vnet', x: 150, y: 148, width: 116, height: 64 },
 ]
 const nodes = [
   { id: 'users', x: 20, y: 8, width: 104 },
@@ -28,22 +28,22 @@ const notes = [
   { id: 'pass-note', x: 190, y: 134 },
 ]
 
-// 가로형은 왼쪽의 트래픽 둘 → 가운데 DDoS Protection → 오른쪽 가상 네트워크로 흐른다.
+// 가로형에서는 트래픽이 왼쪽에서 공용 IP 주소로 향하고, 점선으로 VM의 연결을 보여 준다.
 const wideGroups = [
-  { id: 'vnet', x: 304, y: 8, width: 128, height: 128 },
+  { id: 'vnet', x: 304, y: 80, width: 128, height: 56 },
 ]
 const wideNodes = [
   { id: 'users', x: 8, y: 16, width: 104 },
   { id: 'attack', x: 8, y: 88, width: 104 },
   { id: 'ddos', x: 156, y: 40, width: 120 },
   { id: 'public-ip', x: 316, y: 32, width: 104 },
-  { id: 'vm-1', x: 336, y: 96, width: 64 },
+  { id: 'vm-1', x: 354, y: 100, width: 64 },
 ]
 const widePaths: Record<string, string> = {
   'users-in': 'M112 32 H134 V48 H156',
   'pass': 'M276 56 H316',
   'attack-in': 'M112 104 H134 V64 H156',
-  'link-ip': 'M368 64 V96',
+  'link-ip': 'M386 64 V100',
 }
 const wideNotes = [
   { id: 'watch-note', x: 216, y: 92 },
@@ -68,7 +68,7 @@ export function DdosProtectionDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  const visiblePaths = active ? active.paths : []
+  const visiblePaths = active?.paths ?? ddosProtectionScenarios[1].paths
   const shownNotes = layoutNotes.filter((note) => active !== null && scenarioNotes[active.id].includes(note.id))
 
   return (
@@ -86,7 +86,7 @@ export function DdosProtectionDiagram() {
           {layoutGroups.map((group) => (
             <text key={group.id} data-group-label={group.id} x={group.x + 10} y={group.y + 14} className="fill-muted" fontSize="9">{text.groups![group.id]}</text>
           ))}
-          <path data-link="link-ip" d={layoutPaths['link-ip']} className="fill-none stroke-disabled" strokeWidth="1" />
+          <path data-link="link-ip" d={layoutPaths['link-ip']} className="fill-none stroke-disabled" strokeDasharray="4 3" strokeWidth="1" />
           {visiblePaths.map((id) => (
             <path key={id} data-path={id} d={layoutPaths[id]} className="fill-none stroke-title" strokeWidth="1.5" strokeLinejoin="round" markerEnd={`url(#${arrowId})`} />
           ))}

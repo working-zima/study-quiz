@@ -51,7 +51,7 @@ const allNodes = Object.keys(labels)
 const allPaths = ["read-archive","rehydrate","read-online"]
 const pathEnds: Record<string, [string, string]> = {"read-archive":["app","archive-blob"],"rehydrate":["archive-blob","online-blob"],"read-online":["app","online-blob"]}
 const question = "보관 계층의 Blob을 왜 바로 읽을 수 없을까?"
-const idleCaption = "앱과 보관 계층의 Blob, 온라인 계층의 Blob이다. 버튼을 고르면 앱이 바로 읽으려 할 때와 온라인 계층으로 옮긴 뒤에 읽을 때를 견줄 수 있다."
+const idleCaption = "먼저 보관 계층의 Blob을 온라인 계층으로 옮긴다. 옮기기가 끝나면 앱이 온라인 계층의 Blob을 읽는다."
 const legend = "화살표는 앱이 Blob을 읽으려는 방향과 Blob을 옮기는 방향이다. 흐리게 그린 노드는 그 버튼의 설명에 들지 않는 곳이다."
 const figureName = "보관 계층의 Blob을 앱이 바로 읽을 때와 온라인 계층으로 옮긴 뒤 읽을 때"
 const svgName = "앱이 보관 계층의 Blob과 온라인 계층의 Blob을 가리키고, 보관 계층의 Blob에서 온라인 계층의 Blob으로 옮겨 간다"
@@ -293,13 +293,14 @@ describe('ArchiveRehydrationDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 온라인 계층으로 옮긴 뒤 읽는 경로를 보인다', () => {
     const { container } = render(<ArchiveRehydrationDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['rehydrate', 'read-online'])
+    expectPathGeometry()
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -321,7 +322,8 @@ describe('ArchiveRehydrationDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['rehydrate', 'read-online'])
+    expectPathGeometry()
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

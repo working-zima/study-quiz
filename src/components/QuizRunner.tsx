@@ -3,6 +3,7 @@ import { useSubject } from '../hooks/useSubject'
 import { choiceLabels, isCorrect } from '../lib/grading'
 import type { Question, Topic } from '../types/content'
 import { ConceptList } from './ConceptList'
+import { NotebookSuperscripts } from './NotebookSuperscripts'
 
 interface QuizRunnerProps {
   title: string
@@ -14,7 +15,7 @@ interface QuizRunnerProps {
   topics?: Topic[]
 }
 
-const choiceBaseClass = 'w-full rounded-md border border-neutral-800 bg-[#141414] px-4 py-3 text-neutral-300'
+const choiceBaseClass = 'quiz-choice w-full rounded-md border border-neutral-800 bg-[#141414] px-4 py-3 text-neutral-300'
 const choiceCorrectClass = 'border-green-500/60 bg-green-500/5'
 const choiceIncorrectClass = 'border-red-500/60 bg-red-500/5'
 const ghostLinkClass = 'inline-flex min-h-[44px] items-center rounded-md px-4 py-2 text-neutral-400 transition-colors hover:text-neutral-100'
@@ -174,9 +175,11 @@ export function QuizRunner({ title, questions, answer, review, setInReview, rend
             개념 보기
           </button>
           {conceptOpen && (
-            <div className="space-y-5" id={conceptPanelId}>
-              <h3 className="text-lg font-medium text-title">{topic.title}</h3>
-              <ConceptList concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={4} />
+            <div className="notebook space-y-5" id={conceptPanelId}>
+              <h3 className="notebook-title text-lg font-medium text-title">{topic.title}</h3>
+              <NotebookSuperscripts>
+                <ConceptList concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={4} />
+              </NotebookSuperscripts>
             </div>
           )}
         </div>

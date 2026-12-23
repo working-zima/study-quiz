@@ -27,8 +27,8 @@ const dataMoveOptions = {
   rows: [
     { header: 'AzCopy', cells: ['명령줄에서 복사, 한 방향 동기화', '명령으로 파일을 옮기거나 같은 전송을 스크립트로 되풀이할 때'] },
     { header: 'Azure Storage Explorer', cells: ['내 컴퓨터에 설치한 앱의 화면에서 다룸', '화면을 보며 파일을 올리고 내려받을 때'] },
-    { header: 'Azure 파일 동기화', cells: ['Windows 파일 서버와 양쪽으로 저절로 맞춤', '파일 서버를 계속 쓰면서 파일을 Azure 파일 공유에 모을 때'] },
-    { header: 'Azure Migrate', cells: ['허브에서 평가한 뒤 이전', '온-프레미스의 서버, 데이터베이스, 웹 앱 같은 것을 옮길 때'] },
+    { header: 'Azure 파일 동기화', cells: ['Windows 파일 서버와 양쪽으로 저절로 맞춤', '파일 서버를 계속 쓰면서 파일을 Azure의 SMB 파일 공유에 모을 때'] },
+    { header: 'Azure Migrate', cells: ['Azure Catalyst 허브에서 평가한 뒤 이전', '온-프레미스의 서버, 데이터베이스, 웹 앱 같은 것을 옮길 때'] },
     { header: 'Azure Data Box', cells: ['저장 장치에 담아 배송', '데이터가 크고 네트워크로 보내기 어려울 때'] },
   ],
 }
@@ -92,6 +92,23 @@ describe('데이터를 옮기는 도구 비교표', () => {
 
     const widths = Array.from(screen.getByRole('table').querySelectorAll('colgroup col'), (col) => (col as HTMLElement).style.width)
     expect(widths).toEqual(dataMoveOptions.columnWidths)
+  })
+
+  it.each([2, 4] as const)('공유 본문 h%i에서 요약과 본문 사이에 도구 선택표가 한 번 나온다', (headingLevel) => {
+    render(<ConceptList concepts={concepts} headingLevel={headingLevel} />)
+
+    const figure = screen.getByRole('figure', { name: '상황별 데이터 이동 도구 선택' })
+    const azcopy = concepts[0]
+    expect(figure.closest('article')).toHaveAttribute('id', azcopy.id)
+    expect(figure.previousElementSibling).toHaveTextContent(azcopy.summary)
+    expect(figure.nextElementSibling?.querySelector('p')).toHaveTextContent(azcopy.paragraphs[0])
+    expect(within(figure).getAllByRole('rowheader').map((header) => header.textContent)).toEqual(dataMoveOptions.rows.map(({ header }) => header))
+    const cues = ['한 방향', '화면', '양쪽', '평가', '배송']
+    const cells = within(figure).getAllByRole('cell')
+    expect(cells).toHaveLength(cues.length)
+    cells.forEach((cell, index) => {
+      expect(cell).toHaveTextContent(cues[index])
+    })
   })
 
   // 한 개념에 도식과 표가 함께 붙으면 도식이 먼저다(UI_GUIDE 「한 개념 뒤의 여러 도식」).

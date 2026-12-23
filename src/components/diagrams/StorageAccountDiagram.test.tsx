@@ -40,7 +40,7 @@ const expectedScenarios = [
     id: 'services', label: '계정 안의 서비스',
     nodes: serviceNodes,
     notes: ['services-note'],
-    caption: '스토리지 계정 하나가 Blob·파일 공유·큐·테이블을 담고, 그 데이터에 고유한 네임스페이스를 준다. 이름 companycdata는 구독이나 지역이 달라도 Azure 전체에서 다른 계정이 쓸 수 없다.',
+    caption: '표준 범용 v2 계정 하나에 Blob·클래식 파일 공유·큐·테이블을 둘 수 있고, 계정은 그 데이터에 고유한 네임스페이스를 준다. 이름 companycdata는 구독이나 지역이 달라도 Azure 전체에서 다른 계정이 쓸 수 없다.',
     sources: ['azure-storage.storage-accounts'],
   },
   {

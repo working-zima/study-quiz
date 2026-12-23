@@ -88,8 +88,8 @@ const wideNotes: Record<string, Note> = {
 }
 
 const question = '온-프레미스에서 SaaS로 갈수록, 고객이 맡는 책임은 어떻게 줄어들까?'
-const idleCaption = '책임 열 가지를 늘 고객이 맡는 것, 서비스 유형에 따라 맡는 쪽이 달라지는 것, 클라우드에서는 늘 공급자가 맡는 것의 세 묶음으로 나눠 두었다. 버튼을 고르면 그 방식에서 고객이 맡는 책임은 선명하게, 공급자가 맡는 책임은 흐리게 보인다.'
-const legend = '선명한 칸은 고객이 맡거나 고객과 공급자가 함께 맡는 책임이고, 흐린 칸은 공급자가 맡는 책임이다. 「함께」가 붙은 칸은 둘이 나눠 맡는다.'
+const idleCaption = '온-프레미스에서는 회사가 세 묶음의 책임을 모두 맡는다. 클라우드에서는 물리 장비 관리가 공급자 몫이고, 가운데 묶음의 담당자는 서비스 유형에 따라 달라진다.'
+const legend = '온-프레미스나 서비스 유형을 고르면 고객이 관여하는 책임은 선명하고, 공급자가 맡는 책임은 흐리게 보인다. 「함께」가 붙은 칸은 고객과 공급자가 나눠 맡는다.'
 const expectedScenarios = [
   {
     id: 'on-premises' as const, label: '온-프레미스',
@@ -399,7 +399,7 @@ describe('SharedResponsibilityDiagram', () => {
     expect(figure.closest('article')).toHaveAttribute('id', concept.id)
     expect(figure.previousElementSibling?.textContent).toBe(concept.paragraphs.map(stripListMarker).join('').replace(/\*\*|`/gu, ''))
     expect(figure.closest('article')!.lastElementChild).toBe(figure)
-    expect(screen.getAllByRole('figure')).toEqual([figure])
+    expect(screen.getByRole('img').closest('figure')).toBe(figure)
   })
 
   describe('가로형 (768px 이상)', () => {

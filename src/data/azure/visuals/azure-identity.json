@@ -47,7 +47,7 @@
       "label": "관리되는 도메인의 도메인 컨트롤러 둘을 Azure가 맡고, Microsoft Entra ID에서 한 방향으로 동기화하며, 옛 앱이 닿는 모습",
       "svgLabel": "관리되는 도메인 안에 도메인 컨트롤러 둘이 있고, 박스 밖에 온-프레미스 Active Directory, Microsoft Entra ID, 옛 앱이 있다",
       "question": "도메인 컨트롤러를 직접 두지 않고 옛 앱을 옮기려면?",
-      "idleCaption": "회사 B가 옛 앱을 Azure로 옮길 때의 구성이다. 관리되는 도메인 안에 도메인 컨트롤러 둘이 있고, 밖에 온-프레미스 Active Directory와 Microsoft Entra ID, 옛 앱이 있다. 버튼을 고르면 누가 관리하는지, ID가 어느 쪽으로 가는지, 옛 앱이 어디에 닿는지 볼 수 있다.",
+      "idleCaption": "회사 B의 옛 앱은 Azure가 운영하는 관리 도메인에 인증을 맡긴다. Entra ID의 계정과 Kerberos·NTLM용 암호 해시가 먼저 도메인에 동기화되어야 한다. 버튼을 고르면 서버 관리, ID 동기화, 앱 인증의 흐름을 볼 수 있다.",
       "legend": "큰 박스는 관리되는 도메인이다. 위쪽 화살표는 ID가 동기화되는 방향이고, 옛 앱에서 나가는 화살표는 인증을 맡기는 길이다.",
       "nodes": {
         "on-prem-ad": "온-프레미스 Active Directory",
@@ -77,7 +77,7 @@
         {
           "id": "sync",
           "label": "ID 동기화",
-          "caption": "온-프레미스 Active Directory의 ID는 Microsoft Entra Connect로 Entra ID에 가고, Entra ID에서 관리되는 도메인으로 한 방향으로 동기화된다. 관리되는 도메인에서 직접 만든 것은 돌아가지 않는다.",
+          "caption": "사내 Active Directory 계정은 Entra Connect를 거쳐 Entra ID에 오며, Kerberos·NTLM용 암호 해시 동기화도 설정한다. 클라우드 전용 사용자는 관리 도메인을 켠 뒤 Entra ID에서 암호를 바꿔 해시를 만든다. 계정과 해시는 Entra ID에서 관리 도메인으로 한 방향으로 간다.",
           "sources": [
             "azure-identity.domain-services",
             "azure-identity.entra-connect"
@@ -86,7 +86,7 @@
         {
           "id": "legacy",
           "label": "옛 앱",
-          "caption": "옛 앱은 고쳐 쓰지 않고 그대로 옮겨 와, LDAP과 Kerberos로 관리되는 도메인의 도메인 컨트롤러에 사용자 확인을 맡긴다.",
+          "caption": "옛 앱은 고쳐 쓰지 않고 옮겨 와, 관리 도메인에 LDAP과 Kerberos로 연결한다. 계정과 로그인에 필요한 해시가 도메인에 도착한 뒤에 그 계정의 로그인을 확인할 수 있다.",
           "sources": [
             "azure-identity.domain-services"
           ]
@@ -149,8 +149,8 @@
       "label": "직원이 Microsoft Entra ID에 한 번 로그인해 앱 셋에 닿는 길과, 처음 인증이 약할 때를 보인 모습",
       "svgLabel": "직원에서 Microsoft Entra ID로, Microsoft Entra ID에서 앱 1, 앱 2, 앱 3으로 이어진다",
       "question": "한 번 로그인으로 어떻게 여러 앱에 닿을까?",
-      "idleCaption": "회사 A의 직원과 Microsoft Entra ID, 예로 든 앱 셋이다. 버튼을 고르면 처음 로그인과 그다음 앱을 여는 길, 처음 인증이 약할 때를 볼 수 있다.",
-      "legend": "화살표는 직원의 로그인이 이어지는 길이다. 앱 셋은 예로 든 수다.",
+      "idleCaption": "회사 A 직원이 Microsoft Entra ID에 한 번 로그인하면 앱 1, 앱 2, 앱 3이 그 인증 결과를 이용한다. 처음 인증이 약하면 이어지는 앱 접근도 그만큼 약해진다.",
+      "legend": "첫 화살표는 직원의 로그인 방향이다. Entra ID에서 앱으로 가는 화살표는 앱에 인증 결과를 알려 주는 방향이다.",
       "nodes": {
         "user": "직원",
         "entra": "Microsoft Entra ID",
@@ -299,16 +299,16 @@
       ]
     },
     "conditional-access": {
-      "label": "로그인 신호를 모아 결정하고 허용, 둘째 인증 요구, 차단 가운데 하나로 적용하는 흐름을 보인 모습",
-      "svgLabel": "신호에서 결정으로 이어지고, 결정에서 허용, 둘째 인증 요구, 차단으로 갈라진다",
+      "label": "로그인 신호를 평가해 허용, MFA 요구 또는 차단을 결정하는 흐름",
+      "svgLabel": "신호에서 결정으로 이어지고, 결정에서 허용, MFA 요구, 차단으로 갈라진다",
       "question": "같은 사람인데 왜 어떤 때는 더 물을까?",
-      "idleCaption": "로그인 중에 신호를 모아 결정하고, 그 결정을 허용이나 둘째 인증 요구, 차단으로 적용한다. 버튼을 고르면 회사 A의 정책에서 위치에 따라 결과가 어떻게 갈리는지 볼 수 있다.",
+      "idleCaption": "첫 인증을 마치면 조건부 액세스가 신호를 평가해 정책을 적용한다. 회사 A의 정책은 위치에 따라 허용하거나, 다단계 인증(MFA)을 요구하거나, 차단한다.",
       "legend": "신호 위의 글은 모으는 신호의 종류이고, 장면마다 달라지는 글은 이번 로그인의 위치다. 화살표는 결정이 어느 적용으로 이어지는지를 보인다.",
       "nodes": {
         "signals": "신호",
         "decision": "결정",
         "allow": "허용",
-        "mfa": "둘째 인증 요구",
+        "mfa": "MFA 요구",
         "block": "차단"
       },
       "notes": {
@@ -349,12 +349,60 @@
     }
   },
   "tables": {
+    "identity-review": {
+      "label": "ID와 로그인 판단 기준",
+      "columns": [
+        "개념",
+        "역할과 판단 단서"
+      ],
+      "columnWidths": [
+        "32%",
+        "68%"
+      ],
+      "sources": [
+        "azure-identity.authentication-authorization",
+        "azure-identity.single-sign-on",
+        "azure-identity.multifactor-authentication",
+        "azure-identity.passwordless",
+        "azure-identity.conditional-access"
+      ],
+      "rows": [
+        {
+          "header": "인증",
+          "cells": ["본인 확인. 암호 오류로 로그인 실패."]
+        },
+        {
+          "header": "권한 부여",
+          "cells": ["작업 권한. 로그인 뒤 특정 저장소만 거부됨."]
+        },
+        {
+          "header": "SSO",
+          "cells": ["한 번 로그인해 연결된 앱 여럿을 쓴다."]
+        },
+        {
+          "header": "다단계 인증 (MFA)",
+          "cells": ["서로 다른 요소 두 종류 이상. 암호와 휴대폰 코드 또는 FIDO2 보안 키와 PIN."]
+        },
+        {
+          "header": "암호 없는 인증",
+          "cells": ["온라인 암호 없이 로그인. FIDO2 보안 키(소유)와 기기 PIN(지식)은 MFA도 충족한다."]
+        },
+        {
+          "header": "조건부 액세스",
+          "cells": ["상황별 정책. 낯선 위치에서만 MFA 요구."]
+        }
+      ]
+    },
     "sign-in-methods": {
       "label": "로그인 방식 셋 견주기",
+      "shortcut": {
+        "id": "sign-in-methods-table",
+        "label": "로그인 방식 비교표로 바로 가기"
+      },
       "columns": [
         "방법",
-        "로그인에 쓰는 것",
-        "보안과 편의"
+        "확인 요소",
+        "암호 입력과 특징"
       ],
       "columnWidths": [
         "26%",
@@ -369,22 +417,22 @@
         {
           "header": "암호만",
           "cells": [
-            "암호",
-            "보안은 가장 낮다. 편의는 다단계 인증보다 높다."
+            "지식 요소 한 종류",
+            "온라인 암호를 입력한다. 노출되면 그 암호로 로그인할 수 있다."
           ]
         },
         {
           "header": "다단계 인증",
           "cells": [
-            "암호에 휴대폰이나 생체 신호를 더한다",
-            "보안은 중간이다. 단계가 늘어 편의는 가장 낮다."
+            "서로 다른 요소 두 종류 이상. 암호(지식)와 휴대폰 코드(소유)가 한 예다.",
+            "암호 입력 여부는 방식에 따라 달라진다. 암호에 확인 수단을 더하면 단계가 늘 수 있다."
           ]
         },
         {
           "header": "암호 없는 인증",
           "cells": [
-            "디바이스에 생체 신호나 PIN을 더한다",
-            "보안과 편의 모두 가장 높다."
+            "FIDO2 보안 키(소유)와 기기 PIN(지식)이 한 예다.",
+            "온라인 암호를 입력하지 않는다. 이 예는 MFA도 충족하며 FIDO2는 피싱에 강하다."
           ]
         }
       ]

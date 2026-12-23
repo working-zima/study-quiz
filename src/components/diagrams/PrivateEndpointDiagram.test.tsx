@@ -11,7 +11,7 @@ import { PrivateEndpointDiagram, privateEndpointScenarios } from './PrivateEndpo
 const conceptId = 'azure-virtual-networking.endpoints'
 const labels: Record<string, string> = { 'vm-1': 'VM 1', pe: '프라이빗 엔드포인트', storage: '스토리지 계정', 'public-ep': '퍼블릭 엔드포인트', user: '인터넷의 사용자' }
 const expected = [
-  { id: 'public', label: '퍼블릭 엔드포인트', nodes: ['user', 'public-ep', 'storage'], paths: ['user-to-public', 'public-to-storage'], notes: ['public-note'], note: '공용 IP 주소 — 어디서나 닿음' },
+  { id: 'public', label: '퍼블릭 엔드포인트', nodes: ['user', 'public-ep', 'storage'], paths: ['user-to-public', 'public-to-storage'], notes: ['public-note'], note: '공용 IP 주소' },
   { id: 'private', label: '프라이빗 엔드포인트', nodes: ['vm-1', 'pe', 'storage'], paths: ['vm-to-pe', 'pe-to-storage'], notes: ['private-note'], note: '가상 네트워크의 개인 IP 주소' },
 ]
 const diagram = () => screen.getByRole('img')
@@ -102,7 +102,7 @@ function expectGeometry(width: number, height: number) {
 }
 
 function layoutTests(width: number, height: number) {
-  it('전체에서는 노드가 모두 선명하고 경로와 곁말이 없다', () => {
+  it('전체에서는 모든 노드와 스토리지 계정으로 가는 두 경로가 보인다', () => {
     render(<PrivateEndpointDiagram />)
     expect(diagram()).toHaveAttribute('viewBox', `0 0 ${width} ${height}`)
     expect(ids('[data-node]', 'data-node')).toEqual(Object.keys(labels).sort())
@@ -111,7 +111,7 @@ function layoutTests(width: number, height: number) {
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(wording().idleCaption)).toBeInTheDocument()
     expectGeometry(width, height)
-    expectPaths([])
+    expectPaths(expected.flatMap(({ paths }) => paths))
   })
   it.each(expected)('$label: 선명한 노드·경로·곁말이 설계와 같다', async (scenario) => {
     const { container } = render(<PrivateEndpointDiagram />)
@@ -161,11 +161,11 @@ function layoutTests(width: number, height: number) {
     expect(touches(['pe', 'vm-1'])).toBe(false)
     expect(diagram().querySelector('[data-node="storage"]')).toHaveAttribute('opacity', '1')
   })
-  it('시나리오를 바꾼 뒤 전체로 돌아오면 경로·곁말이 사라지고 노드가 모두 선명하다', async () => {
+  it('시나리오를 바꾼 뒤 전체로 돌아오면 두 요청 경로와 모든 노드가 보인다', async () => {
     render(<PrivateEndpointDiagram />)
     for (const scenario of expected) await select(scenario.label)
     await select('전체')
-    expectPaths([])
+    expectPaths(expected.flatMap(({ paths }) => paths))
     expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
   })

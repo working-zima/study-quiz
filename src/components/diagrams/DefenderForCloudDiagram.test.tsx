@@ -44,7 +44,7 @@ const allNodes = Object.keys(labels)
 const allPaths = ["watch-azure", "watch-server", "watch-aws", "watch-gcp"]
 const pathEnds: Record<string, [string, string]> = {"watch-azure": ["defender", "azure-resource"], "watch-server": ["defender", "server"], "watch-aws": ["defender", "aws"], "watch-gcp": ["defender", "gcp"]}
 const question = "Azure 밖의 서버까지 어떻게 살필까?"
-const idleCaption = "Microsoft Defender for Cloud가 살피는 세 곳을 보인 그림이다. 버튼을 고르면 곳마다 보호가 어떻게 닿는지 볼 수 있다."
+const idleCaption = "Defender for Cloud는 Azure 리소스를 살피며, Azure Arc로 연결한 사내 서버와 연결한 다른 클라우드로 보호를 넓힐 수 있다."
 const legend = "세 박스는 리소스가 놓인 곳이다. 화살표는 Defender for Cloud가 살피는 방향이다."
 const figureName = "Microsoft Defender for Cloud가 Azure와 온-프레미스, 다른 클라우드의 리소스를 살피는 모습"
 const svgName = "Microsoft Defender for Cloud 아래에 Azure 박스의 Azure 리소스, 온-프레미스 박스의 사내 서버, 다른 클라우드 박스의 AWS와 GCP가 있다"
@@ -288,13 +288,13 @@ describe('DefenderForCloudDiagram', () => {
     expect(screen.queryByRole('heading')).toBeNull()
   })
 
-  it('처음에는 노드가 모두 선명하고 경로와 곁말이 없으며 선택 안내가 나온다', () => {
+  it('처음에는 노드와 기본 경로가 보이고 사례별 곁말은 보이지 않는다', () => {
     const { container } = render(<DefenderForCloudDiagram />)
     const nodes = diagram().querySelectorAll('[data-node]')
 
     expect(Array.from(nodes, (node) => node.getAttribute('data-node')).sort()).toEqual([...allNodes].sort())
     for (const node of nodes) expect(node).toHaveAttribute('opacity', '1')
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['watch-azure', 'watch-server', 'watch-aws', 'watch-gcp'])
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
@@ -316,7 +316,7 @@ describe('DefenderForCloudDiagram', () => {
 
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
     expect(shownIds('[data-note]', 'data-note')).toEqual([])
-    expect(shownIds('[data-path]', 'data-path')).toEqual([])
+    expect(shownIds('[data-path]', 'data-path')).toEqual(['watch-azure', 'watch-server', 'watch-aws', 'watch-gcp'])
     expect(container.querySelector('figcaption')!.textContent).toBe(idleCaption)
     for (const { label } of expectedScenarios) expect(screen.getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'false')
   })

@@ -25,7 +25,7 @@ const paths: Record<string, string> = {
 }
 const notes = [
   { id: 'share-note', x: 140, y: 194, textAnchor: 'middle' as const, scenario: 'office' },
-  { id: 'pc-note', x: 108, y: 90, textAnchor: 'start' as const, scenario: 'hybrid' },
+  { id: 'pc-note', x: 148, y: 22, textAnchor: 'start' as const, scenario: 'hybrid' },
   { id: 'vm-note', x: 150, y: 232, textAnchor: 'start' as const, scenario: 'hybrid' },
 ]
 
@@ -54,7 +54,7 @@ const wideNotes = [
 
 export const fileShareScenarios: DiagramScenario[] = [
   { id: 'office', nodes: ['pc-1', 'pc-2', 'share'], paths: ['mount-1', 'mount-2'] },
-  { id: 'hybrid', nodes: ['pc-1', 'vm-1', 'share'], paths: ['mount-1', 'mount-vm'] },
+  { id: 'hybrid', nodes: ['pc-1', 'pc-2', 'vm-1', 'share'], paths: ['mount-1', 'mount-2', 'mount-vm'] },
 ].map((scenario) => {
   const wording = text.scenarios.find(({ id }) => id === scenario.id)!
   return { ...scenario, label: wording.label, caption: wording.caption }
@@ -68,7 +68,7 @@ export function FileShareDiagram() {
   const layoutNodes = wide ? wideNodes : nodes
   const layoutPaths = wide ? widePaths : paths
   const layoutNotes = wide ? wideNotes : notes
-  const visiblePaths = active ? active.paths : []
+  const visiblePaths = active?.paths ?? Object.keys(layoutPaths)
   const shownNotes = layoutNotes.filter((note) => active !== null && note.scenario === active.id)
 
   return (

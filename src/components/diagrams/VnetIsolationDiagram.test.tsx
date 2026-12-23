@@ -100,7 +100,7 @@ function expectGeometry(width: number, height: number) {
 }
 
 function layoutTests(width: number, height: number) {
-  it('전체에서는 노드가 모두 선명하고 경로와 곁말이 없다', () => {
+  it('전체에서는 모든 노드와 같은 가상 네트워크의 요청 경로가 보인다', () => {
     render(<VnetIsolationDiagram />)
     expect(diagram()).toHaveAttribute('viewBox', `0 0 ${width} ${height}`)
     expect(ids('[data-node]', 'data-node')).toEqual(Object.keys(labels).sort())
@@ -109,7 +109,7 @@ function layoutTests(width: number, height: number) {
     expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText(wording().idleCaption)).toBeInTheDocument()
     expectGeometry(width, height)
-    expectPaths([])
+    expectPaths(['same-vnet'])
   })
   it.each(expected)('$label: 선명한 노드·경로·곁말이 설계와 같다', async (scenario) => {
     const { container } = render(<VnetIsolationDiagram />)
@@ -142,11 +142,11 @@ function layoutTests(width: number, height: number) {
       }
     }
   })
-  it('시나리오를 바꾼 뒤 전체로 돌아오면 경로·곁말이 사라지고 노드가 모두 선명하다', async () => {
+  it('시나리오를 바꾼 뒤 전체로 돌아오면 기본 요청 경로와 모든 노드가 보인다', async () => {
     render(<VnetIsolationDiagram />)
     for (const scenario of expected) await select(scenario.label)
     await select('전체')
-    expectPaths([])
+    expectPaths(['same-vnet'])
     expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
     for (const node of diagram().querySelectorAll('[data-node]')) expect(node).toHaveAttribute('opacity', '1')
   })
@@ -202,8 +202,11 @@ describe('VnetIsolationDiagram', () => {
     ])
     const prose = topic.concepts[0].paragraphs.join(' ')
     for (const label of [...Object.values(labels), '가상 네트워크 A', '가상 네트워크 B', '웹 서브넷', '데이터베이스 서브넷']) expect(prose).toContain(label)
+    expect(prose).toMatch(/Front Door Premium.*공개 진입점.*Private Link.*내부 부하 분산 장치.*개인 IP 주소만 있는 VM/u)
     expect(questions.find(({ id }) => id === 'az068')).toMatchObject({ conceptId, format: 'choice', answerIndex: 0 })
-    expect(questions.find(({ id }) => id === 'az069')).toMatchObject({ conceptId, format: 'yes-no', answer: true })
+    expect(questions.find(({ id }) => id === 'az069')).toMatchObject({
+      conceptId, format: 'yes-no', answer: true, prompt: expect.stringContaining('별도의 공개 진입점'),
+    })
     expect(questions.find(({ id }) => id === 'az070')).toMatchObject({ conceptId: 'azure-virtual-networking.subnets', format: 'yes-no', answer: false })
   })
   describe('가로형 (768px 이상)', () => {

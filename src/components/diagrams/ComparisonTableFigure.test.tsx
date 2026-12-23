@@ -33,6 +33,16 @@ describe('ComparisonTableFigure', () => {
     expect(figure.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull()
   })
 
+  // 노트는 표 종이를 도식 종이와 갈라 본다. 도식은 한 쪽에 맞춰 줄이고, 표는 다음 쪽으로 잇는다.
+  it('노트가 표 종이로 알아보는 표시를 단다', () => {
+    const table = tables['attach-targets']
+    render(<ComparisonTableFigure table={table} />)
+
+    const figure = screen.getByRole('figure', { name: table.label })
+    expect(figure).toHaveClass('table-frame')
+    expect(figure).not.toHaveClass('diagram-frame')
+  })
+
   // 320px에서 세 열이 같은 폭이면 짧은 판정 열은 비고 나머지가 빽빽하게 접힌다(phase 40 실측).
   it.each(Object.keys(anchors))('%s: 열 폭을 데이터대로 나누고 합이 100%%다', (id) => {
     const table = tables[id]
@@ -91,5 +101,24 @@ describe('ComparisonTableFigure', () => {
 
     expect(container.querySelector('.overflow-x-auto')).toBeNull()
     expect(container.innerHTML).not.toContain('colspan')
+  })
+
+  // 개념 읽기 머리의 바로 가기가 이 id를 해시로 가리킨다. 헤더에 깔리지 않게 개념처럼 여백을 둔다(ADR-020).
+  it('shortcut이 있으면 figure에 그 id와 헤더 높이만큼의 스크롤 여백을 두고, 링크 글은 표 안에 쓰지 않는다', () => {
+    const table = { ...tables['attach-targets'], shortcut: { id: 'attach-targets-table', label: '표로 바로 가기' } }
+    render(<ComparisonTableFigure table={table} />)
+
+    const figure = screen.getByRole('figure', { name: table.label })
+    expect(figure).toHaveAttribute('id', 'attach-targets-table')
+    expect(figure).toHaveClass('scroll-mt-24')
+    expect(figure).not.toHaveTextContent('표로 바로 가기')
+  })
+
+  it.each(Object.keys(anchors))('%s: shortcut이 없으면 id와 스크롤 여백을 붙이지 않는다', (id) => {
+    render(<ComparisonTableFigure table={tables[id]} />)
+
+    const figure = screen.getByRole('figure', { name: tables[id].label })
+    expect(figure).not.toHaveAttribute('id')
+    expect(figure).not.toHaveClass('scroll-mt-24')
   })
 })

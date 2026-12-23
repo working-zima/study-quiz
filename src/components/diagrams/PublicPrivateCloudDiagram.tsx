@@ -117,7 +117,7 @@ export function PublicPrivateCloudDiagram() {
             </text>
           ))}
 
-          {active?.paths.map((id) => (
+          {(active?.paths ?? Object.keys(layoutPaths)).map((id) => (
             <path
               key={id}
               data-path={id}

@@ -5,10 +5,9 @@ import { DiagramFrame, type DiagramScenario } from './DiagramFrame'
 
 const text = visualsByTopicId['azure-resource-hierarchy'].diagrams['subscription-boundaries']
 
-// Azure 계정 박스 안에 구독 둘을 위아래로 쌓는다. 구독 박스의 라벨 자리는 계정 박스의 라벨 자리 아래에 있다.
+// 세로형은 개발 구독과 운영 구독을 위아래에 둔다.
 // 구독마다 리소스 그룹·청구서·액세스 규칙을 한 줄에 둔다. 노드는 자기 구독 박스 하나에만 든다.
 const groups = [
-  { id: 'account', x: 4, y: 4, width: 272, height: 170 },
   { id: 'sub-dev', x: 12, y: 26, width: 256, height: 66 },
   { id: 'sub-prod', x: 12, y: 100, width: 256, height: 66 },
 ]
@@ -33,7 +32,6 @@ const notes = [
 
 // 가로형은 구독 둘을 나란히 두고, 구독마다 청구서·액세스 규칙을 윗줄에, 리소스 그룹을 아랫줄 가운데에 둔다.
 const wideGroups = [
-  { id: 'account', x: 8, y: 4, width: 424, height: 136 },
   { id: 'sub-dev', x: 16, y: 26, width: 200, height: 106 },
   { id: 'sub-prod', x: 224, y: 26, width: 200, height: 106 },
 ]
@@ -89,6 +87,9 @@ export function SubscriptionBoundaryDiagram() {
               <rect key={group.id} data-group={group.id} x={group.x} y={group.y} width={group.width} height={group.height} rx="4" />
             ))}
           </g>
+          <text x={wide ? 26 : 22} y="18" className="fill-muted" fontSize="9">
+            {text.notes?.['same-account']}
+          </text>
           {layoutGroups.map((group) => (
             <text key={group.id} data-group-label={group.id} x={group.x + 10} y={group.y + 14} className="fill-muted" fontSize="9">
               {text.groups?.[group.id]}

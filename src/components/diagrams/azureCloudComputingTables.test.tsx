@@ -39,6 +39,25 @@ function comparisonTable() {
   return table
 }
 
+describe('클라우드 비용과 실행 방식 빠르게 고르기', () => {
+  it('첫 개념의 요약 뒤와 본문 앞에서 상황별 비용·실행 단서를 찾을 수 있다', () => {
+    const concept = concepts.find(({ id }) => id === 'azure-cloud-computing.cloud-computing')!
+    render(<ConceptList concepts={[concept]} headingLevel={2} />)
+
+    const table = screen.getByRole('figure', { name: '클라우드 비용과 실행 방식 빠르게 고르기' })
+    expect(table.previousElementSibling).toHaveTextContent(concept.summary)
+    expect(table.nextElementSibling).toHaveTextContent(concept.paragraphs[0])
+
+    const rows = within(table).getAllByRole('row').slice(1)
+    expect(rows).toHaveLength(5)
+    expect(rows[0]).toHaveTextContent(/CapEx.*OpEx/u)
+    expect(rows[1]).toHaveTextContent(/사용량 기반 모델.*종량제.*약정/u)
+    expect(rows[2]).toHaveTextContent(/Azure 예약.*1년.*3년.*청구 할인/u)
+    expect(rows[3]).toHaveTextContent(/스폿 가상 머신.*남는 용량.*회수/u)
+    expect(rows[4]).toHaveTextContent(/서버리스.*이벤트.*실행 횟수.*시간.*메모리/u)
+  })
+})
+
 describe('세 가격 모델 비교표', () => {
   it('주제의 시각 요소가 로더에 있고 약어 툴팁은 없다', () => {
     const visuals = visualsByTopicId[topicId]
