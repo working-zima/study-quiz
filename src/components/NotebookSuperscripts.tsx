@@ -3,14 +3,14 @@ import { createContext, Fragment, useCallback, useContext, useState, useSyncExte
 const NotebookSuperscriptContext = createContext(false)
 const powers = /(\d+[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g
 
-export function NotebookSuperscripts({ children, enabled = true }: { children: ReactNode, enabled?: boolean }) {
+export function NotebookSuperscripts({ children }: { children: ReactNode }) {
   const [query] = useState(() => window.matchMedia?.('(max-width: 899px)'))
   const subscribe = useCallback((listener: () => void) => {
     query?.addEventListener('change', listener)
     return () => query?.removeEventListener('change', listener)
   }, [query])
   const mobile = useSyncExternalStore(subscribe, () => query?.matches ?? false)
-  return <NotebookSuperscriptContext.Provider value={enabled && mobile}>{children}</NotebookSuperscriptContext.Provider>
+  return <NotebookSuperscriptContext.Provider value={mobile}>{children}</NotebookSuperscriptContext.Provider>
 }
 
 export function SuperscriptText({ text, svg = false }: { text: string, svg?: boolean }) {

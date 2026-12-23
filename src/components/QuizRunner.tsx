@@ -71,7 +71,6 @@ export function QuizRunner({ title, questions, answer, review, setInReview, rend
   // 문항의 근거 개념 하나가 아니라 그 문항이 속한 주제 전체를 펼친다 (ADR-016).
   const topic = topics.find((candidate) => candidate.id === question.topicId)
   const conceptOpen = openConceptIndex === questionIndex
-  const notebook = subject.id === 'network' && topic?.id === 'ip-addressing'
   const inReview = question.id in review
   // 형식은 문항이 정한다. 갈리는 것은 버튼 묶음의 배치와 글자 정렬뿐이고, 채점과 문구는 grading.ts에서 온다.
   // 예/아니요는 둘을 가로로 나란히 두고, 짧은 낱말이라 가운데 정렬한다.
@@ -176,9 +175,9 @@ export function QuizRunner({ title, questions, answer, review, setInReview, rend
             개념 보기
           </button>
           {conceptOpen && (
-            <div className={`space-y-5${notebook ? ' notebook' : ''}`} id={conceptPanelId}>
+            <div className="notebook space-y-5" id={conceptPanelId}>
               <h3 className="notebook-title text-lg font-medium text-title">{topic.title}</h3>
-              <NotebookSuperscripts enabled={notebook}>
+              <NotebookSuperscripts>
                 <ConceptList concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={4} />
               </NotebookSuperscripts>
             </div>

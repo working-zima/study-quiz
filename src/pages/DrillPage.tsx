@@ -37,7 +37,6 @@ export function DrillPage({ rng = Math.random }: DrillPageProps) {
   }
 
   const title = round.retry ? '틀린 문제 다시 풀기' : DRILL_TITLES[kind]
-  const notebook = subject.id === 'network' && kind === 'ip'
   // 숫자를 새로 뽑는 것은 새 세트뿐이다.
   const startNewSet = () => setRound((current) => ({ items: buildSet(kind), retry: false, key: current.key + 1 }))
   // 직전 회차에서 틀린 문항을 그대로, 순서만 섞어 낸다. IP 주소·접두사 길이·포트의 질문 방향이 같다.
@@ -47,11 +46,10 @@ export function DrillPage({ rng = Math.random }: DrillPageProps) {
     <DrillRunner
       items={round.items}
       key={round.key}
-      notebook={notebook}
       renderComplete={(results) => {
         const wrong = round.items.filter((_, index) => !results[index])
         return (
-          <section className={`max-w-2xl space-y-8 break-keep break-anywhere${notebook ? ' notebook' : ''}`}>
+          <section className="notebook max-w-2xl space-y-8 break-keep break-anywhere">
             <div className="space-y-3">
               <h1 className="notebook-title text-2xl font-semibold text-title">{title} 완료</h1>
               {/* 방금 끝난 회차의 점수만 보인다. 앞 회차 점수를 이어 붙이지 않는다. */}

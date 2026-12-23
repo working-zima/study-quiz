@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { azureSubject } from '../data/azure'
 import { SubjectContext } from '../hooks/useSubject'
@@ -94,6 +95,17 @@ const testQuestions: Question[] = [
   questionFor('last-topic'),
 ]
 
+// Layout처럼 머리에 책갈피 자리를 두고 그 자리를 화면에 넘긴다. 노트 책갈피는 그 자리에 붙는다.
+function BookmarkSlot() {
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null)
+  return (
+    <>
+      <header><div ref={setSlot} /></header>
+      <Outlet context={slot} />
+    </>
+  )
+}
+
 function renderPage(
   path: string,
   markRead = vi.fn(),
@@ -103,10 +115,12 @@ function renderPage(
   const result = renderWithSubject(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route
-          path="/topic/:topicId"
-          element={<ConceptReadPage markRead={markRead} questions={questions} topics={topics} />}
-        />
+        <Route element={<BookmarkSlot />}>
+          <Route
+            path="/topic/:topicId"
+            element={<ConceptReadPage markRead={markRead} questions={questions} topics={topics} />}
+          />
+        </Route>
       </Routes>
     </MemoryRouter>,
   )
@@ -114,14 +128,10 @@ function renderPage(
   return { ...result, markRead }
 }
 
-function scrollWindowTo(y: number) {
-  Object.defineProperty(window, 'scrollY', { configurable: true, value: y })
-  fireEvent.scroll(window)
-}
+const bookmarks = () => screen.getByRole('navigation', { name: '노트 책갈피' })
 
 afterEach(() => {
   vi.restoreAllMocks()
-  Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
 })
 
 describe('ConceptReadPage', () => {
@@ -143,6 +153,17 @@ describe('ConceptReadPage', () => {
     expect(screen.getByText(/항목 1\s+항목 2/)).toHaveClass('whitespace-pre-line')
   })
 
+  // 노트 제목은 크게 써서 좁은 쪽에서 줄이 바뀐다. 가운뎃점으로 이은 영문 이름이 낱말 가운데에서 끊기지 않게 한다.
+  // jsdom의 접근 가능한 이름 계산은 <wbr>마다 공백을 넣으므로 글자와 줄바꿈 자리를 따로 본다.
+  it('가운뎃점으로 이은 제목은 점 뒤에 줄바꿈 자리를 둔다', () => {
+    const topics: Topic[] = [{ ...navigationTestTopics[0], id: 'long-topic', title: 'IAM Identity Center·STS·Cognito' }]
+    renderPage('/topic/long-topic', vi.fn(), topics, [])
+
+    const title = screen.getByRole('heading', { level: 1 })
+    expect(title).toHaveTextContent(/^IAM Identity Center·STS·Cognito$/)
+    expect(title.innerHTML).toBe('IAM Identity Center·<wbr>STS·<wbr>Cognito')
+  })
+
   it('존재하지 않는 주제에서는 안내 문구와 주제 목록 링크를 렌더한다', () => {
     renderPage('/topic/missing-topic')
 
@@ -152,79 +173,50 @@ describe('ConceptReadPage', () => {
     expect(topicListLink).toHaveClass('min-h-[44px]')
   })
 
-  it('확인 문제 링크가 해당 주제의 퀴즈 경로를 가리킨다', () => {
-    const { container } = renderPage('/topic/storage-topic')
+  it('확인 문제 책갈피가 해당 주제의 퀴즈 경로를 가리키고 책 본문 밖, 머리의 책갈피 자리에 붙는다', () => {
+    renderPage('/topic/storage-topic')
 
-    const quizLink = screen.getByRole('link', { name: '확인 문제 풀기' })
-    const actionBar = quizLink.parentElement?.parentElement
+    const quizLink = within(bookmarks()).getByRole('link', { name: '확인 문제 풀기' })
     expect(quizLink).toHaveAttribute('href', '/aws/topic/storage-topic/quiz')
-    expect(quizLink).toHaveClass('min-h-[44px]')
-    expect(actionBar).toHaveClass('sticky', 'bottom-0', 'bg-page', 'border-t')
-    expect(actionBar).toHaveClass('-mx-5', 'px-5', 'sm:mx-0', 'sm:px-0')
-    expect(actionBar).not.toHaveClass('sm:-mx-8')
-    expect(container.querySelector('section')?.lastElementChild).toBe(actionBar)
+    expect(quizLink).toHaveClass('min-h-[44px]', 'min-w-[44px]')
+    expect(bookmarks().closest('header')).not.toBeNull()
+    expect(screen.getByRole('region', { name: '책 본문' })).not.toContainElement(bookmarks())
   })
 
-  it('모바일 폭에서 아래로 스크롤하면 하단 바의 고정을 풀고, 위로 스크롤하면 다시 고정한다', () => {
+  it('반복 연습이 없는 과목의 주제에는 연습 책갈피를 달지 않는다', () => {
     renderPage('/topic/storage-topic')
-    const actionBar = screen.getByRole('link', { name: '확인 문제 풀기' }).parentElement?.parentElement
 
-    expect(actionBar).not.toHaveClass('max-sm:static')
-    scrollWindowTo(100)
-    scrollWindowTo(300)
-    expect(actionBar).toHaveClass('sticky', 'max-sm:static')
-    scrollWindowTo(200)
-    expect(actionBar).not.toHaveClass('max-sm:static')
+    expect(within(bookmarks()).queryByRole('link', { name: /연습하기/ })).toBeNull()
   })
 
-  it('화면에 들어온 직후의 첫 스크롤은 아래로 움직여도 하단 바의 고정을 풀지 않는다', () => {
-    renderPage('/topic/storage-topic')
-    const actionBar = screen.getByRole('link', { name: '확인 문제 풀기' }).parentElement?.parentElement
-
-    // 뒤로 가기로 돌아오면 브라우저가 떠날 때의 위치로 스크롤을 되돌린다.
-    scrollWindowTo(1800)
-    expect(actionBar).not.toHaveClass('max-sm:static')
-  })
-
-  it('맨 위에서 튕겨 돌아오는 스크롤은 아래로 움직여도 하단 바의 고정을 풀지 않는다', () => {
-    renderPage('/topic/storage-topic')
-    const actionBar = screen.getByRole('link', { name: '확인 문제 풀기' }).parentElement?.parentElement
-
-    scrollWindowTo(300)
-    scrollWindowTo(400)
-    scrollWindowTo(-30)
-    scrollWindowTo(0)
-    expect(actionBar).not.toHaveClass('max-sm:static')
-  })
-
-  it('가운데 주제에서 이전·다음 주제 링크와 확인 문제 링크를 렌더한다', () => {
+  it('가운데 주제에서 이전·다음 섹션 책갈피와 확인 문제 책갈피를 렌더한다', () => {
     renderPage('/topic/middle-topic', vi.fn(), navigationTestTopics)
 
-    expect(screen.getByLabelText('이전 주제')).toHaveAttribute('href', '/aws/topic/first-topic')
-    expect(screen.getByLabelText('다음 주제')).toHaveAttribute('href', '/aws/topic/last-topic')
-    expect(screen.getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute(
+    expect(within(bookmarks()).getByRole('link', { name: '이전 섹션' })).toHaveAttribute('href', '/aws/topic/first-topic')
+    expect(within(bookmarks()).getByRole('link', { name: '다음 섹션' })).toHaveAttribute('href', '/aws/topic/last-topic')
+    expect(within(bookmarks()).getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute(
       'href',
       '/aws/topic/middle-topic/quiz',
     )
   })
 
-  it('첫 주제에서 이전 주제 링크 없이 다음 주제 링크와 확인 문제 링크를 렌더한다', () => {
+  it('첫 주제에서 이전 섹션 책갈피 없이 다음 섹션 책갈피와 확인 문제 책갈피를 렌더한다', () => {
     renderPage('/topic/first-topic', vi.fn(), navigationTestTopics)
 
-    expect(screen.queryByLabelText('이전 주제')).toBeNull()
-    expect(screen.getByLabelText('다음 주제')).toHaveAttribute('href', '/aws/topic/middle-topic')
-    expect(screen.getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute(
+    expect(within(bookmarks()).queryByRole('link', { name: '이전 섹션' })).toBeNull()
+    expect(within(bookmarks()).getByRole('link', { name: '다음 섹션' })).toHaveAttribute('href', '/aws/topic/middle-topic')
+    expect(within(bookmarks()).getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute(
       'href',
       '/aws/topic/first-topic/quiz',
     )
   })
 
-  it('마지막 주제에서 다음 주제 링크 없이 이전 주제 링크와 확인 문제 링크를 렌더한다', () => {
+  it('마지막 주제에서 다음 섹션 책갈피 없이 이전 섹션 책갈피와 확인 문제 책갈피를 렌더한다', () => {
     renderPage('/topic/last-topic', vi.fn(), navigationTestTopics)
 
-    expect(screen.getByLabelText('이전 주제')).toHaveAttribute('href', '/aws/topic/middle-topic')
-    expect(screen.queryByLabelText('다음 주제')).toBeNull()
-    expect(screen.getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute(
+    expect(within(bookmarks()).getByRole('link', { name: '이전 섹션' })).toHaveAttribute('href', '/aws/topic/middle-topic')
+    expect(within(bookmarks()).queryByRole('link', { name: '다음 섹션' })).toBeNull()
+    expect(within(bookmarks()).getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute(
       'href',
       '/aws/topic/last-topic/quiz',
     )
@@ -260,26 +252,26 @@ describe('ConceptReadPage', () => {
   // 개념은 들어왔지만 문항이 아직 없는 주제가 있다. 주 액션을 확인 문제로 두면
   // 개념을 다 읽은 학습자가 "아직 확인 문제가 없습니다" 안내 화면에 갇힌다.
   describe('확인 문제가 없는 주제', () => {
-    it('확인 문제 링크를 렌더하지 않는다', () => {
+    it('확인 문제 책갈피를 렌더하지 않는다', () => {
       renderPage('/topic/middle-topic', vi.fn(), navigationTestTopics, [])
 
       expect(screen.queryByRole('link', { name: '확인 문제 풀기' })).toBeNull()
     })
 
-    it('다음 주제로 잇는 주 액션을 대신 렌더한다', () => {
+    // 갈 곳은 다음 섹션 책갈피가 이미 가리킨다. 같은 곳을 가리키는 책갈피를 하나 더 달지 않는다.
+    it('다음 주제가 있으면 다음 섹션 책갈피만 남긴다', () => {
       renderPage('/topic/middle-topic', vi.fn(), navigationTestTopics, [])
 
-      const primaryAction = screen.getByRole('link', { name: '다음 주제 이어가기' })
-      expect(primaryAction).toHaveAttribute('href', '/aws/topic/last-topic')
-      expect(primaryAction).toHaveClass('min-h-[44px]', 'bg-neutral-100')
+      expect(screen.queryByRole('link', { name: '다음 주제 이어가기' })).toBeNull()
+      expect(within(bookmarks()).getByRole('link', { name: '다음 섹션' })).toHaveAttribute('href', '/aws/topic/last-topic')
     })
 
-    it('마지막 주제에서는 주제 목록으로 돌아가는 주 액션을 렌더한다', () => {
+    it('마지막 주제에서는 주제 목록으로 돌아가는 책갈피를 렌더한다', () => {
       renderPage('/topic/last-topic', vi.fn(), navigationTestTopics, [])
 
-      const primaryAction = screen.getByRole('link', { name: '주제 목록으로 돌아가기' })
+      const primaryAction = within(bookmarks()).getByRole('link', { name: '주제 목록으로 돌아가기' })
       expect(primaryAction).toHaveAttribute('href', '/aws')
-      expect(primaryAction).toHaveClass('min-h-[44px]', 'bg-neutral-100')
+      expect(primaryAction).toHaveClass('min-h-[44px]')
     })
 
     it('다른 주제의 문항을 이 주제의 확인 문제로 세지 않는다', () => {
@@ -301,39 +293,26 @@ describe('ConceptReadPage', () => {
       expect(screen.queryByText('이 주제의 확인 문제는 준비 중입니다.')).toBeNull()
     })
 
-    // 이전·다음 화살표는 문항 유무와 무관하게 그대로 둔다. 주 액션만 바뀐다.
-    it('이전·다음 주제 화살표는 그대로 렌더한다', () => {
+    // 이전·다음 섹션 책갈피는 문항 유무와 무관하게 그대로 둔다. 문제 책갈피만 바뀐다.
+    it('이전·다음 섹션 책갈피는 그대로 렌더한다', () => {
       renderPage('/topic/middle-topic', vi.fn(), navigationTestTopics, [])
 
-      expect(screen.getByLabelText('이전 주제')).toHaveAttribute('href', '/aws/topic/first-topic')
-      expect(screen.getByLabelText('다음 주제')).toHaveAttribute('href', '/aws/topic/last-topic')
+      expect(within(bookmarks()).getByRole('link', { name: '이전 섹션' })).toHaveAttribute('href', '/aws/topic/first-topic')
+      expect(within(bookmarks()).getByRole('link', { name: '다음 섹션' })).toHaveAttribute('href', '/aws/topic/last-topic')
     })
   })
 
   // ADR-020. 검색 결과가 개념 하나를 지목해 들어오는 경로다.
   describe('앵커로 지목된 개념', () => {
-    it('해시가 가리키는 개념 위치로 스크롤한다', () => {
+    // 노트는 창을 스크롤하지 않는다. 그 개념이 있는 쪽을 애니메이션 없이 바로 펼치고 초점을 옮긴다(NotebookBook).
+    it('해시가 가리키는 개념에 초점을 두고 창은 스크롤하지 않는다', () => {
       const scrollIntoView = vi.fn()
       vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
 
       renderPage('/topic/storage-topic#storage-topic.object-lock')
 
-      expect(scrollIntoView).toHaveBeenCalledOnce()
-      expect(scrollIntoView.mock.instances[0]).toBe(
-        document.getElementById('storage-topic.object-lock'),
-      )
+      expect(scrollIntoView).not.toHaveBeenCalled()
       expect(document.getElementById('storage-topic.object-lock')).toHaveFocus()
-    })
-
-    // UI_GUIDE "애니메이션"이 화면 전환 애니메이션을 금지한다.
-    it('스크롤을 부드럽게 움직이지 않는다', () => {
-      const scrollIntoView = vi.fn()
-      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
-
-      renderPage('/topic/storage-topic#storage-topic.object-lock')
-
-      const [options] = scrollIntoView.mock.calls[0] ?? []
-      expect(options?.behavior).not.toBe('smooth')
     })
 
     it('해시가 없으면 스크롤을 건드리지 않는다', () => {
@@ -348,14 +327,9 @@ describe('ConceptReadPage', () => {
     // 개념 id는 `storage-topic.classes`처럼 점을 품는다. CSS 선택자로 읽으면
     // 점이 클래스 구분자로 해석돼 아무것도 못 찾는다.
     it('점이 든 개념 id도 찾아낸다', () => {
-      const scrollIntoView = vi.fn()
-      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
-
       renderPage('/topic/storage-topic#storage-topic.classes')
 
-      expect(scrollIntoView.mock.instances[0]).toBe(
-        document.getElementById('storage-topic.classes'),
-      )
+      expect(document.getElementById('storage-topic.classes')).toHaveFocus()
     })
 
     // 다른 주제의 개념을 가리키는 등 이 화면에 없는 해시로 들어올 수 있다.
@@ -379,7 +353,7 @@ describe('ConceptReadPage', () => {
     })
   })
 
-  // 표의 shortcut이 주제 머리에 링크를 만든다. 스크롤은 위 「앵커로 지목된 개념」과 같은 해시 effect가 맡는다(ADR-020).
+  // 표의 shortcut이 주제 머리에 링크를 만든다. 쪽 넘김은 위 「앵커로 지목된 개념」과 같이 NotebookBook이 맡는다(ADR-020).
   describe('주제 머리의 표 바로 가기 (실제 Azure 모니터링 주제)', () => {
     const topicPath = '/azure/topic/azure-monitoring'
     const shortcutName = 'Azure Monitor 기능 비교표로 바로 가기'
@@ -417,31 +391,27 @@ describe('ConceptReadPage', () => {
       expect(link).toHaveClass('min-h-[44px]')
     })
 
-    it('링크를 누르면 같은 주제 화면에 머문 채 Azure Monitor 소개 직후의 비교표로 스크롤하고, 다시 눌러도 그 표로 간다', async () => {
+    it('링크를 누르면 같은 주제 화면에 머문 채 Azure Monitor 소개 직후의 비교표로 옮기고, 다시 눌러도 그 표로 간다', async () => {
       const scrollIntoView = vi.fn()
       vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
       const user = userEvent.setup()
       renderAzurePage(topicPath)
-      expect(scrollIntoView).not.toHaveBeenCalled()
 
       await user.click(screen.getByRole('link', { name: shortcutName }))
 
       const table = screen.getByRole('figure', { name: featuresName })
       expect(screen.getByLabelText('현재 경로')).toHaveTextContent(`${topicPath}#monitor-features-table`)
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('모니터링')
-      expect(scrollIntoView).toHaveBeenCalledOnce()
-      expect(scrollIntoView.mock.instances[0]).toBe(table)
-      expect(scrollIntoView.mock.calls[0][0]?.behavior).not.toBe('smooth')
+      expect(scrollIntoView).not.toHaveBeenCalled()
       expect(table.closest('article')).toHaveAttribute('id', 'azure-monitoring.azure-monitor')
       expect(table).toHaveClass('scroll-mt-24')
       expect(table).toHaveFocus()
 
-      // 읽다가 위로 올라와 같은 링크를 다시 누르면 react-router가 같은 주소로 replace한다. 해시가 같아도 다시 옮겨야 한다.
+      // 읽다가 다른 곳을 누른 뒤 같은 링크를 다시 누르면 react-router가 같은 주소로 replace한다. 해시가 같아도 다시 옮겨야 한다.
+      screen.getByRole('link', { name: shortcutName }).focus()
       await user.click(screen.getByRole('link', { name: shortcutName }))
 
       expect(screen.getByLabelText('현재 경로')).toHaveTextContent(`${topicPath}#monitor-features-table`)
-      expect(scrollIntoView).toHaveBeenCalledTimes(2)
-      expect(scrollIntoView.mock.instances[1]).toBe(table)
       expect(table).toHaveFocus()
     })
 
@@ -460,29 +430,25 @@ describe('ConceptReadPage', () => {
       expect(table.compareDocumentPosition(document.activeElement!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     })
 
-    it('비교표로 들어오는 주소를 직접 열어도 그 표로 스크롤하고 초점을 둔다', () => {
-      const scrollIntoView = vi.fn()
-      vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(scrollIntoView)
-
+    it('비교표로 들어오는 주소를 직접 열어도 그 표로 옮기고 초점을 둔다', () => {
       renderAzurePage(`${topicPath}#monitor-features-table`)
 
-      expect(scrollIntoView).toHaveBeenCalledOnce()
-      expect(scrollIntoView.mock.instances[0]).toBe(screen.getByRole('figure', { name: featuresName }))
       expect(screen.getByRole('figure', { name: featuresName })).toHaveFocus()
     })
 
     it('도구 선택표는 첫 개념의 요약 바로 아래에, 비교표는 Azure Monitor 소개의 맨 끝에 하나만 있고 Application Insights 끝에는 없다', () => {
       renderAzurePage(topicPath)
 
+      // 노트의 표는 쪽에 맞춰 붙이는 종이(.notebook-book-figure) 한 장에 싸여 있다.
       const first = screen.getAllByRole('article')[0]
       const [head, second] = Array.from(first.children)
       expect(first).toHaveAttribute('id', 'azure-monitoring.monitoring-tools')
       expect(head.lastElementChild).toHaveTextContent(azureSubject.topics.find(({ id }) => id === 'azure-monitoring')!.concepts[0].summary)
-      expect(second).toBe(screen.getByRole('figure', { name: toolChoiceName }))
+      expect(second.firstElementChild).toBe(screen.getByRole('figure', { name: toolChoiceName }))
 
       const features = screen.getByRole('figure', { name: featuresName })
       expect(screen.getAllByRole('figure', { name: featuresName })).toHaveLength(1)
-      expect(document.getElementById('azure-monitoring.azure-monitor')!.lastElementChild).toBe(features)
+      expect(document.getElementById('azure-monitoring.azure-monitor')!.lastElementChild!.firstElementChild).toBe(features)
       expect(within(document.getElementById('azure-monitoring.application-insights')!).queryByRole('figure', { name: featuresName })).toBeNull()
     })
 
@@ -491,8 +457,9 @@ describe('ConceptReadPage', () => {
       expect(within(container.querySelector('header')!).queryAllByRole('link')).toEqual([])
       unmount()
 
+      // 이 렌더는 Layout처럼 책갈피 머리를 따로 두므로 주제 머리(section > header)만 본다.
       const aws = renderPage('/topic/storage-topic')
-      expect(within(aws.container.querySelector('header')!).queryAllByRole('link')).toEqual([])
+      expect(within(aws.container.querySelector('section > header')!).queryAllByRole('link')).toEqual([])
     })
   })
 

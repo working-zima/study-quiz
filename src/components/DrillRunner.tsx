@@ -9,7 +9,6 @@ import { NotebookSuperscripts } from './NotebookSuperscripts'
 interface DrillRunnerProps {
   title: string
   items: DrillItem[]
-  notebook?: boolean
   renderComplete: (results: boolean[]) => ReactNode
 }
 
@@ -19,13 +18,6 @@ const INPUT_MODES: Record<AnswerKind, 'decimal' | 'numeric' | 'text'> = {
   ipv4: 'decimal',
   number: 'numeric',
   service: 'text',
-}
-
-// 답의 꼴을 말한다. 예시 값을 넣으면 정답과 같아질 수 있다(UI_GUIDE 「답 입력」).
-const PLACEHOLDERS: Record<AnswerKind, string> = {
-  ipv4: '점으로 나눈 숫자 네 개',
-  number: '숫자',
-  service: '서비스 이름',
 }
 
 const FORMAT_HINTS: Record<AnswerKind, string> = {
@@ -41,7 +33,7 @@ const inputCorrectClass = 'border-green-500/60 focus:border-green-500/60'
 const inputIncorrectClass = 'border-red-500/60 focus:border-red-500/60'
 const primaryButtonClass = 'inline-flex min-h-[44px] items-center rounded-md bg-neutral-100 px-4 py-2 text-neutral-900 transition-colors hover:bg-white'
 
-export function DrillRunner({ title, items, notebook = false, renderComplete }: DrillRunnerProps) {
+export function DrillRunner({ title, items, renderComplete }: DrillRunnerProps) {
   const [questionIndex, setQuestionIndex] = useState(0)
   // 문항마다 맞혔는가. 아직 채점하지 않은 문항은 null이다. 공개 여부도 이 값에서 읽는다.
   const [results, setResults] = useState<(boolean | null)[]>(() => items.map(() => null))
@@ -96,7 +88,7 @@ export function DrillRunner({ title, items, notebook = false, renderComplete }: 
   }
 
   return (
-    <section className={`max-w-2xl space-y-8 break-keep break-anywhere${notebook ? ' notebook' : ''}`}>
+    <section className="notebook max-w-2xl space-y-8 break-keep break-anywhere">
       <header className="space-y-3">
         <div className="flex min-h-[44px] items-center justify-between gap-3">
           <h1 className="notebook-title text-2xl font-semibold text-title">{title}</h1>
@@ -106,18 +98,18 @@ export function DrillRunner({ title, items, notebook = false, renderComplete }: 
       </header>
 
       <form className="space-y-3" noValidate onKeyDown={ignoreHeldEnter} onSubmit={handleSubmit}>
-        <div className={notebook ? 'notebook-answer' : undefined}>
-          {notebook && <label htmlFor={inputId}>답<span aria-hidden="true">:</span></label>}
+        {/* 답의 꼴은 문제문이 말한다. 노트의 밑줄 칸에는 안내 글을 넣지 않는다. */}
+        <div className="notebook-answer">
+          <label htmlFor={inputId}>답<span aria-hidden="true">:</span></label>
           <input
             aria-describedby={invalid ? formatHintId : undefined}
             aria-invalid={invalid || undefined}
-            aria-label={notebook ? undefined : '답'}
             autoCapitalize="off"
             autoComplete="off"
             autoCorrect="off"
             autoFocus
             className={`${inputBaseClass} ${inputStateClass}`}
-            data-incorrect={notebook && result === false ? true : undefined}
+            data-incorrect={result === false ? true : undefined}
             id={inputId}
             inputMode={INPUT_MODES[item.answer.kind]}
             onChange={(event) => {
@@ -125,7 +117,6 @@ export function DrillRunner({ title, items, notebook = false, renderComplete }: 
               setInput(event.target.value)
               setInvalid(false)
             }}
-            placeholder={notebook ? undefined : PLACEHOLDERS[item.answer.kind]}
             readOnly={revealed}
             ref={inputRef}
             spellCheck={false}
@@ -150,7 +141,7 @@ export function DrillRunner({ title, items, notebook = false, renderComplete }: 
               정답 <span className="font-mono" data-testid="drill-answer">{item.answerText}</span>
             </p>
             <p className="notebook-writing text-[15px] leading-7 text-neutral-300">
-              <NotebookSuperscripts enabled={notebook}>
+              <NotebookSuperscripts>
                 <EmphasizedText text={item.explanation} />
               </NotebookSuperscripts>
             </p>

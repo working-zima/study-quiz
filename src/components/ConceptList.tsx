@@ -89,7 +89,7 @@ export function ConceptList({
           <Heading className="text-base font-medium text-neutral-100">{concept.name}</Heading>
           <p className="text-sm text-neutral-400"><EmphasizedText glossary={glossaryAt(0)} text={concept.summary} /></p>
         </div>
-        {SummaryFigure && <SummaryFigure />}
+        {SummaryFigure && renderDiagram(SummaryFigure)}
         <div className="space-y-3">
           {groupParagraphs(concept.paragraphs).map((block) => (
             block.kind === 'paragraph' ? (

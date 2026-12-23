@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { ConceptList } from '../components/ConceptList'
@@ -6,8 +6,10 @@ import { NotebookBook } from '../components/NotebookBook'
 import { NotebookSuperscripts } from '../components/NotebookSuperscripts'
 import { useProgress } from '../hooks/useProgress'
 import { useSubject } from '../hooks/useSubject'
+import { DRILL_TITLES, drillKindForTopic } from '../lib/drill'
 import { adjacentTopics, followReadLink, tableShortcutButtonId, tableShortcutListId } from '../lib/navigation'
 import type { Question, Topic } from '../types/content'
+import type { DrillKind } from '../types/drill'
 
 interface ConceptReadPageProps {
   topics?: Topic[]
@@ -15,22 +17,15 @@ interface ConceptReadPageProps {
   markRead?: (topicId: string) => void
 }
 
-const previousIcon = (
-  <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" width="20">
-    <path d="M15 19l-7-7 7-7" />
-  </svg>
-)
-
-const nextIcon = (
-  <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24" width="20">
-    <path d="M9 5l7 7-7 7" />
-  </svg>
-)
-
 const primaryButtonClass = 'inline-flex min-h-[44px] items-center rounded-md bg-neutral-100 px-4 py-2 text-neutral-900 transition-colors hover:bg-white'
 
-const ghostLinkClass = 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md px-3 py-2 text-neutral-400 transition-colors hover:text-neutral-100 sm:px-4'
 const bookmarkLinkClass = 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-center'
+
+// 900px 아래의 연습 책갈피 글. 책갈피 일곱 장이 한 줄에 들도록 짧게 쓰고, 넓은 화면에서만 나머지(「번호」·「연습하기」)를 붙인다.
+const drillBookmarkShortLabels: Record<DrillKind, string> = {
+  ip: 'IP 계산',
+  ports: '포트',
+}
 
 // 감싼 줄의 -ml-4가 px-4를 상쇄해 첫 링크 글이 제목과 같은 세로선에 선다(UI_GUIDE 「돌아가기」와 같은 셈).
 const shortcutLinkClass = 'inline-flex min-h-[44px] items-center rounded-md px-4 py-2 text-sm text-neutral-400 transition-colors hover:text-neutral-100'
@@ -52,47 +47,11 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
   const { markRead: storedMarkRead } = useProgress()
   const markRead = providedMarkRead ?? storedMarkRead
   const topic = topics.find((candidate) => candidate.id === topicId)
-  const notebook = subject.id === 'network' && topic?.id === 'ip-addressing'
   const { prev, next } = adjacentTopics(topics, topicId)
 
   useEffect(() => {
     if (topicId && topic) markRead(topicId)
   }, [markRead, topic, topicId])
-
-  // 검색 결과가 개념 하나를 지목해 들어오는 경로와, 주제 머리의 표 바로 가기가 같은 화면의 표를 지목하는 경로다(ADR-020).
-  // `Layout`은 해시가 있으면 맨 위로 되돌리지 않으므로 여기서 스크롤과 초점을 함께 옮긴다.
-  // 같은 바로 가기를 다시 누르면 해시는 그대로이고 key만 바뀐다. 그때도 다시 옮긴다.
-  useEffect(() => {
-    if (!hash || notebook) return
-
-    // 개념 id는 `aws-core-services.ec2`처럼 점을 품는다. CSS 선택자로 읽으면
-    // 점이 클래스 구분자로 해석되므로 getElementById로 찾는다.
-    let id: string
-    try {
-      id = decodeURIComponent(hash.slice(1))
-    } catch {
-      return
-    }
-    const target = document.getElementById(id)
-    target?.scrollIntoView()
-    target?.focus({ preventScroll: true })
-  }, [hash, key, notebook])
-
-  // iOS 26 Safari는 툴바가 접혀도 하단 sticky 요소를 따라 내리지 않아 바 밑에 본문이 비친다(ADR-052).
-  // 툴바처럼 내릴 때 숨기고 올릴 때 보인다. 맨 위에서 튕기는 스크롤(음수 → 0)은 내림으로 치지 않는다.
-  // 들어온 직후의 첫 스크롤은 브라우저·`Layout`이 옮긴 것(뒤로 가기의 위치 복원, 맨 위로, 앵커)이라 기준점으로만 쓴다.
-  const [scrollingDown, setScrollingDown] = useState(false)
-  useEffect(() => {
-    if (notebook) return
-    let lastY: number | null = null
-    function handleScroll() {
-      const y = window.scrollY
-      if (lastY !== null && y !== lastY) setScrollingDown(y > 0 && y > lastY)
-      lastY = y
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [notebook])
 
   if (!topic) {
     return (
@@ -121,17 +80,19 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
   const primaryAction = hasQuestions
     ? { to: `/${subject.id}/topic/${topic.id}/quiz`, label: '확인 문제 풀기' }
     : onward
+  // 반복 연습이 다루는 개념을 읽는 주제에는 그 연습으로 가는 책갈피를 하나 더 단다(ADR-061).
+  const drillKind = subject.drill ? drillKindForTopic(topic.id) : null
 
   const primaryLink = (
     <Link
-      className={notebook ? bookmarkLinkClass : primaryButtonClass}
+      className={bookmarkLinkClass}
       id={hasQuestions ? 'read-quiz-link' : undefined}
       onClick={(event) => {
         if (hasQuestions) followReadLink(event, navigate, primaryAction.to, key)
       }}
       to={primaryAction.to}
     >
-      {notebook && hasQuestions ? (
+      {hasQuestions ? (
         <span><span className="hidden min-[900px]:inline">확인 </span>문제 풀기</span>
       ) : primaryAction.label}
     </Link>
@@ -139,45 +100,24 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
 
   const contents = (
     <>
-      <ConceptList book={notebook} concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={2} />
+      <ConceptList book concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={2} />
 
       {!hasQuestions && (
         <p className="text-[15px] leading-7 text-muted">이 주제의 확인 문제는 준비 중입니다.</p>
-      )}
-
-      {!notebook && (
-        <div className={`sticky bottom-0 -mx-5 border-t border-border bg-page px-5 py-3 sm:mx-0 sm:px-0 ${scrollingDown ? 'max-sm:static' : ''}`}>
-          <div className="flex items-center justify-between gap-3">
-            {prev ? (
-              <Link aria-label="이전 주제" className={ghostLinkClass} to={`/${subject.id}/topic/${prev.id}`}>
-                {previousIcon}
-              </Link>
-            ) : (
-              <span aria-hidden="true" className={`${ghostLinkClass} text-neutral-500`}>
-                {previousIcon}
-              </span>
-            )}
-            {primaryLink}
-            {next ? (
-              <Link aria-label="다음 주제" className={ghostLinkClass} to={`/${subject.id}/topic/${next.id}`}>
-                {nextIcon}
-              </Link>
-            ) : (
-              <span aria-hidden="true" className={`${ghostLinkClass} text-neutral-500`}>
-                {nextIcon}
-              </span>
-            )}
-          </div>
-        </div>
       )}
     </>
   )
 
   return (
-    <section className={`max-w-2xl space-y-4 break-keep break-anywhere sm:space-y-8${notebook ? ' notebook notebook-reading' : ''}`}>
+    <section className="notebook notebook-reading max-w-2xl space-y-4 break-keep break-anywhere sm:space-y-8">
       <header className="space-y-1 sm:space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="notebook-title text-2xl font-semibold text-title">{topic.title}</h1>
+          <h1 className="notebook-title text-2xl font-semibold text-title">
+            {/* 크게 쓴 노트 제목은 좁은 쪽에서 줄이 바뀐다. 가운뎃점으로 이은 영문 이름이 낱말 가운데에서 끊기지 않게 점 뒤에 자리를 둔다. */}
+            {topic.title.split(/(?<=·)/).map((part, index) => (
+              <Fragment key={index}>{index > 0 && <wbr />}{part}</Fragment>
+            ))}
+          </h1>
           {importance && <span className={`shrink-0 text-sm ${importance.className}`}>{importance.label}</span>}
         </div>
         {shortcuts.length > 0 && (
@@ -206,12 +146,19 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
         )}
       </header>
 
-      {notebook && notebookBookmarkSlot && createPortal(
+      {notebookBookmarkSlot && createPortal(
         <nav aria-label="노트 책갈피" className="notebook-bookmarks">
           <div className="notebook-study-bookmarks">
-            <Link className={`${bookmarkLinkClass} notebook-bookmark-practice`} to={`/${subject.id}/drill/ip`}>
-              <span>IP 계산<span className="hidden min-[900px]:inline"> 연습하기</span></span>
-            </Link>
+            {drillKind && (
+              <Link className={`${bookmarkLinkClass} notebook-bookmark-practice`} to={`/${subject.id}/drill/${drillKind}`}>
+                <span>
+                  {drillBookmarkShortLabels[drillKind]}
+                  <span className="hidden min-[900px]:inline">
+                    {DRILL_TITLES[drillKind].slice(drillBookmarkShortLabels[drillKind].length)} 연습하기
+                  </span>
+                </span>
+              </Link>
+            )}
             {(hasQuestions || !next) && primaryLink}
           </div>
           {(prev || next) && (
@@ -223,11 +170,9 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
         </nav>,
         notebookBookmarkSlot,
       )}
-      {notebook ? (
-        <NotebookSuperscripts>
-          <NotebookBook anchor={hash} navigationKey={key}>{contents}</NotebookBook>
-        </NotebookSuperscripts>
-      ) : contents}
+      <NotebookSuperscripts>
+        <NotebookBook anchor={hash} navigationKey={key}>{contents}</NotebookBook>
+      </NotebookSuperscripts>
     </section>
   )
 }

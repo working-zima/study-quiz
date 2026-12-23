@@ -408,11 +408,12 @@ describe('App routes', () => {
         await user.click(link)
       })
 
+      // 노트는 창을 스크롤하지 않고 그 표가 있는 쪽을 펼쳐 표에 초점을 둔다(NotebookBook).
       const table = screen.getByRole('figure', { name: tableName })
       expect(window.location.hash).toBe(`${topicPath}#${anchor}`)
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title)
-      expect(scrollIntoView).toHaveBeenCalledOnce()
-      expect(scrollIntoView.mock.instances[0]).toBe(table)
+      expect(scrollIntoView).not.toHaveBeenCalled()
+      expect(table).toHaveFocus()
       expect(table.closest('article')).toHaveAttribute('id', conceptId)
     })
 
@@ -420,9 +421,11 @@ describe('App routes', () => {
       window.history.replaceState(null, '', '#/azure/topic/azure-network-protection')
       render(<App />)
 
+      // 노트의 표는 쪽에 맞춰 붙이는 종이(.notebook-book-figure) 한 장에 싸여 있다.
       const review = screen.getByRole('figure', { name: '네트워크 보호 빠른 비교' })
-      expect(within(review.previousElementSibling as HTMLElement).getByRole('heading', { name: '네트워크 보안 그룹' })).toBeInTheDocument()
-      expect(review.nextElementSibling?.firstElementChild).toHaveTextContent(/^네트워크 보안 그룹\(NSG, Network Security Group\)/)
+      const sheet = review.parentElement as HTMLElement
+      expect(within(sheet.previousElementSibling as HTMLElement).getByRole('heading', { name: '네트워크 보안 그룹' })).toBeInTheDocument()
+      expect(sheet.nextElementSibling?.firstElementChild).toHaveTextContent(/^네트워크 보안 그룹\(NSG, Network Security Group\)/)
     })
 
     it('리소스 계층은 첫 개념의 요약과 본문 사이에 적용 범위 표를 보여 준다', () => {
@@ -430,8 +433,9 @@ describe('App routes', () => {
       render(<App />)
 
       const table = screen.getByRole('figure', { name: '리소스 계층과 적용 범위' })
-      expect(within(table.previousElementSibling as HTMLElement).getByRole('heading', { name: '리소스' })).toBeInTheDocument()
-      expect(table.nextElementSibling?.firstElementChild).toHaveTextContent(/^리소스\(resource\)는 Azure를 이루는 기본 단위다\./)
+      const sheet = table.parentElement as HTMLElement
+      expect(within(sheet.previousElementSibling as HTMLElement).getByRole('heading', { name: '리소스' })).toBeInTheDocument()
+      expect(sheet.nextElementSibling?.firstElementChild).toHaveTextContent(/^리소스\(resource\)는 Azure를 이루는 기본 단위다\./)
     })
 
     it('가상 네트워크는 첫 요약 뒤에 선택 기준을, VPN 도식 뒤에 유형별 경로를 보여 준다', () => {
@@ -439,14 +443,15 @@ describe('App routes', () => {
       render(<App />)
 
       const review = screen.getByRole('figure', { name: '가상 네트워크 빠른 선택' })
-      expect(within(review.previousElementSibling as HTMLElement).getByRole('heading', { name: '가상 네트워크' })).toBeInTheDocument()
-      expect(review.nextElementSibling?.firstElementChild).toHaveTextContent(/^가상 네트워크\(Azure Virtual Network\)/)
+      const sheet = review.parentElement as HTMLElement
+      expect(within(sheet.previousElementSibling as HTMLElement).getByRole('heading', { name: '가상 네트워크' })).toBeInTheDocument()
+      expect(sheet.nextElementSibling?.firstElementChild).toHaveTextContent(/^가상 네트워크\(Azure Virtual Network\)/)
       expect(within(review).getAllByRole('rowheader').map((row) => row.textContent)).toEqual([
         'VNet / 서브넷', '피어링', 'VPN 게이트웨이', 'ExpressRoute', '퍼블릭 엔드포인트', '프라이빗 엔드포인트', 'Azure DNS',
       ])
 
       const detail = screen.getByRole('figure', { name: 'VPN이 잇는 대상과 경로' })
-      expect(detail.previousElementSibling?.querySelector('svg[role="img"]')).toBeInTheDocument()
+      expect(detail.parentElement?.previousElementSibling?.querySelector('svg[role="img"]')).toBeInTheDocument()
       expect(within(detail).getAllByRole('rowheader').map((row) => row.textContent)).toEqual([
         '사이트 간 (S2S)', '지점 및 사이트 간 (P2S)', 'VNet 간',
       ])
@@ -551,9 +556,10 @@ describe('App routes', () => {
       }
     })
 
+    // 노트 책갈피는 머리의 내비게이션 뒤에 붙어, 복습 다음 Tab은 확인 문제 책갈피, 그다음은 섹션 책갈피다.
     it.each([
-      ['복습', '/azure/review', '중복성 비교'],
-      ['확인 문제 풀기', '/azure/topic/azure-storage/quiz', '다음 주제'],
+      ['복습', '/azure/review', '확인 문제 풀기'],
+      ['확인 문제 풀기', '/azure/topic/azure-storage/quiz', '이전 섹션'],
     ])('%s에서 뒤로 가면 최신 읽기 위치와 링크 초점으로 돌아온다', async (name, destination, nextFocus) => {
       const user = userEvent.setup()
       const origin = '/azure/topic/azure-storage#azure-storage.access-tiers'
@@ -627,7 +633,7 @@ describe('App routes', () => {
     expect(currentPath()).toBe('/aws')
   })
 
-  it('/network/drill/ip와 /network/drill/ports에서 10문제 연습을 렌더링한다', () => {
+  it('/network/drill/ip와 /network/drill/ports에서 10문제 연습을 노트에 렌더링한다', () => {
     const { unmount } = renderAt('/network/drill/ip')
     expect(screen.getByRole('heading', { level: 1, name: 'IP 계산' }).closest('.notebook')).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: '답' })).not.toHaveAttribute('placeholder')
@@ -635,8 +641,51 @@ describe('App routes', () => {
     unmount()
 
     renderAt('/network/drill/ports')
-    expect(screen.getByRole('heading', { level: 1, name: '포트 번호' }).closest('.notebook')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: '포트 번호' }).closest('.notebook')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: '답' })).not.toHaveAttribute('placeholder')
     expect(screen.getByText('1 / 10')).toBeInTheDocument()
+  })
+
+  it.each(['/', '/aws', '/aws/search', '/aws/review', '/aws/random', '/network/drill', '/azure/topic/azure-storage/quiz', '/network/drill/ports'])(
+    '%s도 책상 위 노트 화면으로 렌더링한다',
+    (path) => {
+      const { container } = renderAt(path)
+      expect(container.querySelector('main')?.parentElement).toHaveClass('notebook-page')
+    },
+  )
+
+  it.each([
+    ['/aws/topic/s3-storage-classes', '/aws/topic/aws-core-services', '/aws/topic/s3-versioning-lifecycle'],
+    ['/azure/topic/azure-storage', '/azure/topic/azure-network-protection', '/azure/topic/azure-data-movement'],
+    ['/network/topic/ip-address-types', '/network/topic/ip-addressing', '/network/topic/routing'],
+  ])('%s의 개념 읽기도 책으로 펼치고 연습 없이 문제·섹션 책갈피를 단다', (path, previous, next) => {
+    renderAt(path)
+    expect(screen.getByRole('region', { name: '책 본문' }).closest('.notebook-reading')).toBeInTheDocument()
+    const bookmarks = screen.getByRole('navigation', { name: '노트 책갈피' })
+    expect(bookmarks.closest('header')).not.toBeNull()
+    expect(within(bookmarks).queryByRole('link', { name: /연습하기/ })).toBeNull()
+    expect(within(bookmarks).getByRole('link', { name: '확인 문제 풀기' })).toHaveAttribute('href', `${path}/quiz`)
+    expect(within(bookmarks).getByRole('link', { name: '이전 섹션' })).toHaveAttribute('href', previous)
+    expect(within(bookmarks).getByRole('link', { name: '다음 섹션' })).toHaveAttribute('href', next)
+  })
+
+  it('포트 번호 주제의 노트에는 포트 번호 연습 책갈피를 단다', () => {
+    renderAt('/network/topic/ports')
+    const bookmarks = screen.getByRole('navigation', { name: '노트 책갈피' })
+    const practice = within(bookmarks).getByRole('link', { name: '포트 번호 연습하기' })
+    expect(practice).toHaveAttribute('href', '/network/drill/ports')
+    // 900px 아래에서는 책갈피 일곱 장이 한 줄에 들도록 「포트」만 보인다. IP 계산 책갈피와 같은 방식이다.
+    expect(practice.querySelector('.hidden')).toHaveTextContent(/^번호 연습하기$/)
+    expect(practice.firstElementChild?.firstChild?.textContent).toBe('포트')
+  })
+
+  it('어느 주제든 확인 문제의 개념 보기를 노트로 펼친다', async () => {
+    const user = userEvent.setup()
+    renderAt('/aws/topic/s3-storage-classes/quiz')
+    await act(async () => { await user.click(screen.getByRole('button', { name: '개념 보기' })) })
+    const panel = document.getElementById(screen.getByRole('button', { name: '개념 보기' }).getAttribute('aria-controls')!)
+    expect(panel).toHaveClass('notebook')
+    expect(screen.getByRole('heading', { name: '확인 문제' }).closest('.notebook')).toBeNull()
   })
 
   it('IP 주소 지정 노트는 개념 읽기와 확인 문제에서 같은 도식과 본문을 펼친다', async () => {

@@ -1,5 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
+
+// 도식 노드 글자(viewBox 단위 17)가 화면에서 12px 남짓 아래로 작아지지 않는 배율.
+// IP 주소 지정 도식이 모바일 쪽에 맞춰 가장 작아질 때가 이 언저리라, 그보다 작아질 도식만 다음 쪽으로 잇는다.
+const READABLE_DRAWING_SCALE = 0.66
+
+// 도식 종이 안의 그림과 그 viewBox 크기. 그림이 없거나 viewBox를 읽을 수 없으면 null이다.
+function drawingOf(sheet: Element) {
+  const svg = sheet.querySelector('svg[role=img]')
+  const [, , width, height] = (svg?.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number)
+  return svg && width && height ? { svg, width, height } : null
+}
 
 export function NotebookBook({ anchor, children, navigationKey }: {
   anchor: string
@@ -51,7 +62,10 @@ export function NotebookBook({ anchor, children, navigationKey }: {
           if (!(sheet instanceof HTMLElement) || (changedSheets && !changedSheets.has(sheet))) return
           const maxHeight = pageHeight - 16
           figure.style.removeProperty('--notebook-figure-zoom')
-          if (figure.getBoundingClientRect().height > maxHeight) {
+          figure.style.removeProperty('--notebook-figure-drawing-max')
+          delete figure.dataset.flow
+          // 표는 줄 단위로 다음 쪽에 이어지므로 줄이지 않는다. 한 장으로 붙어야 하는 도식 종이만 한 쪽에 맞춘다.
+          if (sheet.classList.contains('diagram-frame') && figure.getBoundingClientRect().height > maxHeight) {
             // zoom은 종이 폭을 채우면서 해설의 줄과 버튼을 다시 배치한다.
             let fits = 0
             let tooLarge = 1
@@ -62,9 +76,35 @@ export function NotebookBook({ anchor, children, navigationKey }: {
               else tooLarge = zoom
             }
             figure.style.setProperty('--notebook-figure-zoom', String(fits))
+            // 한 쪽에 맞추느라 그림 글자가 읽기 어려울 만큼 작아지면 줄이지 않는다. 높이 상한(max-height)에 걸리면
+            // 폭이 남아도 작게 그려지므로 배율은 폭과 높이 가운데 작은 쪽이다.
+            const drawing = drawingOf(sheet)
+            const drawn = drawing?.svg.getBoundingClientRect()
+            if (drawing && drawn && Math.min(drawn.width / drawing.width, drawn.height / drawing.height) < READABLE_DRAWING_SCALE) {
+              // 그림은 한 쪽에 크게 두고 해설·범례는 같은 종이에 이어 다음 쪽으로 넘긴다(CSS의 [data-flow]).
+              // 그림을 접어 둔 채 그 위(스티커 여백·물음·단추)의 높이를 재고, 그와 함께 한 쪽에 드는 만큼만 그림을 키운다.
+              // 단추가 많아 그 자리로는 읽을 만큼 그릴 수 없으면 그림만 다음 쪽 한 면에 둔다.
+              figure.style.removeProperty('--notebook-figure-zoom')
+              figure.style.setProperty('--notebook-figure-drawing-max', '0px')
+              const folded = drawing.svg.getBoundingClientRect()
+              const head = folded.top - figure.getBoundingClientRect().top
+              // 쪽마다 종이의 아래 여백·테두리를 다시 그리고(box-decoration-break: clone), 다음 쪽에서는 위 여백·테두리도 다시 그린다.
+              const { paddingTop, paddingBottom, borderTopWidth, borderBottomWidth } = getComputedStyle(sheet)
+              const px = (value: string) => parseFloat(value) || 0
+              const sheetBottom = px(paddingBottom) + px(borderBottomWidth) + 4
+              const besideControls = pageHeight - head - sheetBottom
+              const ownPage = pageHeight - px(paddingTop) - px(borderTopWidth) - sheetBottom
+              const readableHeight = drawing.height * Math.min(folded.width / drawing.width, READABLE_DRAWING_SCALE)
+              figure.dataset.flow = besideControls >= readableHeight ? 'true' : 'page'
+              figure.style.setProperty('--notebook-figure-drawing-max', `${Math.max(0, besideControls >= readableHeight ? besideControls : ownPage)}px`)
+            }
           }
 
-          const height = figure.getBoundingClientRect().height
+          // 다음 쪽으로 이어진 표는 마지막 조각이 그 쪽 맨 위에서 시작하므로 그 조각의 높이로 괘선을 맞춘다.
+          const fragments = figure.getClientRects()
+          const height = fragments.length > 1
+            ? fragments[fragments.length - 1].height
+            : figure.getBoundingClientRect().height
           const rest = Math.min(Math.ceil(height / step - 0.01) * step, maxHeight) - height
           figure.style.setProperty('--notebook-figure-rest', `${Math.max(0, rest)}px`)
         })
@@ -218,7 +258,8 @@ export function NotebookBook({ anchor, children, navigationKey }: {
         role="region"
         tabIndex={0}
       >
-        <div className="notebook-book-flow" ref={flow} style={{ translate: `${-spread * 100}cqw` }}>
+        {/* translate 같은 transform은 안쪽 position: fixed(약어 풀이 쪽지)를 자기에게 붙이므로 상대 위치로 옮긴다. */}
+        <div className="notebook-book-flow" ref={flow} style={{ '--notebook-spread': spread } as CSSProperties}>
           {children}
           <span aria-hidden="true" className="notebook-book-last" ref={end} />
         </div>

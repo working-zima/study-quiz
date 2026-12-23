@@ -51,6 +51,19 @@ describe('NotebookBook', () => {
     expect(screen.getByRole('status')).toHaveTextContent('2 / 3쪽')
   })
 
+  // transform(translate 포함)은 안쪽의 position: fixed를 화면이 아니라 자기에게 붙인다. 약어 풀이 쪽지가 화면 밖으로 나가지 않게
+  // 본문은 상대 위치(left)로만 옮긴다. 옮김은 애니메이션 없이 바로 끝난다.
+  it('moves the pages by relative position, not by a transform that would capture fixed tooltips', () => {
+    renderBook()
+    const flow = document.querySelector<HTMLElement>('.notebook-book-flow')!
+
+    fireEvent.click(screen.getByRole('button', { name: /다음 쪽/ }))
+    expect(flow.style.getPropertyValue('--notebook-spread')).toBe('1')
+    expect(flow.style.translate).toBe('')
+    expect(flow.style.transform).toBe('')
+    expect(flow.style.transition).toBe('')
+  })
+
   it('turns pages with arrow keys pressed on the page body', () => {
     renderBook()
 
@@ -190,6 +203,87 @@ describe('NotebookBook', () => {
 
     fireEvent.focus(offspread)
     expect(screen.getByRole('status')).toHaveTextContent('3 / 3쪽')
+  })
+
+  // 도식 종이는 한 장이라 한 쪽에 맞춰 줄이지만, 표는 줄 단위로 다음 쪽에 이어져야 글자가 작아지지 않는다.
+  it('shrinks a diagram sheet taller than a page but leaves a tall table to run on to the next page', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
+    const realStyle = window.getComputedStyle
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = realStyle(element, pseudo)
+      return element.classList.contains('notebook-book-flow')
+        ? { ...style, lineHeight: '26px', columnCount: '1' } as CSSStyleDeclaration
+        : style
+    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('notebook-book-figure')) {
+        return new DOMRect(0, 0, 320, 600 * Number(this.style.getPropertyValue('--notebook-figure-zoom') || 1))
+      }
+      return new DOMRect(this.classList.contains('notebook-book-last') ? 640 : 0)
+    })
+
+    render(
+      <NotebookBook anchor="" navigationKey="read">
+        <div className="notebook-book-figure"><figure className="diagram-frame" /></div>
+        <div className="notebook-book-figure"><figure className="table-frame" /></div>
+      </NotebookBook>,
+    )
+
+    const [diagram, table] = Array.from(document.querySelectorAll<HTMLElement>('.notebook-book-figure'))
+    expect(Number(diagram.style.getPropertyValue('--notebook-figure-zoom'))).toBeLessThan(1)
+    expect(diagram.getBoundingClientRect().height).toBeLessThanOrEqual(400)
+    expect(table.style.getPropertyValue('--notebook-figure-zoom')).toBe('')
+  })
+
+  // 세로로 긴 도식을 한 쪽에 맞추면 글자가 읽을 수 없게 작아진다. 그때는 그림을 한 쪽에 그대로 두고 해설을 다음 쪽으로 잇는다.
+  it('keeps a tall drawing at a readable size and lets its caption run on instead of shrinking the whole sheet', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
+    const realStyle = window.getComputedStyle
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = realStyle(element, pseudo)
+      return element.classList.contains('notebook-book-flow')
+        ? { ...style, lineHeight: '26px', columnCount: '1' } as CSSStyleDeclaration
+        : style
+    })
+    const zoomOf = (element: Element) => Number((element.closest('.notebook-book-figure') as HTMLElement | null)
+      ?.style.getPropertyValue('--notebook-figure-zoom') || 1)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('notebook-book-figure')) return new DOMRect(0, 0, 320, 500 * zoomOf(this))
+      return new DOMRect(this.classList.contains('notebook-book-last') ? 640 : 0)
+    })
+    // 그림은 종이 폭에 맞춰 그려지지만 높이 상한 300에 걸린다. 그래서 세로로 긴 viewBox일수록 작게 그려진다.
+    // data-head는 그림 위(스티커 여백·물음·단추)의 높이다.
+    vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: SVGElement) {
+      return new DOMRect(0, Number(this.getAttribute('data-head') ?? 0), 300 * zoomOf(this), 300 * zoomOf(this))
+    })
+
+    render(
+      <NotebookBook anchor="" navigationKey="read">
+        <div className="notebook-book-figure">
+          <figure className="diagram-frame"><svg role="img" viewBox="0 0 280 100" /></figure>
+        </div>
+        <div className="notebook-book-figure">
+          <figure className="diagram-frame"><svg role="img" viewBox="0 0 280 500" /></figure>
+        </div>
+        <div className="notebook-book-figure">
+          <figure className="diagram-frame"><svg data-head="200" role="img" viewBox="0 0 280 500" /></figure>
+        </div>
+      </NotebookBook>,
+    )
+
+    const [short, tall, crowded] = Array.from(document.querySelectorAll<HTMLElement>('.notebook-book-figure'))
+    expect(Number(short.style.getPropertyValue('--notebook-figure-zoom'))).toBeLessThan(1)
+    expect(short).not.toHaveAttribute('data-flow')
+    expect(tall.style.getPropertyValue('--notebook-figure-zoom')).toBe('')
+    expect(tall).toHaveAttribute('data-flow', 'true')
+    // 그림 위(스티커 여백·물음·단추)와 종이 아래 여백(여기서는 반올림 여유 4)과 함께 한 쪽(400)에 드는 높이까지만 그림을 키운다.
+    expect(tall.style.getPropertyValue('--notebook-figure-drawing-max')).toBe('396px')
+    expect(short.style.getPropertyValue('--notebook-figure-drawing-max')).toBe('')
+    // 단추가 많아 그 쪽에 남는 자리(400 - 200 - 4)로는 읽을 만큼 그릴 수 없으면 그림만 다음 쪽 한 면에 둔다.
+    expect(crowded).toHaveAttribute('data-flow', 'page')
+    expect(crowded.style.getPropertyValue('--notebook-figure-drawing-max')).toBe('396px')
   })
 
   it('stops claiming arrow keys after it unmounts', () => {

@@ -507,16 +507,14 @@
   background-size: 4px 4px, 4px 4px, calc(100% - 4px) 4px;
 }
 
-.notebook :is(figure, [role=tooltip]):not(.diagram-frame) {
-  color: #d4d4d4;
-  color-scheme: dark;
-  font-family: ui-sans-serif, system-ui, sans-serif;
-  font-synthesis: revert;
-}
-
-.notebook .diagram-frame {
+/* 노트 안의 그림·표·단계 그림은 모두 흰 종이 한 장에 인쇄해 붙인다. */
+.notebook figure {
   --diagram-edge: #a49a88;
   --diagram-sheet: #fff;
+}
+
+.notebook :is(.diagram-frame, .table-frame),
+.notebook .concept-list li figure {
   position: relative;
   border-color: var(--notebook-edge);
   border-radius: 0;
@@ -534,19 +532,19 @@
    도식 종이를 거쳐 스티커가 물려받는다. top: -0.5px은 padding 가장자리 위
    1px 윗 테두리의 한가운데라, 세로 이동이 -50%라면 원의 중심이 테두리 중심에 온다. 세로 이동은 -46%~-54%라 어느 도식에서나
    윗변에 걸치고, 정하지 않은 도식은 (49%, -48%)에 붙는다. */
-.notebook .diagram-frame::before {
+.notebook :is(.diagram-frame, .table-frame)::before {
   position: absolute;
   top: -0.5px;
-  left: var(--diagram-sticker-x, 49%);
+  left: var(--diagram-sticker-x, var(--diagram-sticker-auto-x, 49%));
   width: calc(2 * var(--diagram-sticker-radius));
   aspect-ratio: 1;
   border-radius: 50%;
   /* Paper Texture로 만든 4×2 이미지에서 개념마다 다른 접힘 한 칸을 보여 준다. */
-  background: var(--diagram-sticker-color, #c0a498) url('/images/notebook-sticker-paper.png')
-    var(--diagram-sticker-texture-position, left top) / 400% 200% no-repeat;
+  background: var(--diagram-sticker-color, var(--diagram-sticker-auto-color, #c0a498)) url('/images/notebook-sticker-paper.png')
+    var(--diagram-sticker-texture-position, var(--diagram-sticker-auto-texture, left top)) / 400% 200% no-repeat;
   background-blend-mode: multiply;
   box-shadow: inset 0 1px 0 #fff4dc40, 0 1px 1px rgba(60, 40, 20, .12);
-  transform: translate(-50%, var(--diagram-sticker-y, -48%));
+  transform: translate(-50%, var(--diagram-sticker-y, var(--diagram-sticker-auto-y, -48%)));
   content: '';
   pointer-events: none;
 }
@@ -611,14 +609,14 @@
    도식 앞 간격(개념 글 space-y-3의 .75rem)에 더한다. 지름·여백이 같은 변수를 써서 함께 움직인다. 변수는 글자 그대로 치환되므로
    %는 쓰인 속성마다 따로 풀린다 — 지름은 종이의 padding box, 여백은 담는 블록의 폭을 따르는데, 노트의 ConceptList에서는
    둘이 테두리만큼만 다르다. 앞 간격은 space-y-3(구체성 0,3,0)을 이겨야 해서 article >로 한 단계 높인다. */
-.notebook .diagram-frame {
+.notebook :is(.diagram-frame, .table-frame) {
   --diagram-sticker-radius: 6.25%;
   padding-top: calc(1rem + var(--diagram-sticker-radius));
 }
 
-.notebook .concept-list article > .diagram-frame { margin-top: calc(.75rem + var(--diagram-sticker-radius)); }
+.notebook .concept-list article > :is(.diagram-frame, .table-frame) { margin-top: calc(.75rem + var(--diagram-sticker-radius)); }
 
-.notebook .diagram-frame > p:first-child {
+.notebook :is(.diagram-frame, .table-frame) > p:first-child {
   color: var(--notebook-ink);
   font-size: 1.75rem;
   line-height: 1.2;
@@ -658,20 +656,24 @@
   outline-offset: 2px;
 }
 
-.notebook .diagram-frame svg[role=img] {
+.notebook figure svg[role=img] {
   background-image: radial-gradient(circle, #ded6c6 .55px, transparent .75px);
   background-position: center;
   background-size: 12px 12px;
 }
 
-.notebook .diagram-frame svg .stroke-disabled { stroke: var(--diagram-edge); }
-.notebook .diagram-frame svg g.fill-none.stroke-disabled { stroke-dasharray: 3 2; }
-.notebook .diagram-frame svg .stroke-title { stroke: var(--notebook-ink); }
-.notebook .diagram-frame svg .fill-panel { fill: var(--notebook-paper); }
-.notebook .diagram-frame svg .fill-title { fill: var(--notebook-ink); }
-.notebook .diagram-frame svg .fill-muted { fill: var(--notebook-muted); }
-.notebook .diagram-frame svg text.fill-title { font-size: 17px; }
-.notebook .diagram-frame svg text.fill-muted { font-size: 15px; }
+.notebook figure svg .stroke-disabled { stroke: var(--diagram-edge); }
+.notebook figure svg g.fill-none.stroke-disabled { stroke-dasharray: 3 2; }
+.notebook figure svg .stroke-title { stroke: var(--notebook-ink); }
+.notebook figure svg .stroke-muted { stroke: var(--notebook-muted); }
+.notebook figure svg .stroke-border { stroke: var(--notebook-rule); }
+.notebook figure svg .fill-panel { fill: var(--notebook-paper); }
+.notebook figure svg .fill-title { fill: var(--notebook-ink); }
+.notebook figure svg .fill-muted { fill: var(--notebook-muted); }
+.notebook figure svg .fill-disabled { fill: var(--diagram-edge); }
+/* 도식 전용 두 색(ADR-036)은 종이 위에서 읽히는 차분한 파랑·청록으로 짙게 바꾼다. */
+.notebook figure svg .stroke-diagram-managed { stroke: #4c78ab; }
+.notebook figure svg .stroke-diagram-resource { stroke: #2a8178; }
 
 .notebook .diagram-frame:has(button:not(:first-child)[aria-pressed=true]) [data-node][opacity='1'] rect {
   stroke: var(--notebook-action);
@@ -697,7 +699,7 @@
 }
 
 /* 하위 개념을 묶는 세로선을 바깥 여백에 펜으로 그은 것처럼 표시한다. */
-.notebook-reading .concept-list .border-l {
+.notebook .concept-list .border-l {
   border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='96'%3E%3Cpath fill='%23352f27' fill-opacity='.77' d='M.75 0C.67 13 .25 18 .61 32S.93 53 .44 64S.61 85 .75 96H2.2C1.94 83 1.67 74 1.97 64S2.55 47 2.1 32S2.32 12 2.2 0Z'/%3E%3C/svg%3E")
     0 0 0 3 / 0 0 0 3px / 0 0 0 .625rem repeat;
 }
@@ -977,7 +979,11 @@
 }
 
 /* 한 판의 너비는 쪽 너비와 양쪽 여백이 차지한다. 다단이 긴 문단을 다음 쪽으로 이어 준다. */
+/* 펼침(--notebook-spread, NotebookBook이 단다)마다 한 판 너비씩 왼쪽으로 옮긴다. 상대 위치라 바로 옮겨지고, transform과 달리
+   안쪽 position: fixed(약어 풀이 쪽지)를 붙잡지 않는다. */
 .notebook-book-flow {
+  position: relative;
+  left: calc(var(--notebook-spread, 0) * -100cqw);
   height: 100%;
   margin-inline: var(--book-gutter);
   column-count: 1;
@@ -1297,3 +1303,215 @@
     border-radius: 0;
   }
 }
+
+/* ── 모든 화면 ──────────────────────────────────────────────────────────────────────────────
+   카페 노트는 IP 주소 지정 화면에서 시작해 앱 전체에 퍼졌다. 아래는 그때 처음 노트에 들어온 화면들
+   (과목·주제 목록, 검색, 복습, 랜덤·반복 연습 시작, 키워드 퀴즈, 확인 문제)과 다른 주제의 그림·표를 종이 위에 맞춘다. */
+
+/* 스티커 자리: 개념 글마다 따로 정하지 않은 도식·표는 개념 순서로 자리·색·접힘을 돌려 쓴다.
+   주기(가로 5, 세로 3, 색 4, 접힘 7)가 서로 달라 이웃한 스티커가 같은 모양으로 붙지 않는다. 개념 글이 정한 값이 늘 이긴다. */
+.notebook :where(.concept-list article:nth-of-type(5n+1)) { --diagram-sticker-auto-x: 48.4%; }
+.notebook :where(.concept-list article:nth-of-type(5n+2)) { --diagram-sticker-auto-x: 51.6%; }
+.notebook :where(.concept-list article:nth-of-type(5n+3)) { --diagram-sticker-auto-x: 49.3%; }
+.notebook :where(.concept-list article:nth-of-type(5n+4)) { --diagram-sticker-auto-x: 52.2%; }
+.notebook :where(.concept-list article:nth-of-type(5n)) { --diagram-sticker-auto-x: 47.8%; }
+.notebook :where(.concept-list article:nth-of-type(3n+1)) { --diagram-sticker-auto-y: -53%; }
+.notebook :where(.concept-list article:nth-of-type(3n+2)) { --diagram-sticker-auto-y: -47%; }
+.notebook :where(.concept-list article:nth-of-type(3n)) { --diagram-sticker-auto-y: -51.5%; }
+.notebook :where(.concept-list article:nth-of-type(4n+1)) { --diagram-sticker-auto-color: #cabb9e; }
+.notebook :where(.concept-list article:nth-of-type(4n+2)) { --diagram-sticker-auto-color: #a89e7a; }
+.notebook :where(.concept-list article:nth-of-type(4n+3)) { --diagram-sticker-auto-color: #c0a498; }
+.notebook :where(.concept-list article:nth-of-type(4n)) { --diagram-sticker-auto-color: #a69c92; }
+.notebook :where(.concept-list article:nth-of-type(7n+1)) { --diagram-sticker-auto-texture: left top; }
+.notebook :where(.concept-list article:nth-of-type(7n+2)) { --diagram-sticker-auto-texture: 66.666667% bottom; }
+.notebook :where(.concept-list article:nth-of-type(7n+3)) { --diagram-sticker-auto-texture: 33.333333% top; }
+.notebook :where(.concept-list article:nth-of-type(7n+4)) { --diagram-sticker-auto-texture: right bottom; }
+.notebook :where(.concept-list article:nth-of-type(7n+5)) { --diagram-sticker-auto-texture: 66.666667% top; }
+.notebook :where(.concept-list article:nth-of-type(7n+6)) { --diagram-sticker-auto-texture: left bottom; }
+.notebook :where(.concept-list article:nth-of-type(7n)) { --diagram-sticker-auto-texture: right top; }
+
+/* 한 개념 뒤에 종이가 둘 이상이면 뒤의 종이는 다른 스티커로 붙인다. */
+.notebook :where(.concept-list article > :is(.diagram-frame, .table-frame, .notebook-book-figure)
+  ~ :is(.diagram-frame, .table-frame, .notebook-book-figure)) {
+  --diagram-sticker-auto-x: 50.9%;
+  --diagram-sticker-auto-y: -46.5%;
+  --diagram-sticker-auto-color: #a69c92;
+  --diagram-sticker-auto-texture: 33.333333% bottom;
+}
+
+/* 표 종이: 칸 구분선은 도식 종이의 선과 같은 색, 글은 손글씨로 쓴다. 글자 크기는 미생체가 작게 보이는 만큼 키운다. */
+.notebook .table-frame > p:first-child { font-size: 1.5rem; line-height: 1.2; }
+
+.notebook .table-frame table {
+  font-size: 1.3125rem;
+  line-height: 1.25;
+}
+
+.notebook .table-frame :is(th, td) {
+  color: var(--notebook-ink);
+  font-weight: 400;
+}
+
+.notebook .table-frame thead th { color: var(--notebook-muted); }
+.notebook .table-frame tbody th { color: var(--notebook-ink); }
+.notebook .table-frame tr { border-color: var(--diagram-edge); }
+.notebook .table-frame td.font-medium { text-decoration: underline 1px var(--notebook-muted); text-underline-offset: 3px; }
+
+/* 단계 그림(ADR-050)은 단계마다 끼우는 작은 인쇄물이라 스티커 없이 붙인다. */
+.notebook .concept-list li figure {
+  border-width: 1px;
+  border-radius: 0;
+}
+
+/* 미생체는 같은 크기에서 글자가 작게 보여 SVG 글자를 키운다. 묶음 라벨처럼 <g>에 색을 단 글자도 같다. */
+.notebook figure svg :is(text.fill-title, .fill-title text) { font-size: 17px; }
+.notebook figure svg :is(text.fill-muted, .fill-muted text) { font-size: 15px; }
+
+/* 읽기 책 안의 표는 한 장으로 줄이지 않고 줄 단위로 다음 쪽에 잇는다(NotebookBook). 잇는 쪽마다 종이 테두리를 다시 그린다. */
+.notebook-book-figure:has(> .table-frame) {
+  display: block;
+  overflow: visible;
+}
+
+.notebook-reading .notebook-book-flow .table-frame {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.notebook-reading .notebook-book-flow .table-frame tr { break-inside: avoid; }
+
+/* 주제 머리의 표 바로 가기: 쪽 위에 연필로 적어 둔 메모처럼 둔다. */
+.notebook-reading > header nav a {
+  padding-inline: 1rem .5rem;
+  color: var(--notebook-muted);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  text-decoration: underline 1px var(--notebook-edge);
+  text-underline-offset: 5px;
+}
+
+.notebook-reading > header nav a:hover { color: var(--notebook-ink); }
+
+/* 두 쪽 펼침에서 긴 주제 제목은 책등을 넘지 않고 왼쪽 쪽 안에서 줄을 바꾼다. */
+@media (min-width: 1400px) {
+  .notebook-reading .notebook-title {
+    max-width: calc(50% - clamp(.75rem, 2.6vw, 2rem));
+  }
+}
+
+/* 약어 풀이(ADR-037)는 노트 위에 잠깐 얹는 작은 쪽지다. */
+.notebook-page [role=tooltip] {
+  border-color: #d3c6ae;
+  border-radius: 1px 3px 2px 1px;
+  background: var(--notebook-grain), #fffaf0;
+  box-shadow: 1px 2px 4px rgba(38, 22, 8, .22);
+  color: var(--notebook-ink);
+  font: 400 .875rem/1.5rem ui-sans-serif, system-ui, sans-serif;
+}
+
+.notebook-page [role=tooltip] .text-body { color: var(--notebook-ink); }
+
+/* 목록 화면의 카드(주제·과목·검색 결과)와 고르기 단추는 퀴즈 보기처럼 종이 띠로 붙인다.
+   구체성을 :where()로 낮춰 확인 문제 보기의 정답·오답 규칙(.quiz-choice)이 늘 이기게 하고, Tailwind 색은 파일 순서로 이긴다. */
+.notebook-page :where(main :is(.bg-panel, .bg-\[\#141414\], .bg-\[\#1f1f1f\]):not(figure, [role=tooltip]), main :is(a, li).border-neutral-800) {
+  border-color: var(--notebook-edge);
+  background: var(--notebook-grain), var(--notebook-tape-end), #faf6ed;
+}
+
+.notebook-page :where(main :is(a, button).border-neutral-800, main a.bg-panel):not(:disabled):hover {
+  border-color: #a99878;
+  background: var(--notebook-grain), var(--notebook-tape-end), #f3ecdd;
+}
+
+/* 고른 단추(키워드 퀴즈 모드·플래시카드 판정)는 주요 동작과 같은 파란 띠로 표시한다. */
+.notebook-page :where(main) .bg-\[\#1f1f1f\],
+.notebook-page :where(main) .bg-\[\#1f1f1f\]:hover {
+  border-color: var(--notebook-action);
+  background: var(--notebook-grain), var(--notebook-tape-end), var(--notebook-action-wash);
+  color: #2a4a6e;
+}
+
+/* 글 입력 칸(검색·암호)과 단원 고르기는 흰 종이 칸이다. */
+.notebook-page :where(main :is(input, select):not(.notebook-answer input)) {
+  border-color: var(--notebook-edge);
+  background: #fffdf8;
+  color: var(--notebook-ink);
+}
+
+.notebook-page :where(main :is(input, select):not(.notebook-answer input)):focus {
+  border-color: var(--notebook-muted);
+}
+
+.notebook-page :where(main input)::placeholder { color: #8b8271; }
+
+.notebook-page :is(.text-body) { color: var(--notebook-ink); }
+.notebook-page .divide-neutral-800 > * + * { border-color: var(--notebook-edge); }
+.notebook-page .border-disabled { border-color: var(--notebook-edge); }
+
+/* 주제 목록의 진행 막대: 연한 괘선 위에 잉크로 칠한다. */
+.notebook-page .bg-neutral-800 { background: var(--notebook-rule); }
+.notebook-page .bg-neutral-300 { background: var(--notebook-muted); }
+
+/* 중요도 별은 종이 위에서도 구분되게 짙은 호박색 둘로 둔다. */
+.notebook-page .text-importance-high { color: #8a5400; }
+.notebook-page .text-importance-medium { color: #9a6a2c; }
+
+/* 정답·오답 표시(ADR-036)는 확인 문제의 종이 띠와 같은 초록·빨강을 쓴다. */
+.notebook-page :where(main :is(button, li)).border-green-500\/60,
+.notebook-page :where(main :is(button, li)).border-green-500\/60:hover {
+  border-color: #48704e;
+  background: var(--notebook-grain), var(--notebook-tape-end), #e9f1e5;
+}
+
+.notebook-page :where(main :is(button, li)).border-red-500\/60,
+.notebook-page :where(main :is(button, li)).border-red-500\/60:hover {
+  border-color: var(--notebook-error);
+  background: var(--notebook-grain), var(--notebook-tape-end), #f8e8e4;
+}
+
+/* 약어 단추(ADR-037)는 본문 글자의 일부다. 종이 띠 단추 모양을 입히지 않고 점선 밑줄만 남긴다. */
+.notebook-page :where(.concept-list) button.decoration-dotted {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-decoration-color: var(--notebook-muted);
+  transform: none;
+}
+
+/* 펼치기 단추(개념 보기·본문에서 찾은 결과)는 글 양옆에 띠 여백을 둔다. 원래는 여백 없는 글자 단추였다. */
+.notebook-page :where(main) button[aria-expanded] {
+  padding-inline: .625rem .875rem;
+}
+
+/* 돌아가기·나가기 단추는 「모든 과목」 링크처럼 글자만 둔다. -ml-4가 글자를 제목 선에 맞추도록 짜여 있어 띠를 입히면 종이 밖으로 비어져 나온다. */
+.notebook-page :where(main) button.-ml-4 {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
+
+/* 세로로 긴 도식(NotebookBook이 data-flow를 단다): 한 쪽에 맞추면 그림 글자가 읽기 어려울 만큼 작아지는 도식이다.
+   그림은 물음·단추와 함께 한 쪽에 크게 두고(높이는 NotebookBook이 잰 --notebook-figure-drawing-max),
+   해설·범례는 같은 종이에 이어 다음 쪽으로 넘긴다. 이어진 쪽에도 종이 테두리를 다시 그린다.
+   단추가 많아 그 쪽에 그림을 읽을 만큼 그릴 수 없으면(data-flow=page) 그림만 다음 쪽 한 면에 둔다. */
+/* 쪽 맨 위에서 시작해야 물음·단추와 그림이 NotebookBook이 잰 대로 한 쪽에 든다. 쪽 가운데서 시작하면 그림만 밀려나 종이에 빈자리가 남는다. */
+.notebook-book-figure[data-flow] {
+  display: block;
+  overflow: visible;
+  break-before: column;
+}
+
+.notebook-reading .notebook-book-figure[data-flow] > .diagram-frame {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.notebook-book-figure[data-flow=true] .diagram-frame > :is(p:first-child, [role=group]) { break-after: avoid; }
+.notebook-book-figure[data-flow] .diagram-frame > :not(figcaption, p) { break-inside: avoid; }
+.notebook-book-figure[data-flow] .diagram-frame svg[role=img] { max-height: var(--notebook-figure-drawing-max, 100cqh); }
