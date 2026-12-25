@@ -94,8 +94,8 @@ describe('Layout', () => {
     expect(screen.getByRole('link', { name: '복습' })).toHaveClass('min-h-[44px]')
   })
 
-  // 확인 문제 화면의 근거 개념은 헤더가 아니라 문항 화면 안의 펼치기가 맡는다
-  // (UI_GUIDE "보기 버튼 > 개념 펼치기"). 헤더에 다시 넣으면 링크가 세 개가 된다.
+  // 확인 문제 화면에서 개념 읽기로 내보내는 헤더 링크를 되살리지 않는다 — 나가면 진행 위치를 잃는다(ADR-016·ADR-063,
+  // UI_GUIDE 「헤더 안의 링크」). 헤더에 다시 넣으면 링크가 세 개가 된다.
   it.each(['/', '/topic/vpc', '/topic/vpc/quiz', '/review'])('%s에서 근거 개념 링크를 렌더링하지 않는다', (path) => {
     renderWithSubject(
       <MemoryRouter initialEntries={[path]}>

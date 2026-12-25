@@ -190,8 +190,7 @@ describe('SearchPage', () => {
       expect(screen.getByText('결과 3개')).toBeInTheDocument()
     })
 
-    // 질의가 바뀌면 앞 질의에서 펼친 상태가 남지 않는다. 확인 문제의 개념 펼치기가
-    // 문항을 옮길 때 닫히는 것과 같은 규칙이다(UI_GUIDE "개념 펼치기").
+    // 질의가 바뀌면 앞 질의에서 펼친 상태가 남지 않는다(UI_GUIDE 「검색 화면」의 「질의가 바뀌면 닫힌다」).
     it('질의가 바뀌면 다시 접힌다', async () => {
       const user = userEvent.setup()
       renderPage('/search?q=aurora', foldTestTopics)

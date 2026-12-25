@@ -5,10 +5,10 @@
 
 | 컴포넌트 | 먼저 읽을 곳 |
 |---|---|
-| `Layout` — 헤더, 화면 전환 시 스크롤 | ARCHITECTURE 「헤더는 과목 안에서 같다」·「화면 전환 시 스크롤」, UI_GUIDE 「상단 고정 헤더」·「헤더 안의 링크」, ADR-053 |
+| `Layout` — 헤더, 화면 전환 시 스크롤 | ARCHITECTURE 「헤더는 과목 안에서 같다」·「화면 전환 시 스크롤」, UI_GUIDE 「책갈피 (헤더)」·「헤더 안의 링크」, ADR-053·ADR-062 |
 | `SubjectScope` — URL의 과목을 찾아 넘긴다 | ARCHITECTURE 「라우트」, ADR-053 「과목이 바뀌면 다시 마운트하는 이유」 |
 | `QuizRunner` — 문항 화면 전체 | ARCHITECTURE 「확인 문제 화면의 공유 구조」·「확인 문제 안의 문항 이동」, UI_GUIDE 「보기 버튼 (확인 문제)」 이하, ADR-054 |
-| `ConceptList` — 개념 본문(개념 읽기와 개념 펼치기가 함께 쓴다) | ARCHITECTURE 「확인 문제 화면의 공유 구조」, UI_GUIDE 「딸린 개념」·「타이포그래피」 |
+| `ConceptList` — 개념 본문(개념 읽기 화면, 확인 문제에는 없다 — ADR-063) | ARCHITECTURE 「확인 문제 화면의 공유 구조」, UI_GUIDE 「딸린 개념」·「타이포그래피」 |
 | `BackButton` — 돌아가기 | UI_GUIDE 「돌아가기」, ARCHITECTURE 「개념·주제 검색」 |
 | `EmphasizedText` — `**강조**`·백틱 코드 표기 | UI_GUIDE 「타이포그래피」, ADR-044·ADR-051 |
 | `GlossaryTerm` — 약어 툴팁 | UI_GUIDE 「약어 툴팁 (ADR-037)」 |
@@ -24,8 +24,7 @@
 - `Layout`의 스크롤 규칙(`PUSH`·`REPLACE`는 맨 위로, 해시가 붙으면 물러남, `POP`은 건드리지 않음)을 지킨다.
 
 색(정답/오답/중요도에만)·터치 영역 44px·애니메이션·아이콘 같은 공통 규칙은 UI_GUIDE 전체에 있다.
-모든 화면은 카페 노트 모양이다(`Layout`의 `notebook-page`, `src/notebook.css`). 개념 읽기 화면은 하단 고정 액션 바 대신
-쪽을 넘기는 책(`NotebookBook`)이고, 확인 문제·연습·이전/다음 섹션은 헤더 자리에 붙는 노트 책갈피다. 확인 문제와
-과목·주제 목록·검색·복습·랜덤/반복 시작 화면도 같은 책에 쓰고, 목록의 항목은 테이프로 붙인 종이 카드(`.notebook-card`)다
-(`src/notebook.css`의 「목록 책」 절). UI_GUIDE 「하단 고정 액션 바」·ADR-052는
-이 노트 화면 이전의 기록이다.
+모든 화면은 카페 노트 모양이다(`Layout`의 `notebook-page`, `src/notebook.css`, ADR-062). 개념 읽기·확인 문제와
+과목·주제 목록·검색·복습·랜덤/반복 시작 화면은 쪽을 넘기는 책(`NotebookBook`)에 쓰고, 목록의 항목은 테이프로 붙인 종이 카드(`.notebook-card`)다.
+확인 문제·연습·이전/다음 섹션은 헤더 자리에 붙는 노트 책갈피다. 모양은 UI_GUIDE 「장면」·「노트 책」·「종이 카드」·「책갈피 (헤더)」에 있다.
+ADR-052(개념 읽기의 하단 고정 액션 바)는 노트 이전의 기록이다.

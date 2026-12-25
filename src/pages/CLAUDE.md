@@ -16,4 +16,4 @@
 - 반복 연습(`DrillStartPage`·`DrillPage`)은 문제 은행 밖이라 `QuizRunner`가 아니라 `DrillRunner`를 쓰고, 진행률을 읽거나 쓰지 않는다(ARCHITECTURE 「반복 연습」, ADR-061).
 - 스크롤은 `Layout`이 맡는다. 해시(`#개념 id`)를 붙인 링크로 들어오는 화면은 그 화면이 스크롤을 옮긴다(ARCHITECTURE 「화면 전환 시 스크롤」, ADR-020).
 - 화면 테스트는 @testing-library/react로 사용자 관점 동작만 본다(ARCHITECTURE 「테스트 경계」).
-- 화면마다의 모양(카드·버튼·검색 화면·완료 화면·하단 고정 액션 바)은 UI_GUIDE 「컴포넌트」 아래 같은 이름의 절에 있다.
+- 화면마다의 모양(노트 책·종이 카드·버튼·책갈피·검색 화면·복습 화면·완료 화면)은 UI_GUIDE 「컴포넌트」 아래 같은 이름의 절에 있다.

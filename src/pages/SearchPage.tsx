@@ -42,7 +42,7 @@ export function SearchPage({ topics: providedTopics }: SearchPageProps) {
   const shownHits = primary.length > 0 ? primary : bodyOnly
   const foldedHits = primary.length > 0 ? bodyOnly : []
   // 펼친 질의를 들고 있는다. 질의가 바뀌면 앞 질의에서 펼친 상태가 남지 않는다
-  // (UI_GUIDE "개념 펼치기"가 문항을 옮길 때 닫는 것과 같은 규칙이다).
+  // (UI_GUIDE 「검색 화면」의 「질의가 바뀌면 닫힌다」).
   const [openedFor, setOpenedFor] = useState<string | null>(null)
   const foldedOpen = openedFor === query
 
