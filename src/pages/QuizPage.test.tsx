@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
@@ -87,7 +87,8 @@ describe('QuizPage', () => {
 
     expect(screen.getByText('1 / 2')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '첫 번째 질문' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button')).toHaveLength(4)
+    expect(within(screen.getByRole('region', { name: '책 본문' })).getAllByRole('button')).toHaveLength(4)
+    expect(screen.getByRole('button', { name: '복습에 넣기' })).toHaveAttribute('aria-pressed', 'false')
     expect(container.querySelector('.sticky')).toBeNull()
   })
 
@@ -175,8 +176,8 @@ describe('QuizPage', () => {
     await user.click(screen.getByRole('button', { name: '정답 보기' }))
     await user.click(screen.getByRole('button', { name: '이전 문제' }))
 
-    expect(screen.getByRole('button', { name: '오답 보기 1' })).toHaveClass('border-red-500/60')
-    expect(screen.getByRole('button', { name: '정답 보기' })).toHaveClass('border-green-500/60')
+    expect(screen.getByRole('button', { name: '오답 보기 1' })).toHaveAttribute('data-grade', 'incorrect')
+    expect(screen.getByRole('button', { name: '정답 보기' })).toHaveAttribute('data-grade', 'correct')
     expect(screen.getByText('첫 번째 해설')).toBeInTheDocument()
   })
 
@@ -271,8 +272,8 @@ describe('QuizPage', () => {
 
     await user.click(screen.getByRole('button', { name: '오답 보기 1' }))
 
-    expect(screen.getByRole('button', { name: '오답 보기 1' })).toHaveClass('border-red-500/60')
-    expect(screen.getByRole('button', { name: '정답 보기' })).toHaveClass('border-green-500/60')
+    expect(screen.getByRole('button', { name: '오답 보기 1' })).toHaveAttribute('data-grade', 'incorrect')
+    expect(screen.getByRole('button', { name: '정답 보기' })).toHaveAttribute('data-grade', 'correct')
   })
 
   it('정답 공개 후 정답 보기만 활성으로 남긴다', async () => {

@@ -679,19 +679,17 @@ describe('App routes', () => {
     expect(practice.firstElementChild?.firstChild?.textContent).toBe('포트')
   })
 
-  it('어느 주제든 확인 문제의 개념 보기를 노트로 펼친다', async () => {
-    const user = userEvent.setup()
+  it('확인 문제는 한 책에 들어가고 개념 보기 토글은 없다', () => {
     renderAt('/aws/topic/s3-storage-classes/quiz')
-    await act(async () => { await user.click(screen.getByRole('button', { name: '개념 보기' })) })
-    const panel = document.getElementById(screen.getByRole('button', { name: '개념 보기' }).getAttribute('aria-controls')!)
-    expect(panel).toHaveClass('notebook')
-    expect(screen.getByRole('heading', { name: '확인 문제' }).closest('.notebook')).toBeNull()
+    const book = screen.getByRole('region', { name: '책 본문' })
+    expect(book.querySelector('.quiz-choice')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: '개념 보기' })).toBeNull()
+    expect(screen.getByRole('heading', { name: '확인 문제' }).closest('.notebook-reading')).toContainElement(book)
   })
 
-  it('IP 주소 지정 노트는 개념 읽기와 확인 문제에서 같은 도식과 본문을 펼친다', async () => {
-    const user = userEvent.setup()
+  it('IP 주소 지정 노트는 개념 읽기에서 도식을 노트에 펼치고 책갈피를 머리에 단다', () => {
     const diagramName = /같은 네트워크에 있는 두 IPv4 주소/
-    const { unmount } = renderAt('/network/topic/ip-addressing')
+    renderAt('/network/topic/ip-addressing')
     const diagram = screen.getByRole('figure', { name: diagramName })
     expect(diagram.closest('.notebook')).toBeInTheDocument()
     const bookmarks = screen.getByRole('navigation', { name: '노트 책갈피' })
@@ -704,14 +702,6 @@ describe('App routes', () => {
     expect(previousSection).toHaveAttribute('href', '/network/topic/icmp')
     expect(nextSection).toHaveAttribute('href', '/network/topic/ip-address-types')
     expect(previousSection.nextElementSibling).toBe(nextSection)
-    unmount()
-
-    renderAt('/network/topic/ip-addressing/quiz')
-    await act(async () => { await user.click(screen.getByRole('button', { name: '개념 보기' })) })
-    expect(screen.getByRole('heading', { level: 3, name: 'IP 주소와 서브넷 마스크' }).closest('.notebook')).toContainElement(
-      screen.getByRole('figure', { name: diagramName }),
-    )
-    expect(screen.getByRole('heading', { name: '확인 문제' }).closest('.notebook')).toBeNull()
   })
 
   it('확인 문제에서 뒤로 가면 노트의 확인 문제 책갈피로 초점이 돌아온다', async () => {
@@ -839,7 +829,7 @@ describe('App routes', () => {
 
       const main = within(screen.getByRole('main'))
       expect(main.getByText('1 / 3')).toBeInTheDocument()
-      const choices = main.getAllByRole('button').filter((button) => button.textContent !== '개념 보기')
+      const choices = main.getAllByRole('button').filter((button) => button.classList.contains('quiz-choice'))
       expect(choices.map((button) => button.textContent)).toEqual(['예', '아니요'])
 
       await user.click(main.getByRole('button', { name: '예' }))

@@ -44,6 +44,7 @@ export function NotebookBook({ anchor, children, navigationKey }: {
     if (!visible) showElement(element)
   }, [showElement])
 
+  // 채점 해설처럼 내용이 바뀌면 쪽을 다시 재고 새 도식도 관찰한다.
   useLayoutEffect(() => {
     const windowOfPages = viewport.current
     setBookHost(windowOfPages?.closest('.notebook-reading')?.parentElement ?? null)
@@ -139,7 +140,7 @@ export function NotebookBook({ anchor, children, navigationKey }: {
       document.fonts?.removeEventListener('loadingdone', measureAll)
       window.removeEventListener('resize', measureAll)
     }
-  }, [revealFocus])
+  }, [children, revealFocus])
 
   useLayoutEffect(() => {
     if (!anchor) return
