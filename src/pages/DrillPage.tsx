@@ -49,23 +49,23 @@ export function DrillPage({ rng = Math.random }: DrillPageProps) {
       renderComplete={(results) => {
         const wrong = round.items.filter((_, index) => !results[index])
         return (
-          <section className="max-w-2xl space-y-8 break-keep break-anywhere">
+          <section className="notebook max-w-2xl space-y-8 break-keep break-anywhere">
             <div className="space-y-3">
-              <h1 className="text-2xl font-semibold text-title">{title} 완료</h1>
+              <h1 className="notebook-title text-2xl font-semibold text-title">{title} 완료</h1>
               {/* 방금 끝난 회차의 점수만 보인다. 앞 회차 점수를 이어 붙이지 않는다. */}
-              <p className="text-[15px] leading-7 text-neutral-300">맞힌 개수 {results.length - wrong.length} / {results.length}</p>
+              <p className="notebook-writing text-[15px] leading-7 text-neutral-300">맞힌 개수 {results.length - wrong.length} / {results.length}</p>
             </div>
             {/* 마지막 문항의 Enter가 버튼을 누르지 않게, 완료 화면의 버튼에는 초점을 주지 않는다. */}
             <nav aria-label="반복 연습 완료 후 이동" className="flex flex-wrap gap-3">
               {wrong.length > 0 && (
-                <button className={primaryButtonClass} onClick={() => retryWrong(wrong)} type="button">
-                  틀린 문제 다시 풀기 ({wrong.length})
+                <button className={`notebook-action ${primaryButtonClass}`} onClick={() => retryWrong(wrong)} type="button">
+                  <span>틀린 문제 다시 풀기 ({wrong.length})</span>
                 </button>
               )}
-              <button className={wrong.length > 0 ? ghostButtonClass : primaryButtonClass} onClick={startNewSet} type="button">
-                새 세트
+              <button className={`notebook-action ${wrong.length > 0 ? ghostButtonClass : primaryButtonClass}`} onClick={startNewSet} type="button">
+                <span>새 세트</span>
               </button>
-              <Link className={ghostButtonClass} to={`/${subject.id}`}>주제 목록으로</Link>
+              <Link className={`notebook-action ${ghostButtonClass}`} to={`/${subject.id}`}><span>주제 목록으로</span></Link>
             </nav>
           </section>
         )

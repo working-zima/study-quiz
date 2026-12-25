@@ -79,7 +79,7 @@ const ends: Record<string, [string, string]> = {
 const question = '저장한 응답을 언제까지 그대로 쓸 수 있을까?'
 const figureName = '스타일 파일 /css/site.css의 응답을 Cache-Control: max-age=600과 함께 서버에서 곧바로 받아 저장한 브라우저가, 받은 지 300초 뒤에는 신선한 응답이라 서버에 묻지 않고 바로 쓰고, 900초 뒤에는 오래된 응답이라 서버에 확인을 받은 뒤에 다시 쓰는 것을 보이는 도식'
 const svgName = '왼쪽 브라우저 기둥에 맨 위의 /css/site.css 저장과 곁말 max-age=600, 그 아래 300초 뒤 다시 필요·신선한 응답·저장한 것을 바로 씀과 900초 뒤 다시 필요·오래된 응답·GET /css/site.css·확인을 받고 다시 씀을, 오른쪽 서버 www.example.com 기둥에 304 Not Modified를 놓은 그림'
-const idleCaption = '왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 브라우저는 서버에서 곧바로 받은 /css/site.css의 응답을 Cache-Control: max-age=600과 함께 캐시에 저장해 두었다. 버튼을 고르면 받은 지 300초 뒤와 900초 뒤에 같은 파일이 다시 필요할 때 무엇이 달라지는지 볼 수 있다.'
+const idleCaption = '왼쪽은 브라우저, 오른쪽은 서버 www.example.com이다. 브라우저는 서버에서 곧바로 받은 /css/site.css의 응답을 캐시에 저장해 두었다. 이 응답에는 Cache-Control: max-age=600과 함께, 파일이 바뀌었는지 나중에 확인할 때 쓸 값인 검증자가 실려 왔다. 버튼을 고르면 받은 지 300초 뒤와 900초 뒤에 같은 파일이 다시 필요할 때 무엇이 달라지는지 볼 수 있다.'
 const legend = '화살표는 일이 이어지는 차례와 요청·응답이 가는 방향이다. 300초와 900초는 브라우저가 서버에서 곧바로 응답을 받은 뒤 지난 시간이다.'
 // max-age=600 곁말은 저장한 응답의 전제라 늘 보인다. 나머지 곁말은 자기 시나리오에서만 보인다.
 const fixedNotes = ['max-age']
@@ -96,7 +96,7 @@ const expectedScenarios = [
     nodes: ['saved', 'stale-need', 'stale-state', 'stale-request', 'stale-response', 'stale-use'],
     paths: ['stale-check', 'stale-ask', 'stale-request', 'stale-response'],
     notes: ['max-age', 'check'],
-    caption: '받은 지 900초가 지나면 나이가 유효 기간 600초를 넘어 오래된 응답이 된다. 브라우저는 저장한 것을 버리지 않고 GET /css/site.css를 조건부 요청으로 서버에 보내 아직 그대로인지 묻는다. 파일이 바뀌지 않았으면 서버는 본문 없이 304 Not Modified로 답하고, 브라우저는 확인을 받은 뒤 저장해 둔 것을 다시 쓴다.',
+    caption: '받은 지 900초가 지나면 나이가 유효 기간 600초를 넘어 오래된 응답이 된다. 브라우저는 저장한 것을 버리지 않고, 처음 응답과 함께 저장해 둔 검증자를 실어 GET /css/site.css를 조건부 요청으로 서버에 보내 아직 그대로인지 묻는다. 파일이 바뀌지 않았으면 서버는 본문 없이 304 Not Modified로 답하고, 브라우저는 확인을 받은 뒤 저장해 둔 것을 다시 쓴다.',
   },
 ]
 
@@ -367,10 +367,11 @@ function layoutTests(wide: boolean) {
     const body = topics.find(({ id }) => id === topicId)!.concepts.find(({ id }) => id === anchorConceptId)!.paragraphs.join('\n')
     for (const phrase of [
       '`Cache-Control: max-age=600`',
+      '파일이 바뀌었는지 나중에 확인할 때 쓸 값인 검증자',
       '나이 300초가 유효 기간 600초보다 짧으므로 이 응답은 신선한 응답이고, 브라우저는 서버에 묻지 않고 저장한 것을 바로 쓴다',
       '요청은 서버까지 가지 않는다',
       '나이가 600초를 넘었으므로 이번에는 오래된 응답이다',
-      '같은 `GET /css/site.css HTTP/1.1` 요청을 조건부 요청으로 서버에 보내 파일이 아직 그대로인지 묻는다',
+      '처음 응답과 함께 저장해 둔 검증자를 실어 같은 `GET /css/site.css HTTP/1.1` 요청을 조건부 요청으로 서버에 보내 파일이 아직 그대로인지 묻는다',
       '`HTTP/1.1 304 Not Modified`인 응답을 본문 없이 돌려준다',
       '브라우저는 확인을 받은 뒤 저장해 둔 것을 다시 쓰고',
     ]) expect(body, phrase).toContain(phrase)

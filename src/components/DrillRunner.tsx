@@ -1,7 +1,8 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { gradeDrillInput } from '../lib/drill'
 import type { DrillAnswer, DrillItem } from '../types/drill'
 import { EmphasizedText } from './EmphasizedText'
+import { NotebookSuperscripts } from './NotebookSuperscripts'
 
 // 반복 연습(ADR-061)의 답 입력 러너. 문제 은행 밖이라 진행률·복습과 엮지 않고 결과도 저장하지 않는다.
 // 세트는 페이지가 섞어서 넘긴다. 다음 회차는 페이지가 새 문항과 함께 key를 바꿔 다시 마운트한다.
@@ -17,13 +18,6 @@ const INPUT_MODES: Record<AnswerKind, 'decimal' | 'numeric' | 'text'> = {
   ipv4: 'decimal',
   number: 'numeric',
   service: 'text',
-}
-
-// 답의 꼴을 말한다. 예시 값을 넣으면 정답과 같아질 수 있다(UI_GUIDE 「답 입력」).
-const PLACEHOLDERS: Record<AnswerKind, string> = {
-  ipv4: '점으로 나눈 숫자 네 개',
-  number: '숫자',
-  service: '서비스 이름',
 }
 
 const FORMAT_HINTS: Record<AnswerKind, string> = {
@@ -47,6 +41,8 @@ export function DrillRunner({ title, items, renderComplete }: DrillRunnerProps) 
   const [invalid, setInvalid] = useState(false)
   const [complete, setComplete] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const inputId = useId()
+  const formatHintId = `${inputId}-format`
 
   if (complete) {
     return renderComplete(results.map((result) => result === true))
@@ -92,52 +88,66 @@ export function DrillRunner({ title, items, renderComplete }: DrillRunnerProps) 
   }
 
   return (
-    <section className="max-w-2xl space-y-8 break-keep break-anywhere">
+    <section className="notebook max-w-2xl space-y-8 break-keep break-anywhere">
       <header className="space-y-3">
         <div className="flex min-h-[44px] items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-title">{title}</h1>
-          <span className="text-xs text-neutral-500">{questionIndex + 1} / {items.length}</span>
+          <h1 className="notebook-title text-2xl font-semibold text-title">{title}</h1>
+          <span className="notebook-count shrink-0 text-xs text-neutral-500">{questionIndex + 1} / {items.length}</span>
         </div>
-        <h2 className="text-lg font-medium text-neutral-100"><EmphasizedText text={item.prompt} /></h2>
+        <h2 className="notebook-writing text-lg font-medium text-neutral-100"><EmphasizedText text={item.prompt} /></h2>
       </header>
 
       <form className="space-y-3" noValidate onKeyDown={ignoreHeldEnter} onSubmit={handleSubmit}>
-        <input
-          aria-label="답"
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          autoFocus
-          className={`${inputBaseClass} ${inputStateClass}`}
-          inputMode={INPUT_MODES[item.answer.kind]}
-          onChange={(event) => {
-            if (revealed) return
-            setInput(event.target.value)
-            setInvalid(false)
-          }}
-          placeholder={PLACEHOLDERS[item.answer.kind]}
-          readOnly={revealed}
-          ref={inputRef}
-          spellCheck={false}
-          type="text"
-          value={input}
-        />
-        {/* 오답이 아니라서 빨간색을 쓰지 않는다. 점수에도 진행에도 들지 않는다. */}
-        {invalid && <p className="text-sm text-neutral-400" role="status">{FORMAT_HINTS[item.answer.kind]}</p>}
-        <button className={primaryButtonClass} type="submit">
-          {!revealed ? '제출' : isLast ? '결과 보기' : '다음 문제'}
+        {/* 답의 꼴은 문제문이 말한다. 노트의 밑줄 칸에는 안내 글을 넣지 않는다. */}
+        <div className="notebook-answer">
+          <label htmlFor={inputId}>답<span aria-hidden="true">:</span></label>
+          <input
+            aria-describedby={invalid ? formatHintId : undefined}
+            aria-invalid={invalid || undefined}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            autoFocus
+            className={`${inputBaseClass} ${inputStateClass}`}
+            data-incorrect={result === false ? true : undefined}
+            id={inputId}
+            inputMode={INPUT_MODES[item.answer.kind]}
+            onChange={(event) => {
+              if (revealed) return
+              setInput(event.target.value)
+              setInvalid(false)
+            }}
+            readOnly={revealed}
+            ref={inputRef}
+            spellCheck={false}
+            type="text"
+            value={input}
+          />
+        </div>
+        {/* 형식 오류는 점수와 진행에 들지 않는다. */}
+        <div className={invalid ? undefined : 'sr-only'} role="status">
+          {invalid && <p className="notebook-writing text-sm text-neutral-400" id={formatHintId}>{FORMAT_HINTS[item.answer.kind]}</p>}
+        </div>
+        <button className={`notebook-action ${primaryButtonClass}`} type="submit">
+          <span>{!revealed ? '제출' : isLast ? '결과 보기' : '다음 문제'}</span>
         </button>
       </form>
 
-      {revealed && (
-        <div className="animate-[fade-in_0.2s_ease-out] space-y-3 border-t border-neutral-800 pt-5">
-          <p className="text-sm text-neutral-400">{result ? '맞혔습니다' : '틀렸습니다'}</p>
-          <p className="text-base text-neutral-100">
-            정답 <span className="font-mono" data-testid="drill-answer">{item.answerText}</span>
-          </p>
-          <p className="text-[15px] leading-7 text-neutral-300"><EmphasizedText text={item.explanation} /></p>
-        </div>
-      )}
+      <div aria-live="polite" className={revealed ? 'notebook-feedback animate-[fade-in_0.2s_ease-out] space-y-3 border-t border-neutral-800 pt-5' : 'sr-only'}>
+        {revealed && (
+          <>
+            <p className="notebook-writing text-sm text-neutral-400" data-incorrect={!result || undefined}>{result ? '맞혔습니다' : '틀렸습니다'}</p>
+            <p className="notebook-writing text-base text-neutral-100">
+              정답 <span className="font-mono" data-testid="drill-answer">{item.answerText}</span>
+            </p>
+            <p className="notebook-writing text-[15px] leading-7 text-neutral-300">
+              <NotebookSuperscripts>
+                <EmphasizedText text={item.explanation} />
+              </NotebookSuperscripts>
+            </p>
+          </>
+        )}
+      </div>
     </section>
   )
 }

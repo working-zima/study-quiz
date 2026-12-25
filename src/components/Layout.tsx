@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { NavLink, Outlet, useLocation, useMatch, useNavigate, useNavigationType } from 'react-router-dom'
 import { useOptionalSubject } from '../hooks/useSubject'
 import { registerLogoTap } from '../lib/keyword-quiz'
@@ -13,6 +13,7 @@ export function Layout() {
   const navigate = useNavigate()
   const logoTaps = useRef<number[]>([])
   const previousReadOrigin = useRef<ReadNavigationOrigin>()
+  const [notebookBookmarkSlot, setNotebookBookmarkSlot] = useState<HTMLDivElement | null>(null)
   // 과목 컨텍스트로 공용 링크를 정한다. 모바일 표 버튼은 바로 가기가 있는 읽기 화면에서만 보인다.
   const subject = useOptionalSubject()
   const topicId = useMatch('/:subjectId/topic/:topicId')?.params.topicId
@@ -48,12 +49,17 @@ export function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-page text-body">
+    <div className="notebook-page min-h-screen bg-page text-body">
       <header className="sticky top-0 border-b border-border bg-page">
         <div className="px-5 py-4 sm:px-8">
           <div className="mx-auto flex max-w-3xl items-center justify-between">
             <NavLink className="inline-flex min-h-[44px] items-center whitespace-nowrap text-base font-medium text-title" onClick={handleLogoClick} to={subject ? `/${subject.id}` : '/'}>
-              {subject ? subject.title : 'Study Quiz'}
+              {topicId ? (
+                <>
+                  <span className="hidden min-[900px]:inline">{subject?.title}</span>
+                  <span className="min-[900px]:hidden">목록</span>
+                </>
+              ) : (subject?.title ?? 'Study Quiz')}
             </NavLink>
             {/* 검색·복습은 과목 안의 기능이라 과목 목록 화면에는 갈 곳이 없다. */}
             {subject && (
@@ -102,11 +108,12 @@ export function Layout() {
                 </NavLink>
               </nav>
             )}
+            {subject && <div className="notebook-bookmark-slot" hidden={!topicId} ref={setNotebookBookmarkSlot} />}
           </div>
         </div>
       </header>
       <main className="px-5 py-8 sm:px-8">
-        <div className="mx-auto max-w-3xl"><Outlet /></div>
+        <div className="mx-auto max-w-3xl"><Outlet context={notebookBookmarkSlot} /></div>
       </main>
     </div>
   )

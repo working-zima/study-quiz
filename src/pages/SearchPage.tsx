@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { BackButton } from '../components/BackButton'
+import { NotebookBook } from '../components/NotebookBook'
 import { useSubject } from '../hooks/useSubject'
 import { searchContent, splitBodyOnly, stripEmphasis } from '../lib/search'
 import type { SearchHit } from '../lib/search'
@@ -11,8 +12,8 @@ interface SearchPageProps {
   topics?: Topic[]
 }
 
-const cardClass = 'block rounded-lg border border-neutral-800 bg-panel p-5 transition-colors hover:border-neutral-700'
-const toggleClass = 'inline-flex min-h-[44px] items-center gap-2 text-sm text-neutral-400 transition-colors hover:text-neutral-100'
+const cardClass = 'notebook-card notebook-card-wide notebook-card-taped'
+const toggleClass = 'notebook-text-action notebook-text-muted min-h-[44px]'
 const bodyHitsPanelId = 'search-body-hits'
 
 const chevronDownIcon = (
@@ -52,18 +53,14 @@ export function SearchPage({ topics: providedTopics }: SearchPageProps) {
         key={hit.concept.id}
         to={`/${subject.id}/topic/${hit.topic.id}#${hit.concept.id}`}
       >
-        <span className="block text-base font-medium text-neutral-100">
-          {hit.concept.name}
-        </span>
-        <span className="mt-1 block text-xs text-neutral-500">{hit.topic.title}</span>
-        <span className="mt-2 block text-sm text-neutral-400">
-          {stripEmphasis(hit.concept.summary)}
-        </span>
+        <span className="notebook-card-title">{hit.concept.name}</span>
+        <span className="notebook-card-sub">{hit.topic.title}</span>
+        <span className="notebook-card-summary">{stripEmphasis(hit.concept.summary)}</span>
       </Link>
     ) : (
       <Link className={cardClass} key={hit.topic.id} to={`/${subject.id}/topic/${hit.topic.id}`}>
-        <span className="block text-lg font-medium text-neutral-100">{hit.topic.title}</span>
-        <span className="mt-1 block text-xs text-neutral-500">주제</span>
+        <span className="notebook-card-title">{hit.topic.title}</span>
+        <span className="notebook-card-sub">주제</span>
       </Link>
     )
   }
@@ -75,54 +72,58 @@ export function SearchPage({ topics: providedTopics }: SearchPageProps) {
   }
 
   return (
-    <section className="max-w-3xl space-y-8 break-keep break-anywhere">
-      <div className="space-y-3">
-        <BackButton />
-        <div className="flex items-end justify-between gap-3">
-          <h1 className="text-2xl font-semibold text-title">검색</h1>
-          {hasQuery && <span className="text-sm text-neutral-500">결과 {hits.length}개</span>}
+    <section className="notebook notebook-reading list-book break-keep break-anywhere">
+      <NotebookBook anchor="" navigationKey="search">
+        <div className="list-book-back"><BackButton /></div>
+        <div className="list-book-title notebook-line">
+          <h1 className="notebook-title text-2xl font-semibold text-title">검색</h1>
+          {hasQuery && <span className="text-muted">결과 {hits.length}개</span>}
         </div>
-        <input
-          aria-label="개념·주제 검색"
-          autoFocus
-          className="w-full rounded-md border border-neutral-800 bg-[#141414] px-4 py-3 text-[15px] text-neutral-100 placeholder:text-neutral-500 focus:border-neutral-600 focus:outline-none"
-          onChange={handleChange}
-          placeholder="개념·주제 검색"
-          type="text"
-          value={query}
-        />
-      </div>
+        {/* 테두리 없이 괘선 위에 쓰고, 그 괘선만 진하게 그어 밑줄로 삼는다. */}
+        <div className="list-book-search notebook-line">
+          <input
+            aria-label="개념·주제 검색"
+            autoFocus
+            onChange={handleChange}
+            placeholder="개념·주제 검색"
+            type="text"
+            value={query}
+          />
+        </div>
 
-      {!hasQuery ? (
-        <p className="text-[15px] leading-7 text-neutral-400">
-          개념 이름이나 주제 이름을 입력하면 결과가 여기에 나옵니다.
-        </p>
-      ) : hits.length === 0 ? (
-        <p className="text-[15px] leading-7 text-neutral-400">검색 결과가 없습니다.</p>
-      ) : (
-        <div className="space-y-3">
-          <div className="grid gap-3">{shownHits.map(renderHit)}</div>
-          {foldedHits.length > 0 && (
-            <>
-              <button
-                aria-controls={bodyHitsPanelId}
-                aria-expanded={foldedOpen}
-                className={toggleClass}
-                onClick={() => setOpenedFor(foldedOpen ? null : query)}
-                type="button"
-              >
-                {foldedOpen ? chevronUpIcon : chevronDownIcon}
-                본문에서 {foldedHits.length}개 더 찾음
-              </button>
-              {foldedOpen && (
-                <div className="grid gap-3" id={bodyHitsPanelId}>
-                  {foldedHits.map(renderHit)}
+        {!hasQuery ? (
+          <p className="list-book-section text-muted">
+            개념 이름이나 주제 이름을 입력하면 결과가 여기에 나옵니다.
+          </p>
+        ) : hits.length === 0 ? (
+          <p className="list-book-section text-muted">검색 결과가 없습니다.</p>
+        ) : (
+          <div className="list-book-section">
+            {shownHits.map(renderHit)}
+            {foldedHits.length > 0 && (
+              <>
+                <div className="notebook-line">
+                  <button
+                    aria-controls={bodyHitsPanelId}
+                    aria-expanded={foldedOpen}
+                    className={toggleClass}
+                    onClick={() => setOpenedFor(foldedOpen ? null : query)}
+                    type="button"
+                  >
+                    {foldedOpen ? chevronUpIcon : chevronDownIcon}
+                    본문에서 {foldedHits.length}개 더 찾음
+                  </button>
                 </div>
-              )}
-            </>
-          )}
-        </div>
-      )}
+                {foldedOpen && (
+                  <div id={bodyHitsPanelId}>
+                    {foldedHits.map(renderHit)}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </NotebookBook>
     </section>
   )
 }

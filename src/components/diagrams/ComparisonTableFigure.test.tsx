@@ -33,6 +33,16 @@ describe('ComparisonTableFigure', () => {
     expect(figure.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull()
   })
 
+  // 노트는 표 종이를 도식 종이와 갈라 본다. 도식은 한 쪽에 맞춰 줄이고, 표는 다음 쪽으로 잇는다.
+  it('노트가 표 종이로 알아보는 표시를 단다', () => {
+    const table = tables['attach-targets']
+    render(<ComparisonTableFigure table={table} />)
+
+    const figure = screen.getByRole('figure', { name: table.label })
+    expect(figure).toHaveClass('table-frame')
+    expect(figure).not.toHaveClass('diagram-frame')
+  })
+
   // 320px에서 세 열이 같은 폭이면 짧은 판정 열은 비고 나머지가 빽빽하게 접힌다(phase 40 실측).
   it.each(Object.keys(anchors))('%s: 열 폭을 데이터대로 나누고 합이 100%%다', (id) => {
     const table = tables[id]
