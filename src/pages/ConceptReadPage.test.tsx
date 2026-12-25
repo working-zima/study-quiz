@@ -421,6 +421,9 @@ describe('ConceptReadPage', () => {
 
       const link = screen.getByRole('link', { name: shortcutName })
       const table = screen.getByRole('figure', { name: featuresName })
+      // 주제 머리는 책 본문 첫머리에 있어, 책 본문 다음 Tab이 바로 가기다.
+      await user.tab()
+      expect(screen.getByRole('region', { name: '책 본문' })).toHaveFocus()
       await user.tab()
       expect(link).toHaveFocus()
       await user.keyboard('{Enter}')
@@ -457,9 +460,9 @@ describe('ConceptReadPage', () => {
       expect(within(container.querySelector('header')!).queryAllByRole('link')).toEqual([])
       unmount()
 
-      // 이 렌더는 Layout처럼 책갈피 머리를 따로 두므로 주제 머리(section > header)만 본다.
+      // 이 렌더는 Layout처럼 책갈피 머리를 따로 두므로 책 본문 안의 주제 머리만 본다.
       const aws = renderPage('/topic/storage-topic')
-      expect(within(aws.container.querySelector('section > header')!).queryAllByRole('link')).toEqual([])
+      expect(within(aws.container.querySelector('section header')!).queryAllByRole('link')).toEqual([])
     })
   })
 
