@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App, { AppRoutes } from './App'
 import { awsSubject, questions } from './data/aws'
+import { networkSubject } from './data/network'
 import { saveProgress } from './lib/storage'
 import type { Subject } from './types/subject'
 
@@ -653,6 +654,53 @@ describe('App routes', () => {
       expect(container.querySelector('main')?.parentElement).toHaveClass('notebook-page')
     },
   )
+
+  it.each([
+    ['/', '과목'],
+    ['/network', '주제 목록'],
+    ['/network/search', '검색'],
+    ['/network/review', '복습'],
+    ['/network/random', '랜덤 문제'],
+    ['/network/drill', '반복 연습'],
+  ])('%s의 목록도 쪽을 넘기는 책에 쓰고, 제목부터 책 안에 둔다', (path, title) => {
+    renderAt(path)
+    const book = screen.getByRole('region', { name: '책 본문' })
+    expect(book.closest('.notebook-reading')).toBeInTheDocument()
+    expect(book).toContainElement(screen.getByRole('heading', { level: 1, name: title }))
+  })
+
+  it('주제 목록의 주제·랜덤 문제·반복 연습은 책 안에 붙인 종이 카드다', () => {
+    renderAt('/network')
+    const book = screen.getByRole('region', { name: '책 본문' })
+    for (const name of [/^랜덤 문제/, /^반복 연습/, /^네트워크의 구성과 성능/]) {
+      const card = within(book).getByRole('link', { name })
+      expect(card).toHaveClass('notebook-card')
+    }
+  })
+
+  it('검색 결과도 테이프로 붙인 종이 카드다', () => {
+    renderAt('/network/search?q=서브넷')
+    const results = within(screen.getByRole('region', { name: '책 본문' })).getAllByRole('link', { name: /서브넷/ })
+    expect(results.length).toBeGreaterThan(0)
+    for (const card of results) {
+      expect(card).toHaveClass('notebook-card', 'notebook-card-taped')
+    }
+  })
+
+  it('검색 입력칸과 복습의 다시 풀기는 테두리 없이 괘선에 쓴다', () => {
+    const { unmount } = renderAt('/network/search')
+    expect(screen.getByRole('textbox', { name: '개념·주제 검색' }).closest('.notebook-line')).not.toBeNull()
+    unmount()
+
+    saveProgress(networkSubject.progressKey, { version: 3, read: {}, answers: {}, review: { n001: true } })
+    renderAt('/network/review')
+    const retries = screen.getAllByRole('link', { name: /다시 풀기$/ })
+    expect(retries).toHaveLength(2)
+    for (const link of retries) {
+      expect(link).toHaveClass('notebook-text-action', 'min-h-[44px]')
+    }
+    window.localStorage.removeItem(networkSubject.progressKey)
+  })
 
   it.each([
     ['/aws/topic/s3-storage-classes', '/aws/topic/aws-core-services', '/aws/topic/s3-versioning-lifecycle'],

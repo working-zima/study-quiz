@@ -1652,3 +1652,275 @@
 .notebook-book-figure[data-flow=true] .diagram-frame > :is(p:first-child, [role=group]) { break-after: avoid; }
 .notebook-book-figure[data-flow] .diagram-frame > :not(figcaption, p) { break-inside: avoid; }
 .notebook-book-figure[data-flow] .diagram-frame svg[role=img] { max-height: var(--notebook-figure-drawing-max, 100cqh); }
+
+/* ── 목록 책 ─────────────────────────────────────────────────────────────────────────────
+   과목·주제 목록, 검색, 복습, 랜덤·반복 연습 시작도 쪽을 넘기는 책(NotebookBook)에 쓴다. 머리 없이 첫 쪽부터 제목을 쓰고,
+   주제·과목·검색 결과·복습 문항·고르기는 테이프로 붙인 종이 카드(.notebook-card)다. 글줄과 카드 높이가 모두
+   괘선 칸(--notebook-step)의 배수라 카드 뒤에 오는 글도 괘선에 앉는다. */
+.notebook.notebook-reading.list-book {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-top: 52px;
+}
+
+.list-book .notebook-book-flow {
+  line-height: var(--notebook-step);
+}
+
+/* 두 쪽 펼침에서 머리의 제목을 왼쪽 쪽에 가두는 폭 제한은 쪽 안에 쓰는 제목에 맞지 않는다.
+   큰 제목은 줄 높이를 칸에 맞추면 기준선이 칸 아래쪽으로 내려가므로 6px 올려 괘선에 앉힌다. */
+.list-book .notebook-title {
+  max-width: none;
+  margin-top: -.375rem;
+  line-height: var(--notebook-step);
+}
+
+/* 괘선 한 줄. 줄 안의 글자 단추는 44px 누름 영역을 위아래 빈 자리로 넘겨 줄 높이를 늘리지 않는다.
+   기준선 맞춤(baseline)은 글자 크기가 다른 두 글이 한 줄에 있을 때 줄을 한 칸보다 높여 아래 글을 괘선에서 밀어내므로,
+   위에 붙여 놓고 글마다 줄 높이를 칸에 맞춘다. 크기 차이가 작아 기준선은 1px 안쪽으로 맞는다. */
+.notebook-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  column-gap: .75rem;
+  min-height: var(--notebook-step);
+}
+
+.list-book-section { margin-top: var(--notebook-step); }
+
+/* 복습의 주제 머리는 그 아래 문항 카드와 같은 쪽에 둔다. 쪽 맨 아래에 머리만 남지 않게 한다. */
+.list-book-group-head { break-after: avoid; }
+
+/* 제목은 어느 목록에서나 셋째 괘선에 쓴다. 첫째 줄은 돌아가기 자리이고, 돌아가기가 없는 화면은 비워 둔다. */
+.list-book .notebook-book-flow > .list-book-title:first-child { margin-top: calc(2 * var(--notebook-step)); }
+.list-book-back + .list-book-title { margin-top: var(--notebook-step); }
+
+.list-book-back { height: var(--notebook-step); }
+
+.list-book-back > :is(a, button) {
+  margin-top: calc((var(--notebook-step) - 44px) / 2);
+  font: .875rem/1.25rem ui-sans-serif, system-ui, sans-serif;
+}
+
+.list-book-progress {
+  display: flex;
+  align-items: center;
+  height: var(--notebook-step);
+}
+
+.list-book-progress > [role=progressbar] { flex: 1; }
+
+/* 종이 카드: 칸 안에 종이를 조금 비뚜름하게 붙인다(::before). 글자는 돌리지 않는다. 종이 위아래로 남는 자리가
+   카드 사이 간격이고, 누름 영역은 그 자리까지 칸 전체다. */
+.notebook-card {
+  --notebook-card-paper: #fbf6ea;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: calc(var(--notebook-step) / 2) .875rem;
+  color: var(--notebook-ink);
+  font-size: 1.3125rem;
+  line-height: var(--notebook-step);
+  break-inside: avoid;
+}
+
+.notebook-card::before {
+  position: absolute;
+  z-index: -1;
+  inset: 5px 0 9px;
+  border-radius: 2px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%),
+    var(--notebook-grain), var(--notebook-card-paper);
+  box-shadow: 0 1px 1px rgba(60, 40, 20, .2), 0 4px 8px -4px rgba(60, 40, 20, .3);
+  transform: rotate(var(--notebook-card-tilt, 0deg));
+  transition: box-shadow .12s;
+  content: '';
+}
+
+.notebook-card:hover::before {
+  box-shadow: 0 1px 2px rgba(60, 40, 20, .24), 0 6px 12px -5px rgba(60, 40, 20, .36);
+}
+
+.notebook-card:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: -1px;
+}
+
+/* 칸에 나란히 붙인 카드(.notebook-cards)와 검색 결과(.notebook-card-taped)는 종이 윗변 가운데에 반투명 테이프를 붙인다.
+   복습 문항 카드는 붙이지 않는다. */
+.notebook-cards > .notebook-card::after,
+.notebook-card-taped::after {
+  position: absolute;
+  /* 칸 위로 삐져나오면 다음 쪽으로 넘어간 카드의 테이프 끝이 앞 쪽 맨 아래에 비친다. 칸 안에서 시작한다. */
+  top: 1px;
+  left: 50%;
+  width: 3.125rem;
+  height: .875rem;
+  margin-left: -1.5625rem;
+  background: var(--notebook-card-tape, rgba(226, 212, 178, .78));
+  transform: rotate(var(--notebook-tape-tilt, -2deg));
+  content: '';
+  pointer-events: none;
+}
+
+.notebook-cards > .notebook-card:nth-child(6n+1) { --notebook-card-tilt: -.6deg; --notebook-tape-tilt: -3deg; }
+.notebook-cards > .notebook-card:nth-child(6n+2) { --notebook-card-tilt: .5deg; --notebook-tape-tilt: 2deg; }
+.notebook-cards > .notebook-card:nth-child(6n+3) { --notebook-card-tilt: .3deg; --notebook-tape-tilt: 4deg; }
+.notebook-cards > .notebook-card:nth-child(6n+4) { --notebook-card-tilt: -.4deg; --notebook-tape-tilt: -2deg; }
+.notebook-cards > .notebook-card:nth-child(6n+5) { --notebook-card-tilt: -.2deg; --notebook-tape-tilt: 1deg; }
+.notebook-cards > .notebook-card:nth-child(6n) { --notebook-card-tilt: .6deg; --notebook-tape-tilt: -4deg; }
+.notebook-card-wide:nth-child(odd) { --notebook-card-tilt: -.25deg; --notebook-tape-tilt: -2deg; }
+.notebook-card-wide:nth-child(even) { --notebook-card-tilt: .3deg; --notebook-tape-tilt: 3deg; }
+
+/* 한 줄(줄 상자)에 카드를 둘(또는 셋)씩 놓는다. 줄 상자는 쪽 사이에서 쪼개지지 않으므로 한 줄의 카드는 같은 쪽에 붙는다.
+   반올림으로 줄이 넘치지 않게 폭을 조금 덜어 둔다. */
+.notebook-cards { --notebook-card-gap: .875rem; }
+
+.notebook-cards > .notebook-card {
+  display: inline-block;
+  width: calc((100% - var(--notebook-card-gap)) / 2 - .1px);
+  vertical-align: top;
+}
+
+.notebook-cards > .notebook-card:nth-child(odd) { margin-inline-end: var(--notebook-card-gap); }
+
+.notebook-cards.notebook-cards-3 > .notebook-card {
+  width: calc((100% - 2 * var(--notebook-card-gap)) / 3 - .1px);
+  margin-inline-end: var(--notebook-card-gap);
+}
+
+.notebook-cards.notebook-cards-3 > .notebook-card:nth-child(3n) { margin-inline-end: 0; }
+
+.notebook-card-title { display: block; }
+
+/* 주제·과목 카드는 제목 자리를 두 줄로 잡아 한 줄 제목과 두 줄 제목의 종이 크기를 맞춘다. */
+.notebook-cards-tall .notebook-card-title { min-height: calc(2 * var(--notebook-step)); }
+
+.notebook-card-meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: var(--notebook-step);
+  color: var(--notebook-muted);
+  font-size: 1.0625rem;
+}
+
+.notebook-card-meta > * { line-height: var(--notebook-step); }
+
+.notebook-card-sub {
+  display: block;
+  color: var(--notebook-muted);
+  font-size: 1.0625rem;
+}
+
+.notebook-card-summary {
+  display: block;
+  color: #4d4537;
+  font-size: 1.1875rem;
+}
+
+/* 랜덤 문제·반복 연습 입구: 주제 카드와 갈라 보이게 개념 읽기 책갈피와 같은 색종이를 쓴다(확인 문제 풀기·IP 계산 연습하기). */
+.notebook-card-quiz { --notebook-card-paper: #f1d0b0; --notebook-card-tape: rgba(240, 232, 210, .82); }
+.notebook-card-practice { --notebook-card-paper: #cbdfe9; --notebook-card-tape: rgba(240, 232, 210, .82); }
+.notebook-card-quiz .notebook-card-meta { color: #5c5446; }
+.notebook-card-practice .notebook-card-meta { color: #4f5357; }
+
+/* 고르기 카드(문항 수·연습 종류): 글 한 줄 위아래로 빈 칸을 하나씩 둔다. */
+.notebook-card-choice {
+  padding-block: var(--notebook-step);
+  text-align: center;
+}
+
+@media (max-width: 899px) {
+  .notebook-card { padding-inline: .625rem; }
+
+  .notebook-cards-tall > .notebook-card {
+    display: block;
+    width: auto;
+    margin-inline-end: 0;
+  }
+
+  .notebook-cards-tall .notebook-card-title { min-height: 0; }
+}
+
+/* 글자 단추(다시 풀기·지우기·본문 펼치기·주제 목록으로 가기): 테두리 없이 괘선에 쓴다. 테이프 단추 규칙(:where)과
+   펼치기 단추의 여백 규칙(0,2,1)을 이기도록 구체성을 (0,3,0)으로 둔다. */
+.notebook-page .list-book .notebook-text-action {
+  display: inline-block;
+  min-height: 44px;
+  margin-block: calc((var(--notebook-step) - 44px) / 2);
+  padding: calc((44px - var(--notebook-step)) / 2) 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--notebook-action);
+  font: inherit;
+  font-size: 1.375rem;
+  line-height: var(--notebook-step);
+  text-align: start;
+  transform: none;
+  cursor: pointer;
+}
+
+.notebook-page .list-book .notebook-text-action:hover { color: #2a4a6e; }
+.notebook-page .list-book .notebook-text-muted { color: var(--notebook-muted); font-size: 1.125rem; }
+.notebook-page .list-book .notebook-text-muted:hover { color: var(--notebook-ink); }
+
+.notebook-page .list-book .notebook-text-action:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: 2px;
+}
+
+/* 검색 입력칸: 테두리 없이 괘선 위에 쓰고, 그 괘선만 진하게 그어 밑줄로 삼는다. 제목과는 빈 괘선 한 칸을 둔다. */
+/* flow-root: 입력칸의 음수 위 여백이 이 줄의 위 여백과 겹쳐 줄 전체를 끌어올리지 않게 한다. */
+.list-book-search {
+  display: flow-root;
+  height: var(--notebook-step);
+  margin-top: var(--notebook-step);
+  background: linear-gradient(var(--notebook-muted), var(--notebook-muted))
+    0 calc(var(--notebook-step) - .375rem - 1px) / 100% 2px no-repeat;
+}
+
+.notebook-page .list-book-search input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: calc((var(--notebook-step) - 44px) / 2);
+  /* 글자를 3px 올려 진한 밑줄이 글자 아래를 지나게 한다. 괘선에 그대로 앉히면 밑줄이 글자를 긋는 것처럼 보인다. */
+  padding: calc((44px - var(--notebook-step)) / 2 - 3px) 2px calc((44px - var(--notebook-step)) / 2 + 3px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--notebook-ink);
+  font: inherit;
+  font-size: 1.4375rem;
+  line-height: var(--notebook-step);
+}
+
+.notebook-page .list-book-search input:focus { outline: none; }
+
+.notebook-page .list-book-search input:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: 2px;
+}
+
+/* 지금 화면의 책갈피(검색·복습)는 조금 더 내민다. */
+.notebook-page:has(.notebook-reading) > header :is(#subject-search-link, #subject-review-link)[aria-current=page]::before {
+  top: 2px;
+}
+
+@media (max-width: 1399.98px) {
+  .notebook-page:has(.notebook-reading) > header :is(#subject-search-link, #subject-review-link)[aria-current=page]::before {
+    top: 0;
+    bottom: 2px;
+  }
+}
+
+/* 펼치기 단추의 화살표는 글줄 가운데에 맞춘다. */
+.notebook-text-action > svg {
+  display: inline-block;
+  margin-inline-end: .25rem;
+  vertical-align: -.25rem;
+}
