@@ -67,6 +67,10 @@ async function playIpRoundWrong(user: UserEvent, total: number) {
   return prompts
 }
 
+// 회차마다 답을 한 글자씩 입력해 혼자 돌려도 테스트 하나가 1~3초 걸린다. 전체 테스트(1만 2천여 개)와 함께 돌면
+// 기본 한도 5초를 넘겨 시간 초과로 실패하던 적이 있어 한도를 넉넉히 둔다.
+const DRILL_ROUND_TIMEOUT = 15_000
+
 describe('DrillPage', () => {
   it('오답이 3개 → 1개 → 0개로 줄고, 완료 화면마다 방금 끝난 회차의 점수만 보인다', async () => {
     const user = userEvent.setup()
@@ -102,7 +106,7 @@ describe('DrillPage', () => {
     await user.click(screen.getByRole('button', { name: '새 세트' }))
     expect(screen.getByRole('heading', { level: 1, name: '포트 번호' })).toBeInTheDocument()
     expect(screen.getByText('1 / 10')).toBeInTheDocument()
-  })
+  }, DRILL_ROUND_TIMEOUT)
 
   it('틀린 문제가 있으면 다시 풀기가 주 출구이고, 없으면 새 세트가 주 출구다', async () => {
     const user = userEvent.setup()
@@ -115,7 +119,7 @@ describe('DrillPage', () => {
     await user.click(screen.getByRole('button', { name: '틀린 문제 다시 풀기 (1)' }))
     await playPortRound(user, 1, () => true)
     expect(screen.getByRole('button', { name: '새 세트' })).toHaveClass('bg-neutral-100')
-  })
+  }, DRILL_ROUND_TIMEOUT)
 
   it('IP 다시 풀기는 주소와 접두사 길이를 바꾸지 않는다', async () => {
     const user = userEvent.setup()
@@ -128,7 +132,7 @@ describe('DrillPage', () => {
     await user.click(screen.getByRole('button', { name: '틀린 문제 다시 풀기 (10)' }))
     const retry = await playIpRoundWrong(user, 10)
     expect([...retry].sort()).toEqual([...first].sort())
-  })
+  }, DRILL_ROUND_TIMEOUT)
 
   it('IP 새 세트는 숫자를 새로 뽑는다', async () => {
     const user = userEvent.setup()
@@ -138,5 +142,5 @@ describe('DrillPage', () => {
     await user.click(screen.getByRole('button', { name: '새 세트' }))
     const next = await playIpRoundWrong(user, 10)
     expect([...next].sort()).not.toEqual([...first].sort())
-  })
+  }, DRILL_ROUND_TIMEOUT)
 })

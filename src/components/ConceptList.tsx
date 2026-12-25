@@ -9,8 +9,8 @@ import { EmphasizedText } from './EmphasizedText'
 
 interface ConceptListProps {
   concepts: Concept[]
-  // 개념 읽기 화면은 주제 제목이 h1이라 개념이 h2다. 확인 문제의 펼치기는 제목·문제문·
-  // 주제 제목이 h1·h2·h3를 쓰고 있어 개념이 h4가 된다.
+  // 개념 읽기 화면은 주제 제목이 h1이라 개념이 h2다. 4는 확인 문제의 「개념 보기」(h1·h2·h3 아래)가 쓰던 값이다.
+  // 그 펼치기는 책에 맞지 않아 없앴고(ADR-063), 지금은 테스트 몇 곳만 4를 쓴다.
   headingLevel: 2 | 4
   book?: boolean
   diagrams?: Record<string, ComponentType | ComponentType[]>
@@ -22,8 +22,8 @@ interface ConceptListProps {
   glossary?: GlossaryTerm[]
 }
 
-// 개념 읽기 화면과 확인 문제의 개념 펼치기가 같은 본문을 렌더한다.
-// 둘이 갈라지면 같은 개념이 화면에 따라 다르게 보인다.
+// 개념 본문을 그리는 곳은 이 컴포넌트 하나이고, 개념 읽기 화면이 쓴다.
+// 확인 문제에서 같은 본문을 펼치던 「개념 보기」는 쪽을 넘기는 책에 맞지 않아 없앴다(ADR-063).
 // `- `로 시작하는 문단은 목록 항목이다(ADR-046). `N. `로 시작하는 문단은 단계 목록이다(ADR-050).
 export function ConceptList({
   concepts,

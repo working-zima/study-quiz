@@ -5632,7 +5632,7 @@ describe('학습 데이터 무결성', () => {
     })
 
     // 개념 본문이 「자동 교체」·「인벤토리 보고서」로 통일돼 있다(phase 29 step 2·3).
-    // 같은 동작을 문항이 다른 이름으로 부르면 개념 펼치기와 해설이 어긋나 보인다.
+    // 같은 동작을 문항이 다른 이름으로 부르면 개념 본문과 해설이 어긋나 보인다.
     it('키 교체와 인벤토리 산출물을 개념 본문과 같은 이름으로 부른다', () => {
       const text = topicQuestions
         .flatMap(({ prompt, choices, explanation }) => [prompt, ...choices, explanation])
