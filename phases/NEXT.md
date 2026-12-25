@@ -1,5 +1,71 @@
 # 다음에 할 일 — 이어받을 때 읽는 문서
 
+## 지금 상태 — 과목·목록 화면을 책으로 옮겼다 (2026-12-25, 커밋 전)
+
+작업 트리 `.claude/worktrees/cafe-notebook-develop`, 브랜치 `feat/list-notebook`(확인 문제 커밋 `6e49a9f8` 위). 변경은 아직 커밋하지 않았다.
+줄 끝만 바뀐 `scripts/check-verbatim.mjs`·`scripts/encrypt-keywords.mjs`는 이 작업과 무관하다(아래 「확인 문제 책 화면 인계」의 CRLF 설명). 커밋에 넣지 않는다.
+
+### 사용자와 정한 것
+
+- 범위: 과목(`#/`)·주제 목록·검색·복습·랜덤 시작·반복 시작 여섯 화면.
+- 시안 캔버스 https://claude.ai/artifact/CBc38Bnqw2kLanbQy9QcgS 에서 「쪽을 넘기는 책 + 테이프로 붙인 종이 카드」를 골랐다. 「아래로 내리는 한 장」과 「괘선 위 목록」은 고르지 않았다.
+- 랜덤 문제·반복 연습 입구도 종이 카드로 붙이되, 주제 카드와 갈라 보이게 개념 읽기 책갈피 색(살구색·하늘색)을 쓴다.
+- 「다시 풀기」 같은 단추는 테두리 없이 괘선에 맞춘 파란 글자로 쓴다. 검색 입력칸도 테두리 없이 괘선 위 밑줄로 쓴다.
+- 검색 결과 카드에도 주제 카드처럼 윗변 가운데에 테이프를 붙인다(코드로 옮긴 뒤 사용자 요청). 복습 문항 카드는 테이프 없이 둔다.
+- 좌우 쪽 넘김 단추는 개념 읽기와 같은 세로로 긴 단추다. 시안에 처음 그린 작은 동그라미는 틀렸고 고쳤다.
+
+### 한 일
+
+- 여섯 화면이 section에 `notebook notebook-reading list-book`을 주고 `NotebookBook` 안에 제목부터 쓴다. 머리(header) 없이 첫 쪽부터 쓰는 방식은 확인 문제 완료 화면과 같다.
+- 스타일은 `src/notebook.css` 끝의 「목록 책」 절: `.notebook-line`(괘선 한 줄), `.notebook-card`(종이 카드), `.notebook-cards`(한 줄에 둘, `-3`은 셋, `-tall`은 제목 두 줄 자리이며 900px 미만에서 한 줄에 하나), `.notebook-text-action`(글자 단추), `.list-book-search`(밑줄 입력칸).
+- 카드는 inline-block이라 한 줄(줄 상자)이 쪽 사이에서 쪼개지지 않는다. 폭 넓은 카드(검색 결과·복습 문항)는 `break-inside: avoid`, 복습의 주제 머리는 `break-after: avoid`다.
+- 테이프(`::after`)는 카드 칸 안(top 1px)에서 시작한다. 칸 위로 삐져나오면 다음 쪽으로 넘어간 폭 넓은 카드의 테이프 끝이 앞 쪽 맨 아래에 비쳤다.
+- 글줄과 카드 높이를 모두 괘선 칸(26px)의 배수로 둔다. 기준선 맞춤(`align-items: baseline`)은 크기가 다른 글이 한 줄에 있을 때 줄을 한 칸보다 높여 아래를 밀어내므로 쓰지 않는다. 큰 제목은 6px 올려 괘선에 앉힌다.
+- 지금 화면의 책갈피(검색·복습, `aria-current=page`)는 6px 더 내민다.
+- 주제 카드 제목은 가운뎃점 뒤에 `<wbr>`을 넣어 AWS의 긴 영문 이름이 낱말 가운데서 끊기지 않게 했다. jsdom 이름 계산이 `<wbr>`을 띄어쓰기로 읽어 제목에 원래 이름을 `aria-label`로 단다.
+
+### 검증
+
+- 먼저 쓴 테스트 4개(`src/App.test.tsx`: 여섯 화면이 책 안에 제목을 둔다, 주제·입구가 종이 카드다, 검색 결과가 테이프 카드다, 검색 밑줄·다시 풀기 글자 단추)가 옛 코드에서 실패하는 것을 확인했다.
+- 화면·책·레이아웃 관련 테스트 16개 파일 318개, ESLint, 프로덕션 빌드, `git diff --check`가 통과했다. 전체 Vitest는 돌리지 않았다.
+- 헤드리스 Chrome(CDP)으로 1440·1100·390px을 찍어 시안과 비교했다. 같은 스크립트로 책 안의 줄·카드 위쪽이 모두 괘선 칸의 배수인지 쟀다(카드 안의 줄이 13px 어긋난 것은 카드 위 여백이라 의도다). 스크립트는 `C:\Users\zimab\AppData\Local\Temp\claude\s\816257555099\scratchpad\qa\shots.cjs`(Git Bash에서는 `MSYS_NO_PATHCONV=1`이 필요하다).
+
+### 사용자가 정할 것·남은 것
+
+- 커밋과 develop 병합.
+- UI_GUIDE·ADR은 노트 이전의 어두운 카드 디자인을 그대로 적고 있다(「카드 (주제 목록 항목)」·「랜덤 문제 진입점」·「검색 입력」 등). 노트 디자인 전체를 정하는 ADR과 함께 고칠지 정해야 한다.
+- 내용이 한 쪽에 다 드는 화면(과목·랜덤·반복 시작)은 두 쪽 펼침에서 오른쪽 쪽이 빈 괘선으로 남는다(시안에서 사용자에게 알렸다).
+
+## 확인 문제 책 화면 인계 (2026-12-25)
+
+작업 트리는 `C:/Users/zimab/Desktop/dev-projects/aws-quiz/.claude/worktrees/cafe-notebook-develop`, 브랜치는 `feat/quiz-notebook`이다. 변경과 채점 이미지 `public/images/notebook-quiz-marks.png`가 이 작업 트리에 커밋 전 상태로 있다. 사용자는 새 Claude Code 세션에서 이어서 작업한다.
+
+주제별 확인 문제·복습 문제·랜덤 문제와 완료 화면에 책 보기를 적용했다. 보기의 번호와 글씨는 괘선에 맞춰 세로로 놓인다. 정답은 번호 위의 붉은 동그라미, 고른 오답은 번호 위의 붉은 X로 표시한다.
+
+### 최신 수정
+
+- `src/components/QuizRunner.tsx`의 「복습에 넣기」가 답을 고르기 전부터 제목 오른쪽에 보인다. 채점 전후에 같은 버튼을 사용하며 복습 여부는 학습자가 직접 정한다. `QuizRunner.test.tsx`, `QuizPage.test.tsx`, `ReviewQuizPage.test.tsx`를 새 동작에 맞췄다.
+- `src/notebook.css`에서 채점 후 해설이 시작되는 위치를 괘선에 맞췄다. 한 쪽 보기에서는 보기와 해설 사이에 괘선 한 칸을 비우고, 두 쪽 펼침에서는 오른쪽 첫 괘선부터 해설을 쓴다. 해설의 줄 높이는 기존 괘선 간격을 사용한다.
+- 사용자 지시로 확인 문제의 「개념 보기」를 없앴다. `QuizRunner`의 `topics` prop과 개념 펼치기 코드, `.quiz-book-concepts` CSS도 함께 뺐다. 이제 확인 문제 화면에서 개념을 볼 길이 없다. PRD 「확인 문제」의 「근거가 된 개념으로 돌아가는 링크」, ADR-016, ARCHITECTURE의 `openConceptIndex`, UI_GUIDE의 「개념 보기」 절, `src/components/CLAUDE.md`의 `ConceptList` 줄은 아직 옛 동작을 적고 있다. 새 ADR로 ADR-016을 대체할지는 사용자가 정한다.
+- 사용자 지시로 보기의 연필 밑줄(hover·터치 뒤에 보이던 `text-decoration`)을 뺐다.
+- 사용자 지시로 「정답을 한 번 더 누르면 …」 안내를 마지막 보기와 해설 사이로 옮겼다. 처음에는 해설 아래에 있었고, 한때 정답 보기 바로 아래에 두었다가 사용자 지시로 다시 옮겼다. 지금 순서는 마지막 보기, 빈 괘선 한 칸, 안내, 빈 괘선 한 칸, 해설이다. 안내와 해설은 `.quiz-book-response` 안에서 보기 목록 뒤에만 붙으므로 채점해도 보기 위치가 바뀌지 않는다. 안내 글자는 작은 고딕 그대로이고, 받침 글줄(`.quiz-book-advance`)을 해설과 같은 손글씨 크기로 두어 기준선을 괘선에 맞췄다(오차 0px). 390px 미만에서는 안내가 두 줄로 감긴다. 1400px 이상의 두 쪽 펼침에서는 안내가 왼쪽 쪽의 보기 아래에 남고, 해설만 오른쪽 쪽 첫 줄에서 시작한다(`break-before: column`을 해설로 옮겼다). 두 쪽 펼침에서도 해설을 안내 아래 이어 쓸지는 사용자에게 묻지 않았다.
+- 알려진 문제(이번 수정 전부터 있었다): 여러 줄로 감긴 보기는 목록 번호가 마지막 줄에 붙고, 정답 동그라미·오답 X는 첫 줄에 그려진다. 보기 단추가 inline-block이라 `::marker`가 단추의 마지막 글줄 기준선을 따르는 것으로 보인다.
+
+### 검증 결과
+
+- 프로덕션 빌드, ESLint, `git diff --check`, 확인 문제와 책 보기 관련 테스트 5개 파일의 171개 테스트가 통과했다. 전체 Vitest 실행은 인계를 위해 완료 전에 종료했다. 전체 검증이 필요하면 `npm.cmd run test -- --reporter=dot --silent`로 다시 실행한다.
+- 「개념 보기」를 없앤 뒤(2026-12-25): 빌드·ESLint·`git diff --check`와 관련 테스트 6개 파일 172개가 통과했다. 전체 Vitest는 12,900개 중 12,898개가 통과했다. 실패한 `DrillPage.test.tsx` 2개는 검사 게이트 훅의 vitest와 동시에 돌 때 난 5초 시간 초과였고, 따로 돌리면 통과한다. `scripts/check-verbatim.test.mjs`·`scripts/encrypt-keywords.test.mjs`는 따로 돌려도 import 줄에서 `SyntaxError: Invalid or unexpected token`으로 파일째 실패한다. 원인은 Windows 작업 트리의 CRLF 줄 끝이다. Vite의 `hashbangRE`(`/^#!.*\n/`)가 `\r`에서 끊겨 `#!` 줄을 떼지 못하고, import가 그 줄 위로 올라가 문법 오류가 난다. 이 작업 트리에서만 두 `.mjs` 파일의 줄 끝을 LF로 바꿔 통과시켰다(git 기준 내용 차이 없음). 근본 해결책(`.gitattributes`에 `*.mjs text eol=lf`)은 사용자 결정을 기다린다.
+- 브라우저 검증 스크립트의 개념 펼치기 단계(옛 371~377줄)를 「확인 문제 책에 `button[aria-expanded]`가 없다」는 단언으로 바꿨다. 고치기 전 사본은 `C:\Users\zimab\AppData\Local\Temp\claude\s\680288335709\scratchpad\study-quiz-notebook-next-qa.before-concept-removal.cjs`에 있다. 바꾼 스크립트로 네 화면 폭이 모두 통과했고, 해설과 괘선의 오차는 0px였다.
+- 밑줄을 빼고 안내를 옮긴 뒤(2026-12-25): 관련 테스트 7개 파일 190개와 ESLint·빌드가 통과했다. 검증 스크립트에 안내 검사(정답 바로 아래 줄이나 다음 쪽 첫 줄, 괘선 오차 2px 이하, 390px 이상 한 줄, 쪽 안에 듦, 다음 보기·해설과 겹치지 않음)와 보기 hover 밑줄 검사를 더했다. 문항 순서가 매번 섞이므로 여섯 번 돌려 모두 통과했다. 화면 폭마다 확대 스크린샷이 `%TEMP%\quiz-notebook-advance-<폭>.png`에 남는다.
+- 안내를 마지막 보기와 해설 사이로 옮긴 뒤(2026-12-25): 바꾼 테스트 2개가 옛 코드에서 실패하는 것을 먼저 확인했고, 관련 테스트 7개 파일 190개와 ESLint·빌드가 통과했다. 검증 스크립트의 안내 검사를 새 자리에 맞춰 바꿨다(마지막 보기에서 빈 칸 한 칸, 안내에서 해설까지 빈 칸 한 칸, 1400px 이상은 해설만 오른쪽 쪽 첫 줄, 채점 전후 보기 위치 전부 그대로). 다섯 번 돌려 네 화면 폭이 모두 통과했다. 바꾸기 전 사본은 `C:\Users\zimab\AppData\Local\Temp\claude\s\680288335709\scratchpad\study-quiz-notebook-next-qa.before-guide-below-list.cjs`에 있다.
+- Chrome 320·390·900·1440px에서 채점 전 복습 토글, 채점 후 선택 상태와 보기 위치 유지, 페이지 이동과 완료 화면을 확인했다. 해설 기준선과 괘선 사이의 오차는 수정 전 12px에서 수정 후 0px로 줄었다. 긴 해설이 320px에서 9쪽, 1440px에서 3쪽에 걸쳐 이어질 때도 정렬됐다.
+- 브라우저 검증을 다시 실행하려면 이 작업 트리에서 `npm.cmd run build` 후 `node (Join-Path $env:TEMP 'study-quiz-notebook-next-qa.cjs')`를 실행한다.
+
+### 새 세션에서 이어가기
+
+1. 위 작업 트리에서 `git status --short --branch`를 확인하고 [IP 주소와 서브넷 마스크 확인 문제 미리보기](http://127.0.0.1:4173/#/network/topic/ip-addressing/quiz)를 연다. 서버가 내려갔다면 같은 작업 트리에서 `npm.cmd run dev -- --host 127.0.0.1 --port 4173 --strictPort`를 실행한다.
+2. 사용자와 화면을 확인하고 피드백을 이어서 반영한다. 커밋과 배포는 사용자 지시에 맞춘다.
+
 ## 지금 상태 (2026-12-24) — 카페 노트 화면을 develop에 넣었다. 다음은 확인 문제 화면
 
 > 아래 「지금 상태 (2026-12-12)」 절은 이 절보다 먼저 쓰였다. 그 뒤로 네트워크 반복 연습(ADR-061)과

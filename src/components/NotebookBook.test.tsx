@@ -51,6 +51,26 @@ describe('NotebookBook', () => {
     expect(screen.getByRole('status')).toHaveTextContent('2 / 3쪽')
   })
 
+  it('remeasures and clamps the page when content is revealed and removed', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const hasExplanation = this.parentElement?.querySelector('[data-explanation]')
+      return new DOMRect(this.classList.contains('notebook-book-last') && hasExplanation ? 320 : 0)
+    })
+
+    const { rerender } = render(<NotebookBook anchor="" navigationKey="quiz"><p>문제</p></NotebookBook>)
+    const next = screen.getByRole('button', { name: '다음 쪽' })
+    expect(next).toHaveAttribute('aria-disabled', 'true')
+
+    rerender(<NotebookBook anchor="" navigationKey="quiz"><p>문제</p><p data-explanation>해설</p></NotebookBook>)
+    expect(next).toHaveAttribute('aria-disabled', 'false')
+    fireEvent.click(next)
+    expect(screen.getByRole('status')).toHaveTextContent('2 / 2쪽')
+
+    rerender(<NotebookBook anchor="" navigationKey="quiz"><p>문제</p></NotebookBook>)
+    expect(screen.getByRole('status')).toHaveTextContent('1 / 1쪽')
+  })
+
   // transform(translate 포함)은 안쪽의 position: fixed를 화면이 아니라 자기에게 붙인다. 약어 풀이 쪽지가 화면 밖으로 나가지 않게
   // 본문은 상대 위치(left)로만 옮긴다. 옮김은 애니메이션 없이 바로 끝난다.
   it('moves the pages by relative position, not by a transform that would capture fixed tooltips', () => {

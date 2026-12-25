@@ -59,7 +59,7 @@ describe('ReviewQuizPage', () => {
   it('주제가 붙으면 그 주제의 복습 문항만 낸다', () => {
     renderPage('/review/quiz/database')
 
-    expect(screen.getByText('1 / 1')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: '문제 진행' })).toHaveTextContent('1 / 1')
     expect(screen.getByText('질문 3')).toBeInTheDocument()
   })
 
@@ -95,9 +95,11 @@ describe('ReviewQuizPage', () => {
     const user = userEvent.setup()
     const { setInReview } = renderPage('/review/quiz')
 
+    expect(screen.getByRole('button', { name: '복습에 넣기' })).toHaveAttribute('aria-pressed', 'true')
     await user.click(screen.getByRole('button', { name: '정답 1' }))
     const toggle = screen.getByRole('button', { name: '복습에 넣기' })
     expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    expect(setInReview).not.toHaveBeenCalled()
 
     await user.click(toggle)
 
