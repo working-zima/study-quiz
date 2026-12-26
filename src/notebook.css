@@ -260,6 +260,14 @@
     white-space: normal;
   }
 
+  /* 일곱 장을 꽂는 개념 읽기가 아니면 자리가 남는다. 손가락으로 누르기 쉽게 책갈피와 간격을 넓힌다. */
+  .notebook-page:has(.notebook-reading):not(:has(#read-quiz-link)) { --notebook-bookmark-gap: max(clamp(4px, 2vw, 8px), calc((100vw - 380px) / 30)); }
+
+  .notebook-page:has(.notebook-reading):not(:has(#read-quiz-link)) > header :is(a, button) {
+    min-width: clamp(50px, 16vw, 72px);
+    font-size: clamp(.75rem, 3.4vw, 13.5px);
+  }
+
   /* 클릭 영역 안에서 색인 종이의 양끝을 들여 간격을 더한다. */
   .notebook-page:has(.notebook-reading) > header :is(a, button)::before { inset-inline: 1px; }
 }
