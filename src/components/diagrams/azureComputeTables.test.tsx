@@ -120,3 +120,39 @@ describe('앱을 실행할 네 곳 비교표', () => {
     expect(within(table).getAllByRole('rowheader')).toHaveLength(hostingOptions.rows.length)
   })
 })
+
+// 가용성 집합과 가용성 영역이 어느 범위의 장애까지 견디는지 나란히 견준다.
+const setsVsZones = {
+  conceptId: 'azure-compute.availability-sets',
+  label: '가용성 집합과 가용성 영역 견주기',
+  columns: ['견줄 점', '가용성 집합', '가용성 영역'],
+  sources: ['azure-compute.availability-sets', 'azure-regions-zones.availability-zones'],
+  rows: [
+    { header: 'VM을 나눠 두는 곳', cells: ['장애 도메인과 업데이트 도메인', '한 지역 안에서 서로 떨어진 데이터 센터 묶음'] },
+    { header: '전원이나 스위치 하나의 고장', cells: ['다른 장애 도메인의 VM이 남는다', '다른 영역의 VM이 남는다'] },
+    { header: '데이터 센터 한 곳의 중단', cells: ['모두 함께 멈출 수 있다', '다른 영역의 VM이 남는다'] },
+    { header: '지역 전체의 중단', cells: ['막지 못한다', '막지 못한다'] },
+    { header: 'VM 사이 대기 시간', cells: ['더 짧다', '더 길다'] },
+  ],
+}
+
+describe('가용성 집합과 가용성 영역 비교표', () => {
+  it('이름·열·근거·칸 문구가 지정한 값이다', () => {
+    const { label, columns, sources, rows } = setsVsZones
+    expect(visualsByTopicId[topicId].tables['sets-vs-zones']).toMatchObject({ label, columns, sources, rows })
+  })
+
+  it.each([2, 4] as const)('공유 본문 h%i에서 가용성 집합 개념의 본문 뒤 도식 다음에 나온다', (headingLevel) => {
+    const concept = concepts.find(({ id }) => id === setsVsZones.conceptId)!
+    render(<ConceptList concepts={[concept]} headingLevel={headingLevel} />)
+
+    const table = screen.getByRole('figure', { name: setsVsZones.label })
+    const article = table.closest('article')!
+    expect(article).toHaveAttribute('id', concept.id)
+    expect(article.lastElementChild).toBe(table)
+    expect(table.previousElementSibling).toBe(
+      screen.getByRole('figure', { name: visualsByTopicId[topicId].diagrams['availability-sets'].label }),
+    )
+    expect(within(table).getAllByRole('rowheader').map((header) => header.textContent)).toEqual(setsVsZones.rows.map(({ header }) => header))
+  })
+})

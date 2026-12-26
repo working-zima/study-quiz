@@ -317,6 +317,45 @@
         }
       ]
     },
+    "sets-vs-zones": {
+      "label": "가용성 집합과 가용성 영역 견주기",
+      "columns": [
+        "견줄 점",
+        "가용성 집합",
+        "가용성 영역"
+      ],
+      "columnWidths": [
+        "30%",
+        "35%",
+        "35%"
+      ],
+      "sources": [
+        "azure-compute.availability-sets",
+        "azure-regions-zones.availability-zones"
+      ],
+      "rows": [
+        {
+          "header": "VM을 나눠 두는 곳",
+          "cells": ["장애 도메인과 업데이트 도메인", "한 지역 안에서 서로 떨어진 데이터 센터 묶음"]
+        },
+        {
+          "header": "전원이나 스위치 하나의 고장",
+          "cells": ["다른 장애 도메인의 VM이 남는다", "다른 영역의 VM이 남는다"]
+        },
+        {
+          "header": "데이터 센터 한 곳의 중단",
+          "cells": ["모두 함께 멈출 수 있다", "다른 영역의 VM이 남는다"]
+        },
+        {
+          "header": "지역 전체의 중단",
+          "cells": ["막지 못한다", "막지 못한다"]
+        },
+        {
+          "header": "VM 사이 대기 시간",
+          "cells": ["더 짧다", "더 길다"]
+        }
+      ]
+    },
     "hosting-options": {
       "label": "앱을 실행할 네 곳 견주기",
       "shortcut": {
