@@ -1121,7 +1121,10 @@
   .quiz-book-explanation { break-before: column; }
 }
 
+/* 개념 제목은 본문보다 커서 기준선이 괘선 아래로 내려간다. 주제 제목(.concept-book-head)과 같은 식으로 그만큼 올린다. */
 .notebook-reading .concept-list :is(h2, h3) {
+  position: relative;
+  top: calc(var(--notebook-step) / 2 - .375rem - .3em);
   font-size: 1.75rem;
 }
 
@@ -1233,9 +1236,19 @@
   line-height: var(--notebook-step);
 }
 
-/* 도식 아래 남는 자리: NotebookBook이 잰 높이를 괘선 칸 배수로 올림한 나머지(--notebook-figure-rest). */
-.notebook-reading .notebook-book-figure {
+/* 도식 아래 남는 자리: NotebookBook이 잰 높이를 괘선 칸 배수로 올림한 나머지(--notebook-figure-rest).
+   개념 글의 space-y-3이 아래 여백을 0으로 덮으므로 .concept-list까지 써서 이긴다. */
+.notebook-reading .notebook-book-flow .concept-list .notebook-book-figure {
   margin-bottom: var(--notebook-figure-rest, 0px);
+}
+
+/* 여러 쪽에 잇는 도표(display: block)가 글의 끝에 오면 그 아래 여백이 다음 개념과의 간격에 겹쳐 사라진다. 글이 여백을 안에 품게 한다. */
+.notebook-reading .notebook-book-flow .concept-list article { display: flow-root; }
+
+/* 단계 그림은 남는 자리를 위아래로 똑같이 나눈다. */
+.notebook-reading .notebook-book-flow .concept-list li figure {
+  top: calc(var(--notebook-figure-rest, 0px) / 2);
+  margin-block: 0 var(--notebook-figure-rest, 0px);
 }
 
 .notebook-book-last {
