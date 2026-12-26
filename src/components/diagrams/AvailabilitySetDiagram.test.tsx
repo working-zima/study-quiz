@@ -170,7 +170,7 @@ describe('AvailabilitySetDiagram', () => {
     const figure = screen.getByRole('figure', { name: wording().label })
     expect(figure.closest('article')).toHaveAttribute('id', conceptId)
     expect(figure.previousElementSibling?.textContent).toBe(concept.paragraphs.map(stripListMarker).join('').replace(/\*\*|`/gu, ''))
-    expect(figure.closest('article')!.lastElementChild).toBe(figure)
+    expect(figure.nextElementSibling).toBe(screen.getByRole('figure', { name: '가용성 집합과 가용성 영역 견주기' }))
     // 개관 도식은 요약 바로 아래, 본문 앞에 있고 이 도식은 본문 뒤에 남는다.
     const overview = screen.getByRole('figure', { name: visualsByTopicId['azure-compute'].diagrams['availability-domains'].label })
     expect(overview.previousElementSibling!.lastElementChild).toHaveTextContent(concept.summary)
