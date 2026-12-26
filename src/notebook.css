@@ -272,6 +272,22 @@
   .notebook-page:has(.notebook-reading) > header :is(a, button)::before { inset-inline: 1px; }
 }
 
+/* 휴대폰의 개념 읽기: 예닐곱 장이 책 폭을 똑같이 나눠 갖는다. 긴 이름은 두 줄로 쓴다. 묶음 상자를 풀어 모든 책갈피를 한 줄의 칸으로 만든다. */
+@media (max-width: 639px) {
+  .notebook-page:has(#read-quiz-link) { --notebook-bookmark-gap: clamp(3px, 1vw, 4px); }
+
+  .notebook-page:has(#read-quiz-link) > header :is(nav, .notebook-bookmark-slot, .notebook-bookmarks > div) { display: contents; }
+
+  .notebook-page:has(#read-quiz-link):has(.notebook-reading) > header :is(a, button) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 72px;
+    padding-inline: 2px;
+    font-size: clamp(.6875rem, 3.2vw, 13px);
+    word-break: keep-all;
+  }
+}
+
 @media (min-width: 900px) {
   /* 책갈피를 책 모서리에서 조금 안쪽으로 들여 왼쪽 식물 잎 끝을 가리지 않게 한다. 띠 폭(border-box)은 그대로다. */
   .notebook-page:has(.notebook-reading) > header > div > div { padding-inline: clamp(12px, 2.1vw, 40px); }
