@@ -225,8 +225,8 @@ describe('NotebookBook', () => {
     expect(screen.getByRole('status')).toHaveTextContent('3 / 3쪽')
   })
 
-  // 도식 종이는 한 장이라 한 쪽에 맞춰 줄이지만, 표는 줄 단위로 다음 쪽에 이어져야 글자가 작아지지 않는다.
-  it('shrinks a diagram sheet taller than a page but leaves a tall table to run on to the next page', () => {
+  // 도식도 표도 나누지 않고 한 쪽에 다 보인다(ADR-066).
+  it('shrinks a diagram sheet or a table taller than a page to fit on one page', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
     const realStyle = window.getComputedStyle
@@ -253,11 +253,12 @@ describe('NotebookBook', () => {
     const [diagram, table] = Array.from(document.querySelectorAll<HTMLElement>('.notebook-book-figure'))
     expect(Number(diagram.style.getPropertyValue('--notebook-figure-zoom'))).toBeLessThan(1)
     expect(diagram.getBoundingClientRect().height).toBeLessThanOrEqual(400)
-    expect(table.style.getPropertyValue('--notebook-figure-zoom')).toBe('')
+    expect(Number(table.style.getPropertyValue('--notebook-figure-zoom'))).toBeLessThan(1)
+    expect(table.getBoundingClientRect().height).toBeLessThanOrEqual(400)
   })
 
-  // 세로로 긴 도식을 한 쪽에 맞추면 글자가 읽을 수 없게 작아진다. 그때는 그림을 한 쪽에 그대로 두고 해설을 다음 쪽으로 잇는다.
-  it('keeps a tall drawing at a readable size and lets its caption run on instead of shrinking the whole sheet', () => {
+  // 세로로 긴 도식은 해설을 조금 줄여 그림에 자리를 더 준다. 그래도 그림이 작으면 「크게 보기」를 붙인다(ADR-066).
+  it('gives a tall drawing the room its caption frees up, and offers a larger view when it still ends up small', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
     vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
     const realStyle = window.getComputedStyle
@@ -267,43 +268,43 @@ describe('NotebookBook', () => {
         ? { ...style, lineHeight: '26px', columnCount: '1' } as CSSStyleDeclaration
         : style
     })
-    const zoomOf = (element: Element) => Number((element.closest('.notebook-book-figure') as HTMLElement | null)
-      ?.style.getPropertyValue('--notebook-figure-zoom') || 1)
+    // 물음·단추·해설은 300, 그림은 종이 폭 280에 맞춰 그리되 높이 상한(처음에는 192)에 걸린다. 모두 종이의 zoom을 따른다.
+    const zoomOf = (figure: HTMLElement) => Number(figure.style.getPropertyValue('--notebook-figure-zoom') || 1)
+    const drawingHeight = (figure: HTMLElement) => {
+      const natural = Number(figure.querySelector('svg')!.getAttribute('viewBox')!.split(' ')[3])
+      const max = figure.style.getPropertyValue('--notebook-figure-drawing-max')
+      return Math.min(natural, max ? parseFloat(max) : 192) * zoomOf(figure)
+    }
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      if (this.classList.contains('notebook-book-figure')) return new DOMRect(0, 0, 320, 500 * zoomOf(this))
+      if (this.classList.contains('notebook-book-figure')) return new DOMRect(0, 0, 320, 300 * zoomOf(this) + drawingHeight(this))
       return new DOMRect(this.classList.contains('notebook-book-last') ? 640 : 0)
     })
-    // 그림은 종이 폭에 맞춰 그려지지만 높이 상한 300에 걸린다. 그래서 세로로 긴 viewBox일수록 작게 그려진다.
-    // data-head는 그림 위(스티커 여백·물음·단추)의 높이다.
     vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: SVGElement) {
-      return new DOMRect(0, Number(this.getAttribute('data-head') ?? 0), 300 * zoomOf(this), 300 * zoomOf(this))
+      const figure = this.closest<HTMLElement>('.notebook-book-figure')!
+      return new DOMRect(0, 0, 280 * zoomOf(figure), drawingHeight(figure))
     })
 
     render(
       <NotebookBook anchor="" navigationKey="read">
-        <div className="notebook-book-figure">
-          <figure className="diagram-frame"><svg role="img" viewBox="0 0 280 100" /></figure>
-        </div>
-        <div className="notebook-book-figure">
-          <figure className="diagram-frame"><svg role="img" viewBox="0 0 280 500" /></figure>
-        </div>
-        <div className="notebook-book-figure">
-          <figure className="diagram-frame"><svg data-head="200" role="img" viewBox="0 0 280 500" /></figure>
-        </div>
+        {[100, 250, 600].map((height) => (
+          <div className="notebook-book-figure" key={height}>
+            <figure className="diagram-frame"><svg role="img" viewBox={`0 0 280 ${height}`} /></figure>
+          </div>
+        ))}
       </NotebookBook>,
     )
 
-    const [short, tall, crowded] = Array.from(document.querySelectorAll<HTMLElement>('.notebook-book-figure'))
-    expect(Number(short.style.getPropertyValue('--notebook-figure-zoom'))).toBeLessThan(1)
-    expect(short).not.toHaveAttribute('data-flow')
-    expect(tall.style.getPropertyValue('--notebook-figure-zoom')).toBe('')
-    expect(tall).toHaveAttribute('data-flow', 'true')
-    // 그림 위(스티커 여백·물음·단추)와 종이 아래 여백(여기서는 반올림 여유 4)과 함께 한 쪽(400)에 드는 높이까지만 그림을 키운다.
-    expect(tall.style.getPropertyValue('--notebook-figure-drawing-max')).toBe('396px')
+    const figures = Array.from(document.querySelectorAll<HTMLElement>('.notebook-book-figure'))
+    const [short, tall, huge] = figures
+    for (const figure of figures) expect(figure.getBoundingClientRect().height).toBeLessThanOrEqual(384)
     expect(short.style.getPropertyValue('--notebook-figure-drawing-max')).toBe('')
-    // 단추가 많아 그 쪽에 남는 자리(400 - 200 - 4)로는 읽을 만큼 그릴 수 없으면 그림만 다음 쪽 한 면에 둔다.
-    expect(crowded).toHaveAttribute('data-flow', 'page')
-    expect(crowded.style.getPropertyValue('--notebook-figure-drawing-max')).toBe('396px')
+    expect(short).not.toHaveAttribute('data-enlarge')
+    // 상한 192로는 0.6배지만 해설을 0.7배로 줄이면 0.66배 넘게 그릴 수 있다.
+    expect(zoomOf(tall)).toBe(0.7)
+    expect(drawingHeight(tall) / 250).toBeGreaterThanOrEqual(0.66)
+    expect(tall).not.toHaveAttribute('data-enlarge')
+    expect(zoomOf(huge)).toBe(0.6)
+    expect(huge).toHaveAttribute('data-enlarge')
   })
 
   // 휴대폰에서는 줄인 도표를 눌러 전체 화면으로 본다. 그래서 글자가 작아져도 다음 쪽으로 잇지 않는다(ADR-065).
@@ -337,7 +338,7 @@ describe('NotebookBook', () => {
 
     for (const figure of document.querySelectorAll<HTMLElement>('.notebook-book-figure')) {
       expect(figure.getBoundingClientRect().height).toBeLessThanOrEqual(384)
-      expect(figure).not.toHaveAttribute('data-flow')
+      expect(figure).toHaveAttribute('data-enlarge')
     }
     vi.unstubAllGlobals()
   })

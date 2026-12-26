@@ -3,8 +3,9 @@ import { createPortal } from 'react-dom'
 
 const keepInside = (event: SyntheticEvent) => event.stopPropagation()
 
-// 책 안의 도식·표 한 장. 휴대폰 폭(900px 미만)에서는 NotebookBook이 한 쪽에 맞춰 줄이고, 누르면 전체 화면 창에 원래 크기로 연다(ADR-065).
-// 여는 단추는 종이 전체를 덮고, 넓은 화면에서는 CSS가 감춘다. 창에는 도표를 새로 그리므로 시나리오 단추도 그 안에서 눌러 볼 수 있다.
+// 책 안의 도식·표 한 장. NotebookBook이 한 쪽에 맞춰 줄인다. 휴대폰 폭(900px 미만)의 도표와 줄여서 그림이 작아진 도표(data-enlarge)는
+// 누르면 전체 화면 창에 원래 크기로 연다(ADR-065·ADR-066). 여는 단추는 종이 전체를 덮고, 나머지 도표에서는 CSS가 감춘다.
+// 창에는 도표를 새로 그리므로 시나리오 단추도 그 안에서 눌러 볼 수 있다.
 export function NotebookFigure({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
