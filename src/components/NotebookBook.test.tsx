@@ -342,6 +342,30 @@ describe('NotebookBook', () => {
     vi.unstubAllGlobals()
   })
 
+  it('fills the space below a step figure so the next line starts on a rule', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
+    const realStyle = window.getComputedStyle
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = realStyle(element, pseudo)
+      return element.classList.contains('notebook-book-flow')
+        ? { ...style, lineHeight: '26px', columnCount: '1' } as CSSStyleDeclaration
+        : style
+    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return new DOMRect(0, 0, 200, this.tagName === 'FIGURE' ? 100 : 0)
+    })
+
+    render(
+      <NotebookBook anchor="" navigationKey="read">
+        <div className="concept-list"><ol><li>단계<figure /></li></ol></div>
+      </NotebookBook>,
+    )
+
+    // 그림 100 + 위아래 숨 쉴 자리 8을 담는 가장 작은 괘선 칸은 다섯(130)이다.
+    expect(document.querySelector('figure')!.style.getPropertyValue('--notebook-figure-rest')).toBe('30px')
+  })
+
   it('stops claiming arrow keys after it unmounts', () => {
     const { unmount } = renderBook()
     expect(fireEvent.keyDown(document.body, { key: 'ArrowRight' })).toBe(false)

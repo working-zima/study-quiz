@@ -114,6 +114,11 @@ export function NotebookBook({ anchor, children, navigationKey }: {
           const rest = Math.min(Math.ceil(height / step - 0.01) * step, maxHeight) - height
           figure.style.setProperty('--notebook-figure-rest', `${Math.max(0, rest)}px`)
         })
+        // 단계 그림(ADR-050)은 줄이지 않고, 위아래를 합쳐 8px 이상 띄우는 괘선 칸을 채운다. 띄운 자리는 CSS가 위아래로 나눈다.
+        columns.querySelectorAll<HTMLElement>('.concept-list li figure').forEach((figure) => {
+          const { height } = figure.getBoundingClientRect()
+          figure.style.setProperty('--notebook-figure-rest', `${Math.ceil((height + 8) / step) * step - height}px`)
+        })
       }
       const pagesPerSpread = Number(getComputedStyle(columns).columnCount) || 1
       const columnWidth = windowOfPages.clientWidth / pagesPerSpread
