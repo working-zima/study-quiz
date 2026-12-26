@@ -6,6 +6,7 @@ import type { Concept } from '../types/content'
 import type { GlossaryTerm } from '../types/visuals'
 import { diagramsByConceptId, stepFiguresByConceptId, summaryFiguresByConceptId } from './diagrams/registry'
 import { EmphasizedText } from './EmphasizedText'
+import { NotebookFigure } from './NotebookFigure'
 
 interface ConceptListProps {
   concepts: Concept[]
@@ -39,7 +40,7 @@ export function ConceptList({
 
   function renderDiagram(Diagram: ComponentType, index?: number) {
     return book ? (
-      <div className="notebook-book-figure" key={index}><Diagram /></div>
+      <NotebookFigure key={index}><Diagram /></NotebookFigure>
     ) : <Diagram key={index} />
   }
 
