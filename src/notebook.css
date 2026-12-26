@@ -134,6 +134,7 @@
 }
 
 .notebook-bookmark-slot { grid-area: 1 / 2; }
+.notebook-bookmark-slot:empty { display: none; }
 
 /* 두 쪽 사이의 책등을 비워 두고, 책갈피를 각 쪽의 바깥쪽에 붙인다. */
 .notebook-bookmarks {
@@ -152,6 +153,8 @@
 
 .notebook-bookmark-practice { --bookmark-tint: #cbdfe9; }
 .notebook-bookmarks #read-quiz-link { --bookmark-tint: #f1d0b0; }
+/* 과목 밖으로 나가는 길이라 공부 색이 아닌 옅은 회갈색 종이다. */
+.notebook-bookmark-subjects { --bookmark-tint: #e3dccf; }
 
 .notebook-page:has(.notebook-reading) > header :is(a, button) {
   position: relative;
@@ -1067,9 +1070,49 @@
   padding-top: var(--notebook-step);
 }
 
-.notebook.notebook-reading.quiz-book-complete {
+.notebook.notebook-reading.quiz-book-complete,
+.notebook.notebook-reading.concept-book {
   grid-template-rows: minmax(0, 1fr) auto;
   padding-top: 52px;
+}
+
+/* 개념 읽기의 주제 머리는 첫 쪽의 첫머리에 쓴다. 제목 첫 줄은 목록 화면처럼 셋째 괘선에 앉고, 아래 빈 괘선 한 칸을 두고
+   첫 개념을 쓴다. 머리만 쪽 끝에 남거나 쪼개지지 않는다. */
+.concept-book-head {
+  padding-top: calc(2 * var(--notebook-step));
+  margin-bottom: var(--notebook-step);
+  break-inside: avoid;
+  break-after: avoid;
+}
+
+/* 이 글꼴의 기준선은 줄 상자 가운데에서 글자 크기의 0.3배 아래에 있다. 괘선은 칸 아랫변에서 6px 위다.
+   그만큼 내려 제목 줄과 별을 괘선에 앉힌다. 글자 크기가 화면 폭을 따라 바뀌어도 맞는다.
+   900px 미만은 제목을 28px로 두고 감긴 줄도 괘선 한 칸마다 쓴다. */
+.concept-book-head .notebook-title {
+  position: relative;
+  top: calc(var(--notebook-step) / 2 - .375rem - .3em);
+  line-height: var(--notebook-step);
+}
+
+@media (max-width: 899.98px) {
+  .concept-book-head .notebook-title { font-size: 1.75rem; }
+}
+
+/* 900px 이상은 제목 글자(38px)가 칸보다 커서 감긴 줄끼리 닿는다. 제목 줄마다 괘선 두 칸을 쓰고 아래 칸의 괘선에 앉힌다. */
+@media (min-width: 900px) {
+  .concept-book-head { padding-top: var(--notebook-step); }
+
+  .concept-book-head .notebook-title {
+    top: calc(var(--notebook-step) - .375rem - .3em);
+    line-height: calc(2 * var(--notebook-step));
+  }
+}
+
+.concept-book-head .notebook-title + span {
+  position: relative;
+  top: calc(var(--notebook-step) / 2 - .375rem - .3em);
+  align-self: flex-end;
+  line-height: var(--notebook-step);
 }
 
 /* 두 쪽 펼침에서 안내는 왼쪽 쪽의 보기 아래에 남고, 해설만 오른쪽 쪽 맨 위, 곧 왼쪽 쪽의 물음과 같은 첫 괘선에서 시작한다.
@@ -1342,7 +1385,7 @@
 
 @media (min-width: 900px) {
   .notebook-page:has(.notebook-reading) {
-    --book-height: clamp(33rem, calc(100svh - 11rem), 46rem);
+    --book-height: clamp(33rem, calc(100svh - 11rem), 50rem);
   }
 }
 
@@ -1517,23 +1560,29 @@
 
 .notebook-reading .notebook-book-flow .table-frame tr { break-inside: avoid; }
 
-/* 주제 머리의 표 바로 가기: 쪽 위에 연필로 적어 둔 메모처럼 둔다. */
-.notebook-reading > header nav a {
+/* 주제 머리의 표 바로 가기: 쪽 위에 연필로 적어 둔 메모처럼 둔다. 누름 영역(괘선 두 칸)의 아래 칸에 글을 앉혀 괘선에 맞춘다. */
+.concept-book-head nav a {
+  min-height: calc(2 * var(--notebook-step));
+  align-items: flex-end;
+  padding-block: 0;
   padding-inline: 1rem .5rem;
   color: var(--notebook-muted);
   font-size: 1.375rem;
-  line-height: 1.2;
+  line-height: var(--notebook-step);
   text-decoration: underline 1px var(--notebook-edge);
   text-underline-offset: 5px;
 }
 
-.notebook-reading > header nav a:hover { color: var(--notebook-ink); }
+.concept-book-head nav a:hover { color: var(--notebook-ink); }
 
-/* 두 쪽 펼침에서 긴 주제 제목은 책등을 넘지 않고 왼쪽 쪽 안에서 줄을 바꾼다. */
+/* 두 쪽 펼침에서 책 위쪽 머리(확인 문제 등)의 제목은 책등을 넘지 않고 왼쪽 쪽 안에서 줄을 바꾼다.
+   쪽 안에 쓰는 개념 읽기의 제목은 이미 쪽 폭 안에 있다. */
 @media (min-width: 1400px) {
   .notebook-reading .notebook-title {
     max-width: calc(50% - clamp(.75rem, 2.6vw, 2rem));
   }
+
+  .notebook-reading .concept-book-head .notebook-title { max-width: none; }
 }
 
 /* 약어 풀이(ADR-037)는 노트 위에 잠깐 얹는 작은 쪽지다. */
@@ -1653,6 +1702,110 @@
 .notebook-book-figure[data-flow] .diagram-frame > :not(figcaption, p) { break-inside: avoid; }
 .notebook-book-figure[data-flow] .diagram-frame svg[role=img] { max-height: var(--notebook-figure-drawing-max, 100cqh); }
 
+/* 휴대폰의 도표(ADR-065): 도식도 표도 한 쪽에 맞춰 줄이고, 누르면 전체 화면 창에 원래 크기로 연다(NotebookFigure). */
+.notebook-figure-open { display: none; }
+
+@media (max-width: 899.98px) {
+  .notebook-book-figure,
+  .notebook-book-figure:has(> .table-frame) {
+    position: relative;
+    display: inline-block;
+    overflow: clip;
+  }
+
+  .notebook-reading .notebook-book-flow .notebook-book-figure > .table-frame {
+    break-inside: avoid;
+    margin-inline: 0;
+    zoom: var(--notebook-figure-zoom, 1);
+  }
+
+  /* 노트의 단추는 모두 종이 띠를 입으므로(.notebook-page의 button) 비치는 덮개로 되돌린다. */
+  .notebook-page .notebook-book-figure > .notebook-figure-open {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  /* 종이 윗변과 앞 글 사이의 빈 자리(그림 칸의 위 여백)에 써서 물음·단추와 겹치지 않는다. */
+  .notebook-figure-open > span {
+    position: absolute;
+    top: 0;
+    right: 0;
+    color: var(--notebook-muted);
+    font: 400 .6875rem/1rem ui-sans-serif, system-ui, sans-serif;
+  }
+
+  .notebook-page .notebook-book-figure > .notebook-figure-open:focus-visible {
+    outline: 2px solid var(--notebook-muted);
+    outline-offset: -2px;
+  }
+
+  /* 시나리오 단추는 덮개 위에 두어 쪽 안에서도 그대로 눌린다. */
+  .notebook-book-figure .diagram-frame > [role=group] { pointer-events: none; }
+  .notebook-book-figure .diagram-frame > [role=group] > button {
+    z-index: 2;
+    position: relative;
+    pointer-events: auto;
+  }
+}
+
+.notebook.notebook-figure-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.notebook-figure-bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--notebook-edge);
+  background: #fff;
+}
+
+.notebook-figure-bar button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 1rem;
+  font-size: 1.5rem;
+}
+
+.notebook-figure-bar button:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: -2px;
+}
+
+/* 전체 화면에서는 화면이 곧 종이라 스티커·테두리·그림자를 뺀다. */
+.notebook.notebook-figure-dialog > figure {
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  box-shadow: none;
+}
+
+.notebook.notebook-figure-dialog > figure::before { content: none; }
+/* 도식마다 다른 음수 여백·폭 상한(Tailwind)을 지우고 그림을 화면 폭에 맞춘다. */
+.notebook-figure-dialog .diagram-frame > div:has(> svg[role=img]) {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
 /* ── 목록 책 ─────────────────────────────────────────────────────────────────────────────
    과목·주제 목록, 검색, 복습, 랜덤·반복 연습 시작도 쪽을 넘기는 책(NotebookBook)에 쓴다. 머리 없이 첫 쪽부터 제목을 쓰고,
    주제·과목·검색 결과·복습 문항·고르기는 테이프로 붙인 종이 카드(.notebook-card)다. 글줄과 카드 높이가 모두
@@ -1757,7 +1910,7 @@
   width: 3.125rem;
   height: .875rem;
   margin-left: -1.5625rem;
-  background: var(--notebook-card-tape, rgba(226, 212, 178, .78));
+  background: rgba(226, 212, 178, .78);
   transform: rotate(var(--notebook-tape-tilt, -2deg));
   content: '';
   pointer-events: none;
@@ -1819,12 +1972,6 @@
   color: #4d4537;
   font-size: 1.1875rem;
 }
-
-/* 랜덤 문제·반복 연습 입구: 주제 카드와 갈라 보이게 개념 읽기 책갈피와 같은 색종이를 쓴다(확인 문제 풀기·IP 계산 연습하기). */
-.notebook-card-quiz { --notebook-card-paper: #f1d0b0; --notebook-card-tape: rgba(240, 232, 210, .82); }
-.notebook-card-practice { --notebook-card-paper: #cbdfe9; --notebook-card-tape: rgba(240, 232, 210, .82); }
-.notebook-card-quiz .notebook-card-meta { color: #5c5446; }
-.notebook-card-practice .notebook-card-meta { color: #4f5357; }
 
 /* 고르기 카드(문항 수·연습 종류): 글 한 줄 위아래로 빈 칸을 하나씩 둔다. */
 .notebook-card-choice {

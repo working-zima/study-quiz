@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
-import { Link } from 'react-router-dom'
-import { backButtonClass, backIcon } from '../components/BackButton'
+import { createPortal } from 'react-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { NotebookBook } from '../components/NotebookBook'
 import { useProgress } from '../hooks/useProgress'
 import { useSubject } from '../hooks/useSubject'
@@ -39,17 +39,22 @@ export function TopicListPage({
   const progress = providedProgress ?? storedProgress
   const stats = topicStats(topics, questions, progress)
   const percent = overallPercent(stats)
+  const notebookBookmarkSlot = useOutletContext<HTMLDivElement | null>()
 
   return (
     <section className="notebook notebook-reading list-book break-keep break-anywhere">
+      {/* 첫 화면(과목 목록)으로 가는 길은 머리의 책갈피 자리에 꽂는다. 과목 이름 책갈피 바로 옆에 선다. */}
+      {notebookBookmarkSlot && createPortal(
+        <nav aria-label="노트 책갈피" className="notebook-bookmarks">
+          <div>
+            <Link className="notebook-bookmark-subjects inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-center" to="/">
+              모든 과목
+            </Link>
+          </div>
+        </nav>,
+        notebookBookmarkSlot,
+      )}
       <NotebookBook anchor="" navigationKey="topics">
-        <div className="list-book-back">
-          {/* 모양은 BackButton과 같지만 직전 화면이 아니라 늘 첫 화면으로 간다. */}
-          <Link className={backButtonClass} to="/">
-            {backIcon}
-            모든 과목
-          </Link>
-        </div>
         <div className="list-book-title notebook-line">
           <h1 className="notebook-title text-2xl font-semibold text-title">주제 목록</h1>
           <span className="text-muted">{percent}%</span>
@@ -67,15 +72,14 @@ export function TopicListPage({
           </div>
         </div>
 
-        {/* 입구는 주제 카드와 같은 크림색을 쓰지 않는다 — 개념 읽기 책갈피와 같은 색종이로 주제 카드 줄과 갈라 보이게 한다. */}
         <div className="list-book-section notebook-cards">
-          <Link className="notebook-card notebook-card-quiz" to={`/${subject.id}/random`}>
+          <Link className="notebook-card" to={`/${subject.id}/random`}>
             <span className="notebook-card-title">랜덤 문제</span>
             <span className="notebook-card-meta"><span>전체 {questions.length}문항</span></span>
           </Link>
           {/* 반복 연습(ADR-061)은 문제 은행 밖이라 문항 수를 적지 않는다. */}
           {subject.drill && (
-            <Link className="notebook-card notebook-card-practice" to={`/${subject.id}/drill`}>
+            <Link className="notebook-card" to={`/${subject.id}/drill`}>
               <span className="notebook-card-title">반복 연습</span>
               <span className="notebook-card-meta"><span>IP 계산 · 포트 번호</span></span>
             </Link>
