@@ -24,6 +24,7 @@ import { AsPathDiagram } from './AsPathDiagram'
 import { AuthVsAuthzDiagram } from './AuthVsAuthzDiagram'
 import { AutonomousSystemsDiagram } from './AutonomousSystemsDiagram'
 import { AvailabilitySetDiagram } from './AvailabilitySetDiagram'
+import { AvailabilitySetDomainsDiagram } from './AvailabilitySetDomainsDiagram'
 import { AwsvpcPathDiagram } from './AwsvpcPathDiagram'
 import { AzureArcDiagram } from './AzureArcDiagram'
 import { AzureMigrateDiagram } from './AzureMigrateDiagram'
@@ -1111,6 +1112,7 @@ export const summaryFiguresByConceptId: Record<string, ComponentType | Component
   'azure-regions-zones.datacenter': RegionsReviewTable,
   'azure-resource-hierarchy.resource': [ResourceHierarchyOverviewDiagram, ResourceScopeTable],
   'azure-compute.virtual-machines': ComputeReviewTable,
+  'azure-compute.availability-sets': AvailabilitySetDomainsDiagram,
   'azure-virtual-networking.virtual-network': VirtualNetworkingReviewTable,
   'azure-network-protection.network-security-groups': NetworkProtectionReviewTable,
   'azure-storage.storage-services': StorageReviewTable,

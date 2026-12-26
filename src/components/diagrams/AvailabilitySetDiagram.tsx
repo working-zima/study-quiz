@@ -19,9 +19,10 @@ const nodes = [
   { id: 'vm-3', x: 200, y: 56, width: 56 },
   { id: 'vm-4', x: 24, y: 112, width: 56 },
 ]
-// 곁말은 장애 도메인 A 안에 둔다. 다시 시작 중은 VM 1 바로 아래, 전원이 멈춤은 장애 도메인 A의 맨 아래다.
+// 다시 시작 중은 업데이트 도메인 X의 VM 1·VM 3 바로 아래, 전원이 멈춤은 장애 도메인 A의 맨 아래다.
 const notes = [
   { id: 'vm-1-note', x: 52, y: 102, scenarios: ['maintenance'] },
+  { id: 'vm-3-note', x: 228, y: 102, scenarios: ['maintenance'] },
   { id: 'fd-a-note', x: 52, y: 158, scenarios: ['power'] },
 ]
 
@@ -41,13 +42,14 @@ const wideNodes = [
 // 곁말의 자리만 배치마다 다르다. 보이는 시나리오는 세로형에서 id로 가져온다.
 const wideNotes = [
   { id: 'vm-1-note', x: 56, y: 94 },
+  { id: 'vm-3-note', x: 356, y: 94 },
   { id: 'fd-a-note', x: 84, y: 94 },
 ]
 
-// 여기서 흐림은 선택 밖이 아니라 멈춘 VM이다. 전원 장애는 장애 도메인 A의 둘을, 유지 관리는 VM 1 하나만 멈춘다.
+// 여기서 흐림은 선택 밖이 아니라 멈춘 VM이다. 전원 장애는 장애 도메인 A의 VM 1·VM 4를, 유지 관리는 업데이트 도메인 X의 VM 1·VM 3을 멈춘다.
 export const availabilitySetScenarios: DiagramScenario[] = [
   { id: 'power', nodes: ['vm-2', 'vm-3'], paths: [] },
-  { id: 'maintenance', nodes: ['vm-2', 'vm-3', 'vm-4'], paths: [] },
+  { id: 'maintenance', nodes: ['vm-2', 'vm-4'], paths: [] },
 ].map((scenario) => {
   const wording = text.scenarios.find(({ id }) => id === scenario.id)!
   return { ...scenario, label: wording.label, caption: wording.caption }

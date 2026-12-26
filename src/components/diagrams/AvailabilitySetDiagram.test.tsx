@@ -15,7 +15,7 @@ const groupLabels = { 'availability-set': '가용성 집합', 'fd-a': '장애 �
 const membership = { 'fd-a': ['vm-1', 'vm-4'], 'fd-b': ['vm-2'], 'fd-c': ['vm-3'] }
 const expected = [
   { id: 'power', label: '전원 장애', dimmed: ['vm-1', 'vm-4'], notes: ['fd-a-note'] },
-  { id: 'maintenance', label: '계획된 유지 관리', dimmed: ['vm-1'], notes: ['vm-1-note'] },
+  { id: 'maintenance', label: '계획된 유지 관리', dimmed: ['vm-1', 'vm-3'], notes: ['vm-1-note', 'vm-3-note'] },
 ]
 const diagram = () => screen.getByRole('img')
 const wording = () => visualsByTopicId['azure-compute'].diagrams['availability-sets']
@@ -121,7 +121,7 @@ function layoutTests(width: number, height: number) {
       dimmed.push(ids('[data-node][opacity="0.25"]', 'data-node'))
     }
     expect(dimmed[0]).toEqual(['vm-1', 'vm-4'])
-    expect(dimmed[1]).toEqual(['vm-1'])
+    expect(dimmed[1]).toEqual(['vm-1', 'vm-3'])
     await select('전체')
     for (const n of diagram().querySelectorAll('[data-node]')) expect(n).toHaveAttribute('opacity', '1')
     expect(diagram().querySelectorAll('[data-note]')).toHaveLength(0)
@@ -171,11 +171,15 @@ describe('AvailabilitySetDiagram', () => {
     expect(figure.closest('article')).toHaveAttribute('id', conceptId)
     expect(figure.previousElementSibling?.textContent).toBe(concept.paragraphs.map(stripListMarker).join('').replace(/\*\*|`/gu, ''))
     expect(figure.closest('article')!.lastElementChild).toBe(figure)
+    // 개관 도식은 요약 바로 아래, 본문 앞에 있고 이 도식은 본문 뒤에 남는다.
+    const overview = screen.getByRole('figure', { name: visualsByTopicId['azure-compute'].diagrams['availability-domains'].label })
+    expect(overview.previousElementSibling!.lastElementChild).toHaveTextContent(concept.summary)
+    expect(overview.nextElementSibling).toBe(figure.previousElementSibling)
     expect(within(figure).queryByRole('heading')).toBeNull()
   })
   it('본문이 도식의 예(장애 도메인 A의 VM 1·VM 4)와 막지 못하는 장애를 말한다', () => {
     const body = topics.find(({ id }) => id === 'azure-compute')!.concepts.find(({ id }) => id === conceptId)!.paragraphs.join(' ')
-    for (const phrase of ['장애 도메인', '업데이트 도메인', '계획된 유지 관리', '장애 도메인 A', 'VM 1과 VM 4', '가용성 영역']) expect(body).toContain(phrase)
+    for (const phrase of ['장애 도메인', '업데이트 도메인', '계획된 유지 관리', '장애 도메인 A', 'VM 1과 VM 4', '업데이트 도메인 X', 'VM 1과 VM 3', '가용성 영역']) expect(body).toContain(phrase)
   })
   describe('가로형 (768px 이상)', () => {
     function mediaMock(matches: boolean) {
