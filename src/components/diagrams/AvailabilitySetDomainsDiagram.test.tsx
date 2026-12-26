@@ -6,9 +6,9 @@ import { boxesOutsideViewBox, estimateTextWidth, type SvgBox } from '../../lib/s
 import { AvailabilitySetDomainsDiagram } from './AvailabilitySetDomainsDiagram'
 
 const text = () => visualsByTopicId['azure-compute'].diagrams['availability-domains']
-// 본문의 예와 같은 배치. 장애 도메인 A는 VM 1·VM 4, 재시작 그룹 X는 VM 1·VM 3이다.
-const membership: Record<string, string[]> = { 'fd-a': ['vm-1', 'vm-4'], 'fd-b': ['vm-2'], 'fd-c': ['vm-3'] }
-const tagOf: Record<string, string> = { 'vm-1': 'tag-x', 'vm-3': 'tag-x', 'vm-2': 'tag-y', 'vm-4': 'tag-y' }
+// 본문의 예와 같은 배치. 세로 칸은 장애 도메인, 가로 띠는 업데이트 도메인이다.
+const faultDomains: Record<string, string[]> = { 'fd-a': ['vm-1', 'vm-4'], 'fd-b': ['vm-2'], 'fd-c': ['vm-3'] }
+const updateDomains: Record<string, string[]> = { 'ud-x': ['vm-1', 'vm-3'], 'ud-y': ['vm-2', 'vm-4'] }
 const vms = ['vm-1', 'vm-2', 'vm-3', 'vm-4']
 
 const diagram = () => screen.getByRole('img')
@@ -29,62 +29,50 @@ function expectLayout(width: number, height: number) {
   render(<AvailabilitySetDomainsDiagram />)
   expect(diagram()).toHaveAttribute('viewBox', `0 0 ${width} ${height}`)
   expect(boxesOutsideViewBox(Array.from(diagram().querySelectorAll('rect'), (r) => rectBox(r)), [0, 0, width, height])).toEqual([])
-  expect(Array.from(diagram().querySelectorAll('[data-group]'), (g) => g.getAttribute('data-group'))).toEqual(['fd-a', 'fd-b', 'fd-c'])
-  const groupIds = Object.keys(membership)
-  for (const a of groupIds) for (const b of groupIds) if (a < b) expect(overlaps(groupBox(a), groupBox(b)), `${a} ↔ ${b}`).toBe(false)
 
-  // VM 카드는 하나씩만 있고, 자기 장애 도메인 상자 안에만 있다.
+  // 가용성 집합 상자가 두 가지 도메인과 VM을 모두 감싼다.
+  for (const id of [...Object.keys(faultDomains), ...Object.keys(updateDomains)]) {
+    expect(inside(groupBox(id), groupBox('availability-set')), id).toBe(true)
+  }
+  // 노트 스타일이 묶음 상자를 점선으로 물려줘도 띠만 점선이다.
+  for (const id of ['availability-set', ...Object.keys(faultDomains)]) expect(diagram().querySelector(`[data-group="${id}"]`)).toHaveAttribute('stroke-dasharray', 'none')
+  for (const id of Object.keys(updateDomains)) expect(diagram().querySelector(`[data-group="${id}"]`)).toHaveAttribute('stroke-dasharray', '4 3')
+  // 같은 종류의 도메인끼리는 겹치지 않는다.
+  for (const domains of [faultDomains, updateDomains]) {
+    const ids = Object.keys(domains)
+    for (const a of ids) for (const b of ids) if (a < b) expect(overlaps(groupBox(a), groupBox(b)), `${a} ↔ ${b}`).toBe(false)
+  }
+  // VM은 하나씩만 있고, 자기 장애 도메인 칸과 자기 업데이트 도메인 띠에만 들어 있다.
   for (const vm of vms) {
     expect(diagram().querySelectorAll(`[data-node="${vm}"]`)).toHaveLength(1)
-    const name = diagram().querySelector(`[data-node="${vm}"] > text`)!
-    expect(name).toHaveTextContent(text().nodes[vm])
-    for (const [group, members] of Object.entries(membership)) {
-      expect(inside(nodeBox(vm), groupBox(group)), `${vm} in ${group}`).toBe(members.includes(vm))
-      if (!members.includes(vm)) expect(overlaps(nodeBox(vm), groupBox(group)), `${vm} ↔ ${group}`).toBe(false)
+    const label = diagram().querySelector(`[data-node="${vm}"] > text`)!
+    expect(label).toHaveTextContent(text().nodes[vm])
+    expect(estimateTextWidth(label.textContent!, 10) * 1.15 + 12).toBeLessThanOrEqual(nodeBox(vm).width)
+    for (const [id, members] of Object.entries({ ...faultDomains, ...updateDomains })) {
+      expect(inside(nodeBox(vm), groupBox(id)), `${vm} in ${id}`).toBe(members.includes(vm))
+      if (!members.includes(vm)) expect(overlaps(nodeBox(vm), groupBox(id)), `${vm} ↔ ${id}`).toBe(false)
     }
-    // 카드 안의 이름표가 재시작 그룹을 보인다. 이름표는 카드 안에 들고 VM 이름 아래에 있다.
-    const tag = diagram().querySelector(`[data-node="${vm}"] [data-tag]`)!
-    expect(tag.getAttribute('data-tag')).toBe(tagOf[vm])
-    expect(tag).toHaveTextContent(text().notes![tagOf[vm]])
-    const tagRect = rectBox(tag.querySelector('rect')!)
-    expect(inside(tagRect, nodeBox(vm))).toBe(true)
-    expect(estimateTextWidth(tag.textContent!, 9) * 1.15 + 8, tag.textContent!).toBeLessThanOrEqual(tagRect.width)
-    expect(Number(name.getAttribute('y')) + 5).toBeLessThanOrEqual(tagRect.y)
   }
 
-  // 장애 도메인 A의 VM 1·VM 4는 서버 두 대에 있고, 두 서버가 장비 하나를 함께 쓴다는 선이 장비에 닿는다.
-  const equipment = nodeBox('equipment')
-  expect(inside(equipment, groupBox('fd-a'))).toBe(true)
-  const lines = Array.from(diagram().querySelectorAll('[data-link]'))
-  expect(lines.map((line) => line.getAttribute('data-link')).sort()).toEqual(['vm-1', 'vm-4'])
-  for (const line of lines) {
-    const vm = nodeBox(line.getAttribute('data-link')!)
-    expect(Number(line.getAttribute('y1'))).toBe(vm.y + vm.height)
-    expect(Number(line.getAttribute('y2'))).toBe(equipment.y)
-    expect(Number(line.getAttribute('x1'))).toBe(vm.x + vm.width / 2)
+  // 이름은 자기 상자 안에 있고, 글끼리·VM과 겹치지 않는다. 띠의 이름은 어느 장애 도메인 칸에도 걸치지 않는다.
+  const names = Array.from(diagram().querySelectorAll('[data-group-label]'))
+  for (const id of ['availability-set', ...Object.keys(faultDomains), ...Object.keys(updateDomains)]) {
+    const lines = names.filter((el) => el.getAttribute('data-group-label') === id)
+    expect(lines.map((el) => el.textContent).join(' ')).toBe(text().groups![id])
+    for (const el of lines) {
+      expect(inside(textBox(el), groupBox(id)), id).toBe(true)
+      if (id in updateDomains) for (const fd of Object.keys(faultDomains)) expect(overlaps(textBox(el), groupBox(fd)), `${id} ↔ ${fd}`).toBe(false)
+    }
   }
-  for (const [note, vm] of [['server-1', 'vm-1'], ['server-2', 'vm-4']]) {
-    const el = diagram().querySelector(`[data-note="${note}"]`)!
-    expect(el).toHaveTextContent(text().notes![note])
-    const box = textBox(el)
-    expect(inside(box, groupBox('fd-a'))).toBe(true)
-    expect(box.y + box.height).toBeLessThan(nodeBox(vm).y)
+  // 칸마다 함께 쓰는 전원·스위치를 적는다.
+  for (const fd of Object.keys(faultDomains)) {
+    const power = diagram().querySelector(`[data-note="${fd}-power"]`)!
+    expect(power).toHaveTextContent(text().notes![`${fd}-power`])
+    expect(inside(textBox(power), groupBox(fd)), fd).toBe(true)
   }
-
-  // 라벨은 자기 상자 안에 들어가고, 글끼리·노드와 겹치지 않는다.
-  for (const id of [...vms, 'equipment']) {
-    const label = diagram().querySelector(`[data-node="${id}"] > text`)!.textContent!
-    expect(estimateTextWidth(label, 10) * 1.15 + 12, label).toBeLessThanOrEqual(nodeBox(id).width)
-  }
-  for (const el of diagram().querySelectorAll('[data-group-label]')) {
-    const id = el.getAttribute('data-group-label')!
-    expect(el).toHaveTextContent(text().groups![id])
-    expect(inside(textBox(el), groupBox(id)), id).toBe(true)
-  }
-  const nodes = [...vms, 'equipment'].map(nodeBox)
-  const boxes = Array.from(diagram().querySelectorAll('[data-group-label], [data-note]'), textBox)
+  const boxes = [...names, ...diagram().querySelectorAll('[data-note]')].map(textBox)
   boxes.forEach((box, i) => {
-    for (const n of nodes) expect(overlaps(box, n), box.id).toBe(false)
+    for (const vm of vms) expect(overlaps(box, nodeBox(vm)), `${box.id} ↔ ${vm}`).toBe(false)
     for (const other of boxes.slice(i + 1)) expect(overlaps(box, other), `${box.id} ↔ ${other.id}`).toBe(false)
   })
 }
@@ -100,20 +88,22 @@ describe('AvailabilitySetDomainsDiagram', () => {
     expect(text().scenarios).toEqual([])
     expect(diagram().parentElement).toHaveClass('-mx-4', 'w-full', 'max-w-[380px]', 'max-sm:w-[calc(100%+2rem)]', 'sm:mx-0')
   })
-  it('세로형: A를 위에, B와 C를 그 아래에 나란히 둔다', () => {
-    expectLayout(280, 256)
-    expect(groupBox('fd-b').y).toBeGreaterThan(groupBox('fd-a').y + groupBox('fd-a').height)
-    expect(groupBox('fd-c').x).toBeGreaterThan(groupBox('fd-b').x + groupBox('fd-b').width)
+  it('큰 글씨 제목에는 짧은 물음만 두고, 나머지 설명은 범례에 둔다', () => {
+    render(<AvailabilitySetDomainsDiagram />)
+    expect(text().question!.length).toBeLessThanOrEqual(60)
+    expect(text().question).toMatch(/\?$/)
+    expect(screen.getByText(text().legend!)).toBeInTheDocument()
+  })
+  it('세로형: 장애 도메인은 세로 칸, 업데이트 도메인은 가로 띠다', () => {
+    expectLayout(280, 192)
   })
   describe('가로형 (768px 이상)', () => {
     beforeEach(() => {
       vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, media: WIDE_DIAGRAM_QUERY, addEventListener() {}, removeEventListener() {} })))
     })
     afterEach(() => { vi.unstubAllGlobals() })
-    it('A를 왼쪽에, B와 C를 오른쪽에 쌓는다', () => {
-      expectLayout(440, 176)
-      expect(groupBox('fd-b').x).toBeGreaterThan(groupBox('fd-a').x + groupBox('fd-a').width)
-      expect(groupBox('fd-c').y).toBeGreaterThan(groupBox('fd-b').y + groupBox('fd-b').height)
+    it('같은 격자를 넓게 편다', () => {
+      expectLayout(440, 192)
       expect(diagram().parentElement).toHaveAttribute('class', 'w-full')
     })
   })
