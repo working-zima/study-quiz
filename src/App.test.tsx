@@ -673,13 +673,41 @@ describe('App routes', () => {
     expect(book).toContainElement(screen.getByRole('heading', { level: 1, name: title }))
   })
 
-  it('주제 목록의 주제·랜덤 문제·반복 연습은 책 안에 붙인 종이 카드다', () => {
+  // 랜덤 문제·반복 연습 입구도 주제 카드와 같은 크림색 종이·테이프다. 따로 색을 다는 클래스를 붙이지 않는다.
+  it('주제 목록의 주제·랜덤 문제·반복 연습은 책 안에 붙인 같은 종이 카드다', () => {
     renderAt('/network')
     const book = screen.getByRole('region', { name: '책 본문' })
-    for (const name of [/^랜덤 문제/, /^반복 연습/, /^네트워크의 구성과 성능/]) {
-      const card = within(book).getByRole('link', { name })
-      expect(card).toHaveClass('notebook-card')
+    const topicCard = within(book).getByRole('link', { name: /^네트워크의 구성과 성능/ })
+    expect(topicCard).toHaveClass('notebook-card')
+    for (const name of [/^랜덤 문제/, /^반복 연습/]) {
+      expect(within(book).getByRole('link', { name }).className).toBe(topicCard.className)
     }
+  })
+
+  it('주제 목록의 「모든 과목」은 책 안이 아니라 머리의 노트 책갈피다', () => {
+    renderAt('/network')
+    const bookmarks = screen.getByRole('navigation', { name: '노트 책갈피' })
+    expect(bookmarks.closest('header')).not.toBeNull()
+    expect(within(bookmarks).getByRole('link', { name: '모든 과목' })).toHaveAttribute('href', '/')
+    expect(within(screen.getByRole('region', { name: '책 본문' })).queryByRole('link', { name: '모든 과목' })).toBeNull()
+  })
+
+  it.each(['/network/search', '/network/review', '/network/random', '/network/topic/arp'])(
+    '%s에는 「모든 과목」 책갈피를 달지 않는다',
+    (path) => {
+      renderAt(path)
+      expect(screen.queryByRole('link', { name: '모든 과목' })).toBeNull()
+    },
+  )
+
+  // 머리에 두면 쪽을 넘겨도 제목이 남는다. 첫 쪽에만 보이게 책 본문의 첫머리에 쓴다.
+  it('개념 읽기의 주제 제목·중요도는 책 본문 첫머리에 쓴다', () => {
+    renderAt('/network/topic/arp')
+    const book = screen.getByRole('region', { name: '책 본문' })
+    const title = screen.getByRole('heading', { level: 1, name: 'ARP' })
+    expect(book).toContainElement(title)
+    expect(book).toContainElement(screen.getByText('★★☆'))
+    expect(title.compareDocumentPosition(within(book).getAllByRole('heading', { level: 2 })[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('검색 결과도 테이프로 붙인 종이 카드다', () => {

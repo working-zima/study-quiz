@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { useState } from 'react'
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { networkSubject } from '../data/network'
 import { renderWithSubject } from '../test/subject'
@@ -54,12 +55,26 @@ function renderPage(
 ) {
   return renderWithSubject(
     <MemoryRouter>
-      <TopicListPage
-        progress={progress}
-        questions={pageQuestions}
-        topics={pageTopics}
-      />
+      <Routes>
+        <Route element={<BookmarkSlot />}>
+          <Route
+            element={<TopicListPage progress={progress} questions={pageQuestions} topics={pageTopics} />}
+            path="/"
+          />
+        </Route>
+      </Routes>
     </MemoryRouter>,
+  )
+}
+
+// Layout처럼 머리에 책갈피 자리를 두고 그 자리를 화면에 넘긴다. 「모든 과목」 책갈피는 그 자리에 붙는다.
+function BookmarkSlot() {
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null)
+  return (
+    <>
+      <header><div ref={setSlot} /></header>
+      <Outlet context={slot} />
+    </>
   )
 }
 
@@ -70,15 +85,16 @@ describe('TopicListPage', () => {
     expect(container.querySelector('section')).toHaveClass('break-keep', 'break-anywhere')
   })
 
-  // 헤더는 과목 안에서 검색·복습 둘로 차 있다(UI_GUIDE 「헤더 안의 링크」). 첫 화면으로 돌아가는 길은 여기 둔다.
-  it('제목보다 앞에 과목 목록(/)으로 가는 「모든 과목」 링크를 렌더한다', () => {
+  // 첫 화면(과목 목록)으로 돌아가는 길은 주제 목록에만 두고, 책 안이 아니라 머리의 책갈피 자리에 꽂는다(UI_GUIDE 「모든 과목」).
+  it('과목 목록(/)으로 가는 「모든 과목」을 책 밖의 노트 책갈피로 단다', () => {
     renderPage()
-    const allSubjectsLink = screen.getByRole('link', { name: '모든 과목' })
-    const heading = screen.getByRole('heading', { level: 1, name: '주제 목록' })
+    const bookmarks = screen.getByRole('navigation', { name: '노트 책갈피' })
+    const allSubjectsLink = within(bookmarks).getByRole('link', { name: '모든 과목' })
 
+    expect(bookmarks.closest('header')).not.toBeNull()
     expect(allSubjectsLink).toHaveAttribute('href', '/')
-    expect(allSubjectsLink).toHaveClass('-ml-4', 'min-h-[44px]')
-    expect(allSubjectsLink.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(allSubjectsLink).toHaveClass('min-h-[44px]', 'min-w-[44px]')
+    expect(screen.getByRole('region', { name: '책 본문' })).not.toContainElement(allSubjectsLink)
   })
 
   it('주제 제목들을 렌더한다', () => {

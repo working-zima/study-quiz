@@ -108,7 +108,8 @@ export function Layout() {
                 </NavLink>
               </nav>
             )}
-            {subject && <div className="notebook-bookmark-slot" hidden={!topicId} ref={setNotebookBookmarkSlot} />}
+            {/* 개념 읽기와 주제 목록이 이 자리에 책갈피를 붙인다. 붙인 화면이 없으면 비어 있어 보이지 않는다(:empty). */}
+            {subject && <div className="notebook-bookmark-slot" ref={setNotebookBookmarkSlot} />}
           </div>
         </div>
       </header>

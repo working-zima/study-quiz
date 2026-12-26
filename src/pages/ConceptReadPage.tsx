@@ -98,19 +98,10 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
     </Link>
   )
 
+  // 주제 머리는 책 본문의 첫머리에 쓴다. 책 위쪽에 따로 두면 쪽을 넘겨도 제목이 남는다.
   const contents = (
     <>
-      <ConceptList book concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={2} />
-
-      {!hasQuestions && (
-        <p className="text-[15px] leading-7 text-muted">이 주제의 확인 문제는 준비 중입니다.</p>
-      )}
-    </>
-  )
-
-  return (
-    <section className="notebook notebook-reading max-w-2xl space-y-4 break-keep break-anywhere sm:space-y-8">
-      <header className="space-y-1 sm:space-y-3">
+      <header className="concept-book-head">
         <div className="flex items-start justify-between gap-3">
           <h1 className="notebook-title text-2xl font-semibold text-title">
             {/* 크게 쓴 노트 제목은 좁은 쪽에서 줄이 바뀐다. 가운뎃점으로 이은 영문 이름이 낱말 가운데에서 끊기지 않게 점 뒤에 자리를 둔다. */}
@@ -146,6 +137,16 @@ export function ConceptReadPage({ topics: providedTopics, questions: providedQue
         )}
       </header>
 
+      <ConceptList book concepts={topic.concepts} glossary={subject.visualsByTopicId[topic.id]?.glossary} headingLevel={2} />
+
+      {!hasQuestions && (
+        <p className="text-[15px] leading-7 text-muted">이 주제의 확인 문제는 준비 중입니다.</p>
+      )}
+    </>
+  )
+
+  return (
+    <section className="notebook notebook-reading concept-book max-w-2xl space-y-4 break-keep break-anywhere sm:space-y-8">
       {notebookBookmarkSlot && createPortal(
         <nav aria-label="노트 책갈피" className="notebook-bookmarks">
           <div className="notebook-study-bookmarks">

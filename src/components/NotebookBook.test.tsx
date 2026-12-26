@@ -306,6 +306,42 @@ describe('NotebookBook', () => {
     expect(crowded.style.getPropertyValue('--notebook-figure-drawing-max')).toBe('396px')
   })
 
+  // 휴대폰에서는 줄인 도표를 눌러 전체 화면으로 본다. 그래서 글자가 작아져도 다음 쪽으로 잇지 않는다(ADR-065).
+  it('fits tall drawings and tables on one page on a phone', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(max-width: 899.98px)' }))
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400)
+    const realStyle = window.getComputedStyle
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = realStyle(element, pseudo)
+      return element.classList.contains('notebook-book-flow')
+        ? { ...style, lineHeight: '26px', columnCount: '1' } as CSSStyleDeclaration
+        : style
+    })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('notebook-book-figure')) {
+        return new DOMRect(0, 0, 320, 2000 * Number(this.style.getPropertyValue('--notebook-figure-zoom') || 1))
+      }
+      return new DOMRect(this.classList.contains('notebook-book-last') ? 640 : 0)
+    })
+    vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 50, 50))
+
+    render(
+      <NotebookBook anchor="" navigationKey="read">
+        <div className="notebook-book-figure">
+          <figure className="diagram-frame"><svg role="img" viewBox="0 0 280 500" /></figure>
+        </div>
+        <div className="notebook-book-figure"><figure className="table-frame" /></div>
+      </NotebookBook>,
+    )
+
+    for (const figure of document.querySelectorAll<HTMLElement>('.notebook-book-figure')) {
+      expect(figure.getBoundingClientRect().height).toBeLessThanOrEqual(384)
+      expect(figure).not.toHaveAttribute('data-flow')
+    }
+    vi.unstubAllGlobals()
+  })
+
   it('stops claiming arrow keys after it unmounts', () => {
     const { unmount } = renderBook()
     expect(fireEvent.keyDown(document.body, { key: 'ArrowRight' })).toBe(false)

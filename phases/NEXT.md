@@ -1,8 +1,24 @@
 # 다음에 할 일 — 이어받을 때 읽는 문서
 
-## 지금 상태 — 과목·목록 화면을 책으로 옮겼다 (2026-12-25, 커밋 전)
+## 지금 상태 — 휴대폰 도표를 눌러 전체 화면으로 본다 (2026-12-26)
 
-작업 트리 `.claude/worktrees/cafe-notebook-develop`, 브랜치 `feat/list-notebook`(확인 문제 커밋 `6e49a9f8` 위). 변경은 아직 커밋하지 않았다.
+- 작업 트리 `../aws-quiz-notebook-tweaks`, 브랜치 `feat/phone-figure-zoom`. 노트 다듬기 `fff0aaf6`(`feat/notebook-tweaks`, ADR-064) 위에 있고 둘 다 develop에 병합하지 않았다.
+- 900px 미만에서 도식·표를 한 쪽에 맞춰 줄이고, 누르면 전체 화면 창에 연다(ADR-065, `NotebookFigure`).
+- 헤드리스 Chrome으로 모든 주제의 도표 577개를 390×844·320×640에서 쟀다. 모두 한 쪽 안에 들고, 창에서 가로로 넘치는 도표가 없다. 실제 휴대폰에서는 아직 보지 않았다.
+
+## 지금 상태 — 과목·목록 화면을 책으로 옮기고 배포했다 (2026-12-25)
+
+- 커밋: 확인 문제 `6e49a9f8`, 목록 책 `76d073ee`(브랜치 `feat/list-notebook`). develop 병합 `87456914`를 push했다.
+- 배포: `origin/main`(`5a37b3c1`) 위에 develop을 병합한 release `29b6432a`를 main에 push했다. GitHub Actions(빌드·배포)가 성공했고,
+  배포된 사이트 https://working-zima.github.io/study-quiz/ 에서 주제 목록(1440px)과 검색(390px)을 확인했다.
+  이번 배포로 develop에만 있던 카페 노트 전체(개념 읽기·확인 문제·목록)가 처음 나갔다.
+- release 병합의 충돌 둘을 합쳤다. `ConceptList.tsx`는 main의 「요약 도식 여러 개」와 develop의 「책 안 도식 종이(renderDiagram)」를 함께 살렸고,
+  `App.test.tsx`의 리소스 계층 테스트는 도식·표가 각각 종이에 싸인 구조로 맞췄다. 병합 결과로 전체 Vitest 12,943개·ESLint·빌드가 통과했다.
+- release 커밋 메시지 끝에 git의 충돌 주석(`# Conflicts:` 세 줄)이 남았다. 이미 push해 고치지 않았다.
+- develop은 로컬에서 release로 빨리 감기(fast-forward)해 main의 Azure·훅 수정까지 담았다. origin/develop에는 아직 올리지 않았다.
+- 원래 저장소 폴더의 로컬 `main`은 다른 세션의 커밋 전 Azure 도식 변경을 안고 있어 건드리지 않았다. `origin/main`보다 두 커밋 뒤다.
+
+작업 트리 `.claude/worktrees/cafe-notebook-develop`, 아래는 커밋하기 전에 적은 내용이다.
 줄 끝만 바뀐 `scripts/check-verbatim.mjs`·`scripts/encrypt-keywords.mjs`는 이 작업과 무관하다(아래 「확인 문제 책 화면 인계」의 CRLF 설명). 커밋에 넣지 않는다.
 
 ### 사용자와 정한 것
@@ -32,8 +48,11 @@
 
 ### 사용자가 정할 것·남은 것
 
-- 커밋과 develop 병합.
-- UI_GUIDE·ADR은 노트 이전의 어두운 카드 디자인을 그대로 적고 있다(「카드 (주제 목록 항목)」·「랜덤 문제 진입점」·「검색 입력」 등). 노트 디자인 전체를 정하는 ADR과 함께 고칠지 정해야 한다.
+- (2026-12-25 처리) 사용자 지시로 노트 디자인 문서를 고쳤다(브랜치 `docs/notebook-design`). ADR-062(앱 전체를 카페 노트로, ADR-052 대체·ADR-036 확장)와
+  ADR-063(확인 문제의 「개념 보기」 제거, ADR-016 개정 — 이유는 사용자 답 「책 화면에 안 맞아서」)을 더했고, UI_GUIDE를 지금 모습으로 바꿔 썼다.
+  PRD·ARCHITECTURE는 어긋난 줄만 고쳤다. 노트 이전 실측(헤더 77px·도식 표시 폭·표 칸 낱말 폭)은 UI_GUIDE에서 지우거나 「노트 이전 값」으로 밝혔다.
+  남아 있던 「개념 펼치기」 주석·테스트 이름도 고쳤다(`0bb444fd`). `ConceptList`의 제목 단계 4는 실제 화면에서 쓰지 않고 도식 테스트 5개만 쓴다 — 없애려면 그 테스트도 함께 바꾼다.
+  검사 게이트에서 5초 시간 초과로 실패하던 `DrillPage.test.tsx` 네 테스트에 15초 한도를 줬다(`a64741f3`).
 - 내용이 한 쪽에 다 드는 화면(과목·랜덤·반복 시작)은 두 쪽 펼침에서 오른쪽 쪽이 빈 괘선으로 남는다(시안에서 사용자에게 알렸다).
 
 ## 확인 문제 책 화면 인계 (2026-12-25)

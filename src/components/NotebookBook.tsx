@@ -5,6 +5,9 @@ import { createPortal, flushSync } from 'react-dom'
 // IP 주소 지정 도식이 모바일 쪽에 맞춰 가장 작아질 때가 이 언저리라, 그보다 작아질 도식만 다음 쪽으로 잇는다.
 const READABLE_DRAWING_SCALE = 0.66
 
+// src/notebook.css에서 책이 한 쪽짜리 휴대폰 배치가 되는 폭과 같다.
+const PHONE_BOOK_QUERY = '(max-width: 899.98px)'
+
 // 도식 종이 안의 그림과 그 viewBox 크기. 그림이 없거나 viewBox를 읽을 수 없으면 null이다.
 function drawingOf(sheet: Element) {
   const svg = sheet.querySelector('svg[role=img]')
@@ -57,6 +60,7 @@ export function NotebookBook({ anchor, children, navigationKey }: {
       // 도식 종이를 통째로 맞춘 뒤 남는 간격을 괘선 칸에 맞춘다.
       const step = parseFloat(getComputedStyle(columns).lineHeight)
       const pageHeight = windowOfPages.clientHeight
+      const phone = window.matchMedia?.(PHONE_BOOK_QUERY).matches ?? false
       if (step > 0 && pageHeight > step) {
         columns.querySelectorAll<HTMLElement>('.notebook-book-figure').forEach((figure) => {
           const sheet = figure.firstElementChild
@@ -65,8 +69,9 @@ export function NotebookBook({ anchor, children, navigationKey }: {
           figure.style.removeProperty('--notebook-figure-zoom')
           figure.style.removeProperty('--notebook-figure-drawing-max')
           delete figure.dataset.flow
-          // 표는 줄 단위로 다음 쪽에 이어지므로 줄이지 않는다. 한 장으로 붙어야 하는 도식 종이만 한 쪽에 맞춘다.
-          if (sheet.classList.contains('diagram-frame') && figure.getBoundingClientRect().height > maxHeight) {
+          // 넓은 화면의 표는 줄 단위로 다음 쪽에 이어지므로 줄이지 않고, 한 장으로 붙어야 하는 도식 종이만 한 쪽에 맞춘다.
+          // 휴대폰은 눌러서 크게 보므로(NotebookFigure) 표도 한 쪽에 맞추고, 글자가 작아져도 다음 쪽으로 잇지 않는다.
+          if ((phone || sheet.classList.contains('diagram-frame')) && figure.getBoundingClientRect().height > maxHeight) {
             // zoom은 종이 폭을 채우면서 해설의 줄과 버튼을 다시 배치한다.
             let fits = 0
             let tooLarge = 1
@@ -79,7 +84,7 @@ export function NotebookBook({ anchor, children, navigationKey }: {
             figure.style.setProperty('--notebook-figure-zoom', String(fits))
             // 한 쪽에 맞추느라 그림 글자가 읽기 어려울 만큼 작아지면 줄이지 않는다. 높이 상한(max-height)에 걸리면
             // 폭이 남아도 작게 그려지므로 배율은 폭과 높이 가운데 작은 쪽이다.
-            const drawing = drawingOf(sheet)
+            const drawing = phone ? null : drawingOf(sheet)
             const drawn = drawing?.svg.getBoundingClientRect()
             if (drawing && drawn && Math.min(drawn.width / drawing.width, drawn.height / drawing.height) < READABLE_DRAWING_SCALE) {
               // 그림은 한 쪽에 크게 두고 해설·범례는 같은 종이에 이어 다음 쪽으로 넘긴다(CSS의 [data-flow]).
