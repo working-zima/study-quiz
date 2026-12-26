@@ -1204,6 +1204,7 @@
 
 /* 그림, 버튼, 해설과 범례를 도식 종이 한 장에 인쇄한다. */
 .notebook-book-figure {
+  position: relative;
   display: inline-block;
   width: 100%;
   padding-top: calc(6.25% + .25rem);
@@ -1211,7 +1212,7 @@
   vertical-align: top;
 }
 
-.notebook-reading .notebook-book-figure > .diagram-frame {
+.notebook-reading .notebook-book-figure > :is(.diagram-frame, .table-frame) {
   margin-inline: 0;
   zoom: var(--notebook-figure-zoom, 1);
 }
@@ -1223,7 +1224,8 @@
   margin-inline: auto;
 }
 
-.notebook-book-figure .diagram-frame svg[role=img] { max-height: 48cqh; }
+/* 긴 그림에는 NotebookBook이 해설을 줄여 얻은 자리를 준다. */
+.notebook-book-figure .diagram-frame svg[role=img] { max-height: var(--notebook-figure-drawing-max, 48cqh); }
 
 @container notebook-pages (max-height: 480px) {
   .notebook-book-figure > .diagram-frame {
@@ -1584,19 +1586,6 @@
 .notebook figure svg :is(text.fill-title, .fill-title text) { font-size: 17px; }
 .notebook figure svg :is(text.fill-muted, .fill-muted text) { font-size: 15px; }
 
-/* 읽기 책 안의 표는 한 장으로 줄이지 않고 줄 단위로 다음 쪽에 잇는다(NotebookBook). 잇는 쪽마다 종이 테두리를 다시 그린다. */
-.notebook-book-figure:has(> .table-frame) {
-  display: block;
-  overflow: visible;
-}
-
-.notebook-reading .notebook-book-flow .table-frame {
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-.notebook-reading .notebook-book-flow .table-frame tr { break-inside: avoid; }
-
 /* 주제 머리의 표 바로 가기: 쪽 위에 연필로 적어 둔 메모처럼 둔다. 누름 영역(괘선 두 칸)의 아래 칸에 글을 앉혀 괘선에 맞춘다. */
 .concept-book-head nav a {
   min-height: calc(2 * var(--notebook-step));
@@ -1719,76 +1708,42 @@
   transform: none;
 }
 
-/* 세로로 긴 도식(NotebookBook이 data-flow를 단다): 한 쪽에 맞추면 그림 글자가 읽기 어려울 만큼 작아지는 도식이다.
-   그림은 물음·단추와 함께 한 쪽에 크게 두고(높이는 NotebookBook이 잰 --notebook-figure-drawing-max),
-   해설·범례는 같은 종이에 이어 다음 쪽으로 넘긴다. 이어진 쪽에도 종이 테두리를 다시 그린다.
-   단추가 많아 그 쪽에 그림을 읽을 만큼 그릴 수 없으면(data-flow=page) 그림만 다음 쪽 한 면에 둔다. */
-/* 쪽 맨 위에서 시작해야 물음·단추와 그림이 NotebookBook이 잰 대로 한 쪽에 든다. 쪽 가운데서 시작하면 그림만 밀려나 종이에 빈자리가 남는다. */
-.notebook-book-figure[data-flow] {
-  display: block;
-  overflow: visible;
-  break-before: column;
-}
-
-.notebook-reading .notebook-book-figure[data-flow] > .diagram-frame {
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-
-.notebook-book-figure[data-flow=true] .diagram-frame > :is(p:first-child, [role=group]) { break-after: avoid; }
-.notebook-book-figure[data-flow] .diagram-frame > :not(figcaption, p) { break-inside: avoid; }
-.notebook-book-figure[data-flow] .diagram-frame svg[role=img] { max-height: var(--notebook-figure-drawing-max, 100cqh); }
-
-/* 휴대폰의 도표(ADR-065): 도식도 표도 한 쪽에 맞춰 줄이고, 누르면 전체 화면 창에 원래 크기로 연다(NotebookFigure). */
+/* 크게 보기(ADR-065·ADR-066): 휴대폰의 도표와, 한 쪽에 맞추느라 그림이 작아진 도표(NotebookBook이 data-enlarge를 단다)는
+   누르면 전체 화면 창에 원래 크기로 연다(NotebookFigure). */
 .notebook-figure-open { display: none; }
 
-@media (max-width: 899.98px) {
-  .notebook-book-figure,
-  .notebook-book-figure:has(> .table-frame) {
-    position: relative;
-    display: inline-block;
-    overflow: clip;
-  }
+/* 노트의 단추는 모두 종이 띠를 입으므로(.notebook-page의 button) 비치는 덮개로 되돌린다. */
+.notebook-page .notebook-book-figure[data-enlarge] > .notebook-figure-open {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+}
 
-  .notebook-reading .notebook-book-flow .notebook-book-figure > .table-frame {
-    break-inside: avoid;
-    margin-inline: 0;
-    zoom: var(--notebook-figure-zoom, 1);
-  }
+/* 종이 윗변과 앞 글 사이의 빈 자리(그림 칸의 위 여백)에 써서 물음·단추와 겹치지 않는다. */
+.notebook-figure-open > span {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--notebook-muted);
+  font: 400 .6875rem/1rem ui-sans-serif, system-ui, sans-serif;
+}
 
-  /* 노트의 단추는 모두 종이 띠를 입으므로(.notebook-page의 button) 비치는 덮개로 되돌린다. */
-  .notebook-page .notebook-book-figure > .notebook-figure-open {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    display: block;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    transform: none;
-  }
+.notebook-page .notebook-book-figure > .notebook-figure-open:focus-visible {
+  outline: 2px solid var(--notebook-muted);
+  outline-offset: -2px;
+}
 
-  /* 종이 윗변과 앞 글 사이의 빈 자리(그림 칸의 위 여백)에 써서 물음·단추와 겹치지 않는다. */
-  .notebook-figure-open > span {
-    position: absolute;
-    top: 0;
-    right: 0;
-    color: var(--notebook-muted);
-    font: 400 .6875rem/1rem ui-sans-serif, system-ui, sans-serif;
-  }
-
-  .notebook-page .notebook-book-figure > .notebook-figure-open:focus-visible {
-    outline: 2px solid var(--notebook-muted);
-    outline-offset: -2px;
-  }
-
-  /* 시나리오 단추는 덮개 위에 두어 쪽 안에서도 그대로 눌린다. */
-  .notebook-book-figure .diagram-frame > [role=group] { pointer-events: none; }
-  .notebook-book-figure .diagram-frame > [role=group] > button {
-    z-index: 2;
-    position: relative;
-    pointer-events: auto;
-  }
+/* 시나리오 단추는 덮개 위에 두어 쪽 안에서도 그대로 눌린다. */
+.notebook-book-figure[data-enlarge] .diagram-frame > [role=group] { pointer-events: none; }
+.notebook-book-figure[data-enlarge] .diagram-frame > [role=group] > button {
+  z-index: 2;
+  position: relative;
+  pointer-events: auto;
 }
 
 .notebook.notebook-figure-dialog {
@@ -1829,7 +1784,8 @@
 
 /* 전체 화면에서는 화면이 곧 종이라 스티커·테두리·그림자를 뺀다. */
 .notebook.notebook-figure-dialog > figure {
-  margin: 0;
+  max-width: 48rem;
+  margin: 0 auto;
   padding: 1rem;
   border: 0;
   box-shadow: none;

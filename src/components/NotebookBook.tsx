@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal, flushSync } from 'react-dom'
 
-// 도식 노드 글자(viewBox 단위 17)가 화면에서 12px 남짓 아래로 작아지지 않는 배율.
-// IP 주소 지정 도식이 모바일 쪽에 맞춰 가장 작아질 때가 이 언저리라, 그보다 작아질 도식만 다음 쪽으로 잇는다.
+// 도식 노드 글자(viewBox 단위 17)가 화면에서 12px 남짓 아래로 작아지지 않는 배율. 그보다 작아질 도식은 해설을 줄여 그림에 자리를 준다.
 const READABLE_DRAWING_SCALE = 0.66
+// 그때 해설을 줄이는 하한. 캡션 24px이 14px 남짓이 된다.
+const SMALLEST_CAPTION_ZOOM = 0.6
 
 // src/notebook.css에서 책이 한 쪽짜리 휴대폰 배치가 되는 폭과 같다.
 const PHONE_BOOK_QUERY = '(max-width: 899.98px)'
@@ -68,10 +69,10 @@ export function NotebookBook({ anchor, children, navigationKey }: {
           const maxHeight = pageHeight - 16
           figure.style.removeProperty('--notebook-figure-zoom')
           figure.style.removeProperty('--notebook-figure-drawing-max')
-          delete figure.dataset.flow
-          // 넓은 화면의 표는 줄 단위로 다음 쪽에 이어지므로 줄이지 않고, 한 장으로 붙어야 하는 도식 종이만 한 쪽에 맞춘다.
-          // 휴대폰은 눌러서 크게 보므로(NotebookFigure) 표도 한 쪽에 맞추고, 글자가 작아져도 다음 쪽으로 잇지 않는다.
-          if ((phone || sheet.classList.contains('diagram-frame')) && figure.getBoundingClientRect().height > maxHeight) {
+          // 휴대폰에서는 모든 도표를, 넓은 화면에서는 줄여도 작은 도표만 눌러서 크게 본다(NotebookFigure).
+          figure.toggleAttribute('data-enlarge', phone)
+          // 도식도 표도 다음 쪽으로 나누지 않고 한 쪽에 맞춘다(ADR-066).
+          if (figure.getBoundingClientRect().height > maxHeight) {
             // zoom은 종이 폭을 채우면서 해설의 줄과 버튼을 다시 배치한다.
             let fits = 0
             let tooLarge = 1
@@ -82,35 +83,25 @@ export function NotebookBook({ anchor, children, navigationKey }: {
               else tooLarge = zoom
             }
             figure.style.setProperty('--notebook-figure-zoom', String(fits))
-            // 한 쪽에 맞추느라 그림 글자가 읽기 어려울 만큼 작아지면 줄이지 않는다. 높이 상한(max-height)에 걸리면
-            // 폭이 남아도 작게 그려지므로 배율은 폭과 높이 가운데 작은 쪽이다.
             const drawing = phone ? null : drawingOf(sheet)
             const drawn = drawing?.svg.getBoundingClientRect()
-            if (drawing && drawn && Math.min(drawn.width / drawing.width, drawn.height / drawing.height) < READABLE_DRAWING_SCALE) {
-              // 그림은 한 쪽에 크게 두고 해설·범례는 같은 종이에 이어 다음 쪽으로 넘긴다(CSS의 [data-flow]).
-              // 그림을 접어 둔 채 그 위(스티커 여백·물음·단추)의 높이를 재고, 그와 함께 한 쪽에 드는 만큼만 그림을 키운다.
-              // 단추가 많아 그 자리로는 읽을 만큼 그릴 수 없으면 그림만 다음 쪽 한 면에 둔다.
-              figure.style.removeProperty('--notebook-figure-zoom')
-              figure.style.setProperty('--notebook-figure-drawing-max', '0px')
-              const folded = drawing.svg.getBoundingClientRect()
-              const head = folded.top - figure.getBoundingClientRect().top
-              // 쪽마다 종이의 아래 여백·테두리를 다시 그리고(box-decoration-break: clone), 다음 쪽에서는 위 여백·테두리도 다시 그린다.
-              const { paddingTop, paddingBottom, borderTopWidth, borderBottomWidth } = getComputedStyle(sheet)
-              const px = (value: string) => parseFloat(value) || 0
-              const sheetBottom = px(paddingBottom) + px(borderBottomWidth) + 4
-              const besideControls = pageHeight - head - sheetBottom
-              const ownPage = pageHeight - px(paddingTop) - px(borderTopWidth) - sheetBottom
-              const readableHeight = drawing.height * Math.min(folded.width / drawing.width, READABLE_DRAWING_SCALE)
-              figure.dataset.flow = besideControls >= readableHeight ? 'true' : 'page'
-              figure.style.setProperty('--notebook-figure-drawing-max', `${Math.max(0, besideControls >= readableHeight ? besideControls : ownPage)}px`)
+            // 높이 상한(max-height)에 걸리면 폭이 남아도 작게 그려지므로 배율은 폭과 높이 가운데 작은 쪽이다.
+            let scale = drawing && drawn ? Math.min(drawn.width / drawing.width, drawn.height / drawing.height) : fits
+            if (drawing && scale < READABLE_DRAWING_SCALE) {
+              // 종이를 조금씩 더 줄이면서, 그림을 접어 잰 나머지 자리를 모두 그림에 준다. 읽을 만해지면 멈춘다.
+              for (let percent = 100; percent >= SMALLEST_CAPTION_ZOOM * 100 && scale < READABLE_DRAWING_SCALE; percent -= 5) {
+                const zoom = percent / 100
+                figure.style.setProperty('--notebook-figure-zoom', String(zoom))
+                figure.style.setProperty('--notebook-figure-drawing-max', '0px')
+                const room = Math.max(0, maxHeight - figure.getBoundingClientRect().height - 4)
+                scale = Math.min(drawing.svg.getBoundingClientRect().width / drawing.width, room / drawing.height)
+                figure.style.setProperty('--notebook-figure-drawing-max', `${room / zoom}px`)
+              }
             }
+            if (scale < READABLE_DRAWING_SCALE) figure.toggleAttribute('data-enlarge', true)
           }
 
-          // 다음 쪽으로 이어진 표는 마지막 조각이 그 쪽 맨 위에서 시작하므로 그 조각의 높이로 괘선을 맞춘다.
-          const fragments = figure.getClientRects()
-          const height = fragments.length > 1
-            ? fragments[fragments.length - 1].height
-            : figure.getBoundingClientRect().height
+          const { height } = figure.getBoundingClientRect()
           const rest = Math.min(Math.ceil(height / step - 0.01) * step, maxHeight) - height
           figure.style.setProperty('--notebook-figure-rest', `${Math.max(0, rest)}px`)
         })

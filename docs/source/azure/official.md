@@ -2082,7 +2082,7 @@ https://learn.microsoft.com/en-us/azure/virtual-machines/availability-set-overvi
 - 도메인 번호: 글은 번호를 매기지 않는다. 같은 페이지의 그림(「Diagram that shows compute clusters split into fault domains that contain update domains.」, `media/virtual-machines-common-manage-availability/ud-fd-configuration.png` — 사본 `ud-fd-configuration.png`)은 장애 도메인을 0·1·2로, 업데이트 도메인을 1~5로 매긴다(VM 여섯째가 업데이트 도메인 1). **번호 매김이 하나로 정해지지 않으므로 도식은 이름표(「장애 도메인 A」 같은 것)로 쓴다**
 - 한국어 표기: 제목 「가용성 집합 개요」, availability set → 가용성 집합, fault domain → 장애 도메인, update domain → 업데이트 도메인, Virtual Machine Scale Sets → 「가상 머신 스케일 세트」(이 문서 한국어판), flexible orchestration mode → 유연한 오케스트레이션 모드, correlated failure → 상관 관계 오류(쓰지 않는다 — 「함께 걸리는 고장」으로 푼다)
 
-쓰인 곳(phase 103 step 2): `azure-compute.availability-sets`(정의·VM 둘 이상·추가 비용 없음·두 도메인의 정의·최대 3과 20·만든 뒤 못 바꿈·한 번에 하나씩·여섯째 VM 배정·막지 못하는 것·영역과의 차이(대기 시간, 데이터 센터 수준 중단)·권장), `AvailabilitySetDiagram`(도메인은 이름표 「장애 도메인 A·B·C」로, 전원 장애 때와 계획된 유지 관리 때), az059·az060 해설, G27
+쓰인 곳(phase 103 step 2): `azure-compute.availability-sets`(정의·VM 둘 이상·추가 비용 없음·두 도메인의 정의·최대 3과 20·만든 뒤 못 바꿈·한 번에 하나씩·여섯째 VM 배정·막지 못하는 것·영역과의 차이(대기 시간, 데이터 센터 수준 중단)·권장), `AvailabilitySetDiagram`(도메인은 이름표 「장애 도메인 A·B·C」로, 전원 장애 때와 계획된 유지 관리 때), 비교표 `sets-vs-zones`(영역과의 차이), az059·az060 해설, G27
 
 ## (phase 103) Azure CLI — az vm availability-set (create의 기본값만)
 https://learn.microsoft.com/en-us/cli/azure/vm/availability-set?view=azure-cli-latest
@@ -2160,10 +2160,12 @@ https://learn.microsoft.com/en-us/azure/virtual-desktop/overview
 - 전체 데스크톱을 내주거나, RemoteApp으로 앱 하나하나를 내줄 수 있다 — 「첫 목록」 → **데스크톱 가상화와 앱 가상화를 둘 다 지원한다**
 - 풀링된 다중 세션 리소스로 비용을 줄인다 — Windows 11·10 Enterprise 다중 세션이나 Windows Server로 VM 수와 운영 체제 부담을 줄이면서 사용자에게 같은 리소스를 준다 — 「Key capabilities」
 - 시간·요일·수요에 따라 용량을 저절로 늘리고 줄일 수 있다 — 같은 절
+- 고객은 세션에 쓰는 이미지와 VM만 관리한다. 원격 데스크톱 서비스(RDS)와 달리 게이트웨이나 브로커 같은 받치는 역할은 직접 관리하지 않는다 — 같은 절(2026-12-27 확인)
+- 사용자는 Windows App이나 웹 브라우저로 자기에게 배정된 데스크톱과 앱에 접속한다 — 같은 절(2026-12-27 확인)
 - Azure Virtual Desktop의 옛 이름은 Windows Virtual Desktop이다 — 「Introductory video」. 「Azure Virtual Desktop (classic)」은 2026-09-30에 사용 중지 예고 — 「Important」(둘 다 쓰지 않는다)
 - 한국어 표기: 다중 세션, 단일 세션, 세션 호스트, 호스트 풀(본문)
 
-쓰인 곳(phase 103 step 3): `azure-compute.virtual-desktop`(데스크톱 가상화와 앱 가상화를 둘 다 지원, Windows 11·Windows 10과 Windows Server, 다중 세션으로 VM 수를 줄이면서 같은 환경을 내준다 — 자동 크기 조정과 옛 이름은 쓰지 않았다), az061 해설, D52·D54
+쓰인 곳(phase 103 step 3): `azure-compute.virtual-desktop`(데스크톱 가상화와 앱 가상화를 둘 다 지원, Windows 11·Windows 10과 Windows Server, 다중 세션으로 VM 수를 줄이면서 같은 환경을 내준다 — 자동 크기 조정과 옛 이름은 쓰지 않았다. 2026-12-27에 직원을 VM에 연결하는 일은 Azure가, VM 관리는 고객이 맡는다는 것을 더했다 — 게이트웨이·브로커·RDS라는 말은 쓰지 않았다), az061 해설, D52·D54
 
 ## (phase 103) Azure Virtual Desktop — Azure Virtual Desktop terminology
 https://learn.microsoft.com/en-us/azure/virtual-desktop/terminology
@@ -2172,11 +2174,12 @@ https://learn.microsoft.com/en-us/azure/virtual-desktop/terminology
 
 - **호스트 풀**은 Azure Virtual Desktop에 **세션 호스트**로 등록한 Azure VM의 모음이다 — 「Host pools」
 - 호스트 풀은 둘이다 — 개인(세션 호스트마다 한 사용자에게 배정)과 **풀링(한 세션 호스트에 여러 사용자가 동시에 접속할 수 있다)** — 같은 절
+- 개인 호스트 풀의 사용자는 늘 배정된 세션 호스트에 연결되고, 풀링 호스트 풀에서는 로그아웃했다가 다시 로그인하면 다른 세션 호스트에 연결될 수 있다 — 같은 절의 표(2026-12-27 확인)
 - 풀링 호스트 풀은 사용자 세션을 세션 호스트의 세션 수에 따라 나눠 보내고, 세션 호스트마다 최대 세션 수를 정한다 — 같은 절의 표
 - 앱 그룹은 데스크톱(전체 Windows 데스크톱)과 RemoteApp(골라 게시한 앱 하나하나)이다 — 「Application groups」
 - 한국어 표기: 한국어판을 받지 않았다. 개요·필수 조건 한국어판의 「세션 호스트」·「호스트 풀」을 쓴다
 
-쓰인 곳(phase 103 step 3): `azure-compute.virtual-desktop`(단일 세션은 VM 한 대를 한 사용자가, 다중 세션은 VM 한 대에 여러 사용자가 동시에 — 세션 호스트·호스트 풀이라는 말과 최대 세션 수는 쓰지 않았다), az061 해설, D52
+쓰인 곳(phase 103 step 3): `azure-compute.virtual-desktop`(단일 세션은 VM 한 대를 한 사용자가, 다중 세션은 VM 한 대에 여러 사용자가 동시에 — VM을 정해 두는 방식과 모아 두고 쓰는 방식 — 세션 호스트·호스트 풀이라는 말과 최대 세션 수는 쓰지 않았다), az061 해설, D52
 
 ## (phase 103) Azure Virtual Desktop — Prerequisites for Azure Virtual Desktop
 https://learn.microsoft.com/en-us/azure/virtual-desktop/prerequisites

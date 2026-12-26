@@ -519,7 +519,7 @@ import { ApiAccessControlTable, ApiTypeTable } from './apiGatewayTables'
 import { CloudComputingReviewTable, PricingModelsTable } from './azureCloudComputingTables'
 import { CloudModelsReviewTable, CloudModelsTable } from './azureCloudModelsTables'
 import { CloudBenefitsReviewTable } from './azureCloudBenefitsTables'
-import { ComputeReviewTable, HostingOptionsTable } from './azureComputeTables'
+import { ComputeReviewTable, HostingOptionsTable, SetsVsZonesTable } from './azureComputeTables'
 import { VirtualNetworkingReviewTable, VpnConnectionTypesTable } from './azureVirtualNetworkingTables'
 import { NetworkProtectionReviewTable } from './azureNetworkProtectionTables'
 import { CostFactorsOverviewTable, CostSavingOptionsTable } from './azureCostFactorsTables'
@@ -1026,7 +1026,7 @@ export const diagramsByConceptId: Record<string, ComponentType | ComponentType[]
   'azure-resource-hierarchy.hierarchy': HierarchyInheritanceDiagram,
   'azure-compute.vm-resources': VmResourcesDiagram,
   'azure-compute.scale-sets': ScaleSetDiagram,
-  'azure-compute.availability-sets': AvailabilitySetDiagram,
+  'azure-compute.availability-sets': [AvailabilitySetDiagram, SetsVsZonesTable],
   'azure-compute.containers': VmContainerDiagram,
   'azure-compute.functions': FunctionTriggerDiagram,
   'azure-compute.app-service': HostingOptionsTable,
